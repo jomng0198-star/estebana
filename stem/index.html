@@ -444,9 +444,9 @@ tbody tr:hover td{background:rgba(255,255,255,.025)}
 select.ginput{appearance:none;background-image:linear-gradient(45deg,transparent 50%,rgba(255,255,255,.5) 50%),linear-gradient(135deg,rgba(255,255,255,.5) 50%,transparent 50%);background-position:16px 52%,11px 52%;background-size:5px 5px;background-repeat:no-repeat}
 select.ginput option{background:#1c1b1a;color:#fff}
 .grow{display:grid;grid-template-columns:1.4fr 1fr;gap:8px}
-.pw{position:relative}
-.pw .eye{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;color:rgba(255,255,255,.4)}
-.pw .eye svg{width:17px;height:17px}
+.pinw{position:relative}
+.pinw .eye{position:absolute;left:8px;top:50%;transform:translateY(-50%);width:28px;height:28px;display:grid;place-items:center;color:rgba(255,255,255,.4)}
+.pinw .eye svg{width:17px;height:17px}
 .gate-card .err{min-height:14px;font-size:12px}
 .gbtn{justify-self:center;background:#f1eee8;color:#151515;font-weight:600;font-size:14px;padding:9px 24px;border-radius:999px;margin:2px 0 20px;transition:transform .15s,box-shadow .2s}
 .gbtn:hover{box-shadow:0 0 0 4px rgba(255,255,255,.12)}
@@ -893,8 +893,8 @@ window.addEventListener('error', function (e) {
           </select>
           <input class="ginput" name="section" placeholder="الشعبة" aria-label="الشعبة">
         </div>
-        <div data-for="teacher" hidden class="pw">
-          <input class="ginput" name="pin" type="password" inputmode="numeric" placeholder="رمز دخول المعلمة" aria-label="رمز دخول المعلمة">
+        <div data-for="teacher" hidden class="pinw">
+          <input class="ginput" name="pin" type="text" inputmode="numeric" autocomplete="off" placeholder="رمز دخول المعلمة" aria-label="رمز دخول المعلمة">
           <button type="button" class="eye" aria-label="إظهار الرمز"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/></svg></button>
         </div>
         <div data-for="visitor" hidden>
