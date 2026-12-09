@@ -47,7 +47,7 @@ select.fld option{color:#111}
 /* ===== التطبيق ===== */
 #app{position:fixed;inset:0;z-index:10;display:none}
 body.inapp #app{display:block} body.inapp #login{display:none}
-#side{position:fixed;top:12px;bottom:58px;right:12px;width:var(--side);background:rgba(12,12,15,.9);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:16px 12px;display:flex;flex-direction:column;gap:3px;z-index:20;transition:width .35s cubic-bezier(.3,1.2,.4,1);overflow:hidden auto}
+#side{position:fixed;top:12px;bottom:66px;right:12px;width:var(--side);background:rgba(12,12,15,.9);backdrop-filter:blur(16px);border:1px solid var(--line);border-radius:22px;padding:16px 12px;display:flex;flex-direction:column;gap:3px;z-index:20;transition:width .35s cubic-bezier(.3,1.2,.4,1);overflow:hidden auto}
 #side .brand{display:flex;align-items:center;gap:10px;padding:2px 6px 12px;font-weight:800;font-size:18px;white-space:nowrap}
 #side .brand .logo{width:36px;height:36px;font-size:19px;border-radius:11px;margin:0;flex:none}
 #side .nav{display:flex;align-items:center;gap:11px;padding:9px 10px;border-radius:12px;color:var(--mut);font-size:14.5px;white-space:nowrap;text-align:right;width:100%;transition:.18s}
@@ -60,7 +60,7 @@ body.inapp #app{display:block} body.inapp #login{display:none}
 .av{width:32px;height:32px;border-radius:50%;background:linear-gradient(135deg,var(--acc2),var(--acc));display:grid;place-items:center;font-weight:800;color:#111;flex:none}
 #toggle{position:absolute;top:16px;left:12px;width:30px;height:30px;border-radius:9px;background:rgba(255,255,255,.08);font-size:14px}
 body.mini #side{width:66px} body.mini #side .t{display:none} body.mini #toggle{position:static;margin:0 auto 6px}
-#main{position:fixed;top:12px;bottom:58px;left:12px;right:calc(var(--side) + 24px);overflow:auto;border-radius:22px;padding:22px 24px 40px;transition:right .35s cubic-bezier(.3,1.2,.4,1);scroll-behavior:smooth}
+#main{position:fixed;top:12px;bottom:66px;left:12px;right:calc(var(--side) + 24px);overflow:auto;border-radius:22px;padding:22px 24px 40px;transition:right .35s cubic-bezier(.3,1.2,.4,1);scroll-behavior:smooth}
 body.mini #main{right:90px}
 #main.fade{animation:fadeIn .55s ease}
 @keyframes fadeIn{from{opacity:0;filter:blur(6px);transform:translateY(10px)}}
@@ -114,11 +114,12 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 .empty{color:var(--mut);text-align:center;padding:26px}
 
 /* ===== الشريط المتحرك ===== */
-#ticker{position:fixed;bottom:0;left:0;right:0;height:46px;z-index:30;background:rgba(10,10,13,.92);border-top:1px solid var(--line);display:flex;align-items:center;overflow:hidden}
-#ticker .lab{flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 16px;background:var(--acc);color:#111;font-weight:800;font-size:14px;z-index:1}
+#ticker{position:fixed;bottom:0;left:0;right:0;height:52px;padding-bottom:env(safe-area-inset-bottom);z-index:30;background:linear-gradient(90deg,#1b1446,#3b1f7a,#1b1446);border-top:3px solid var(--acc);display:flex;align-items:center;overflow:hidden;box-shadow:0 -8px 24px rgba(0,0,0,.35)}
+#ticker .lab{flex:none;height:100%;display:flex;align-items:center;gap:6px;padding:0 18px;background:var(--acc);color:#111;font-weight:900;font-size:15px;z-index:1;animation:labPulse 2s ease-in-out infinite}
+@keyframes labPulse{50%{filter:brightness(1.15)}}
 #ticker .wrapRun{flex:1;overflow:hidden;height:100%;display:flex;align-items:center}
 #ticker .run{display:flex;white-space:nowrap;flex:none;animation:tick 60s linear infinite}
-#ticker .run span{margin-left:46px;font-size:15px}
+#ticker .run span{margin-left:46px;font-size:17px;font-weight:700}
 #ticker .run span::before{content:"✦";color:var(--acc);margin-left:10px}
 #ticker:hover .run{animation-play-state:paused}
 @keyframes tick{from{transform:translateX(0)}to{transform:translateX(50%)}}
@@ -200,12 +201,12 @@ textarea.fld{min-height:90px;resize:vertical}
 
 @media (max-width:820px){
   :root{--side:0px}
-  #side{top:auto;bottom:52px;right:8px;left:8px;width:auto;height:64px;flex-direction:row;padding:8px;border-radius:18px;overflow-x:auto}
+  #side{top:auto;bottom:58px;right:8px;left:8px;width:auto;height:64px;flex-direction:row;padding:8px;border-radius:18px;overflow-x:auto}
   #side .brand,#side .me,#side .grow,#toggle,#side .t{display:none}
   #navs{display:flex;gap:4px}
   #side .nav{flex-direction:column;gap:2px;padding:6px 9px;width:auto;flex:none}
   #side .nav i{font-size:20px}
-  #main,body.mini #main{right:8px;left:8px;top:8px;bottom:124px;padding:14px 10px 30px}
+  #main,body.mini #main{right:8px;left:8px;top:8px;bottom:130px;padding:14px 10px 30px}
   .welcome{grid-template-columns:1fr}
   .burst{display:none}
   .bins,.mcols,.row2{grid-template-columns:1fr}

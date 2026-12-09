@@ -209,19 +209,27 @@ function flushQueue() { const url = gasUrl(); if (!url) return; const q = ls.get
 
 /* ---------- القائمة ---------- */
 const NAV = () => [
-  ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['stories', '🎬', 'شروحات قصصية'],
+  ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['prepTop', '📋', 'سجل التحضير'], ['stories', '🎬', 'شروحات قصصية'],
   ['special', S.special.icon, S.special.title], ['sheets', '📝', 'أوراق عمل تفاعلية'], ['exercises', '🧩', 'تمارين تفاعلية'],
   ['quiz', '❓', 'أسئلة'], ['homework', '📤', 'حل الواجبات'], ['files', '📁', 'الملفات'], ['game', '🎮', 'لعبة ثلاثية الأبعاد'],
   ['cert', '🏅', 'الشهادة'], ['stats', '📊', 'الإحصائيات وقياس الأثر']
-].concat(user && user.role === 'teacher' ? [['prep', '📋', 'جدول التحضير'], ['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']] : []);
+].concat([['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']]);
 function buildNav() {
   $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + n[1] + '</i><span class="t">' + n[2] + '</span></button>').join('');
   document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
   $('#brandName').textContent = cfg().platform; $('#brandLogo').textContent = S.icon; rights();
 }
+const TEACHER_PAGES = ['prep', 'grades', 'teacher'];
 function go(p) {
+  if (p === 'prepTop') p = 'prep';
   if (p === 'game') { openGame(); return; }
-  page = p; document.querySelectorAll('#navs .nav').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  if (TEACHER_PAGES.includes(p) && user.role !== 'teacher') {
+    const m = modal('<div style="text-align:center"><div style="font-size:54px">🔒</div><h3>هذا القسم خاص بالمعلمة</h3><p class="small">' + ({ prep: 'سجل التحضير ١٩ أسبوعاً — طباعة وإرسال للإيميل', grades: 'رصد درجات الواجبات', teacher: 'إعدادات المنصة' })[p] + '</p><br><input class="fld" id="tc" type="password" placeholder="رمز المعلمة" style="max-width:260px;text-align:center"><br><button class="btn y" id="tcGo">دخول المعلمة</button></div>');
+    m.el.querySelector('#tcGo').onclick = () => { if (m.el.querySelector('#tc').value.trim() !== String(A.teacherCode || '2026')) return toast('رمز المعلمة غير صحيح');
+      user = { name: user.role === 'teacher' ? user.name : 'المعلمة', role: 'teacher', grade }; ls.set('user', user); m.close(); track('visits', 'دخول', 'معلمة'); enter(); go(p); };
+    return;
+  }
+  page = p; document.querySelectorAll('#navs .nav').forEach(b => b.classList.toggle('on', b.dataset.p === p || (p === 'prep' && b.dataset.p === 'prepTop')));
   render(); const m = $('#main'); m.classList.remove('fade'); void m.offsetWidth; m.classList.add('fade'); m.scrollTop = 0;
 }
 function gradeBar() {
@@ -269,11 +277,13 @@ const PAGES = {}, AFTER = {};
 PAGES.home = () => {
   const c = cfg(), p = prog(), steps = [['story', 'شاهدي شرحاً قصصياً'], ['sheet', 'حلّي ورقة عمل تفاعلية'], ['quiz', 'أجيبي عن الأسئلة'], ['game', 'العبي اللعبة ثلاثية الأبعاد']];
   const n = steps.filter(s => p[s[0]]).length;
-  const tiles = NAV().filter(x => !['home', 'teacher'].includes(x[0]));
+  const tiles = NAV().filter(x => !['home', 'teacher', 'prepTop', 'grades'].includes(x[0]));
   return top('') + '<div class="hero"><h1>أهلاً ' + esc(user.name) + '، مرحباً بك في<br>' + esc(c.platform) + '</h1><p>' + esc(S.tagline) + (c.school ? ' — ' + esc(c.school) : '') + '</p></div>'
     + '<div class="dcard welcome"><div><div class="prog">ابدئي رحلتك للصف ' + GN[grade] + ' · ' + ar(n) + '/' + ar(4) + ' مكتملة · نقاطك: <b id="ptsNow">' + ar(points()) + '</b> ⭐</div><ul class="steps">'
     + steps.map(s => '<li class="' + (p[s[0]] ? 'done' : '') + '"><span>' + (p[s[0]] ? '✓' : '') + '</span>' + s[1] + '</li>').join('') + '</ul></div>'
     + '<div class="burst"><svg viewBox="0 0 180 150">' + Array.from({ length: 36 }, (_, i) => { const a = i * 10 * Math.PI / 180, r = i % 2 ? 70 : 52; return '<line x1="90" y1="75" x2="' + (90 + Math.cos(a) * r) + '" y2="' + (75 + Math.sin(a) * r) + '" stroke="rgba(255,255,255,' + (i % 2 ? .5 : .25) + ')" stroke-width="1"/>'; }).join('') + '</svg><div class="logo">' + S.icon + '</div></div></div>'
+    + '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:16px"><div class="dcard tile" data-go="prepTop" style="display:flex;gap:14px;align-items:center"><span class="ic" data-k="plan">📋</span><div><h3>سجل التحضير — ١٩ أسبوعاً</h3><p>تحضير جاهز لكل درس، طباعة PDF وإرسال لإيميل المعلمة</p></div></div>'
+    + '<div class="dcard tile" data-go="grades" style="display:flex;gap:14px;align-items:center"><span class="ic" data-k="cert">💯</span><div><h3>درجات الواجبات</h3><p>رصد الدرجات وكشف قابل للطباعة</p></div></div></div>'
     + countersHTML()
     + '<div class="sec-title">✨ أقسام المنصة</div><div class="grid">' + tiles.map(t => '<div class="gcard tile" data-go="' + t[0] + '"><span class="ic" data-k="' + t[0] + '">' + t[1] + '</span><h3>' + t[2] + '</h3><p>' + (DESC[t[0]] || '') + '</p></div>').join('') + '</div>';
 };
