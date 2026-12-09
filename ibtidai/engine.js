@@ -739,14 +739,14 @@ function buildGame(el) {
   function clear() { objs.forEach(o => sc.remove(o)); objs.length = 0; $('#crush').innerHTML = ''; $('#crush').style.display = 'none'; advClear(); }
   /* ---- محرك ألعاب المغامرات ---- */
   let adv = null;
-  function advClear() { if (!adv) return; sc.remove(adv.root); adv = null; $('#wq').innerHTML = ''; sc.background = new THREE.Color(sky); sc.fog.color = new THREE.Color(sky); clouds.forEach(c => c.visible = true); }
+  function advClear() { if (!adv) return; sc.remove(adv.root); adv = null; $('#wq').innerHTML = ''; const st = $('#advStage'); if (st) st.remove(); sc.background = new THREE.Color(sky); sc.fog.color = new THREE.Color(sky); clouds.forEach(c => c.visible = true); }
   function advStart(key) {
     clear(); const G0 = window.ADVENTURES[key]; ground.visible = deco.visible = pitch.visible = false; clouds.forEach(c => c.visible = key !== 'space');
     const root = new THREE.Group(); sc.add(root); const anims = [], picks = [], tweens = [];
     const pool = G().questions.concat(G().sheets.fill);
     const c = adv = { root, anims, picks, tweens, cam, locked: true, name: G0.name,
       questions: n => { let a = []; while (a.length < n) a = a.concat(shuffle(pool)); return a.slice(0, n); },
-      shuffle, say, setSky: col => { sc.background = new THREE.Color(col); sc.fog.color = new THREE.Color(col); },
+      shuffle, say, confetti, setSky: col => { sc.background = new THREE.Color(col); sc.fog.color = new THREE.Color(col); },
       anim: (fn) => anims.push(fn), pick: o => picks.push(o), lock: () => c.locked = true, unlock: () => c.locked = false, alive: () => hearts > 0,
       tween: (o, props, ms, cb) => { const from = {}; for (const k in props) from[k] = o[k]; tweens.push({ o, from, props, ms, t0: performance.now(), cb }); },
       jump: (o, a, b, ms, cb) => tweens.push({ o, jump: [a.clone(), b.clone()], ms, t0: performance.now(), cb }),
@@ -768,6 +768,10 @@ function buildGame(el) {
           $('#gAgain').onclick = () => start(key); $('#gOther').onclick = menu; }, 2200); },
       onPick: null };
     if (G0.sky) c.setSky(G0.sky);
+    if (G0.dom) { const st = document.createElement('div'); st.id = 'advStage'; st.innerHTML = '<div class="as-bg"></div><div class="as-fx"></div><div class="as-ui"></div>'; el.insertBefore(st, $('#gQ'));
+      c.stage = st; c.ui = st.querySelector('.as-ui');
+      c.setBg = (src, fx) => { const bg = st.querySelector('.as-bg'); const n = document.createElement('div'); n.className = 'as-img ' + (fx || ''); n.style.backgroundImage = 'url(' + src + ')'; bg.appendChild(n); requestAnimationFrame(() => n.classList.add('in')); setTimeout(() => { while (bg.children.length > 1) bg.firstChild.remove(); }, 1200); };
+      c.sparkle = n => { const fx = st.querySelector('.as-fx'); for (let i = 0; i < (n || 30); i++) { const d = document.createElement('i'); d.style.left = Math.random() * 100 + '%'; d.style.top = Math.random() * 100 + '%'; d.style.animationDelay = Math.random() * 3 + 's'; fx.appendChild(d); } }; }
     G0.start(c);
   }
   function setCam() {

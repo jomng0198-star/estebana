@@ -93,66 +93,50 @@ function stars(n, r) { const g = new (T().BufferGeometry)(), a = []; for (let i 
 /* ---------- الألعاب ---------- */
 const ADV = {};
 
-/* ١) جزيرة الصناديق — صناديق مرقّمة في الغابة (١٢ صندوقاً) */
-ADV.crates = { icon: '📦', name: 'جزيرة الصناديق', desc: 'اختاري صندوقاً وأجيبي لتكسبي الفاكهة', sky: 0x9fd6ff, start(c) {
-  const R = c.root; R.add(ground(0x4f8f3a)); c.cam.position.set(0, 4.2, 10.5); c.cam.lookAt(0, 2, 0);
-  const ruin = new (T().Group)(); [[-5.5, 0], [5.5, 0]].forEach(p => { for (let i = 0; i < 4; i++) ruin.add(at(box(1.6, .9, 1.2, 0x7d8a7a), p[0], .45 + i * .9, -4)); }); ruin.add(at(box(12.6, .9, 1.2, 0x6e7b6b), 0, 3.95, -4)); R.add(ruin);
-  for (let i = 0; i < 12; i++) R.add(at(i % 3 ? tree(0x2f8f46, 1 + Math.random() * .5) : palm(4), (i % 2 ? 1 : -1) * (7 + Math.random() * 6), 0, -9 + Math.random() * 10));
-  R.add(at(box(9, .3, 4.5, 0x9c6b3c), 0, .15, 0));
-  const hero = at(HERO.fox(), -5.3, 0, 1.5); hero.rotation.y = .5; R.add(hero); c.anim(t => { hero.position.y = Math.abs(Math.sin(t * 3)) * .12; hero.userData.arms[1].rotation.z = .6 + Math.sin(t * 4) * .4; });
-  const crates = []; let opened = 0; const qs = c.questions(12);
-  for (let i = 0; i < 12; i++) { const m = crateMesh(i + 1); at(m, -2.55 + (i % 4) * 1.7, 1.0 + Math.floor(i / 4) * 1.5, 0); m.userData = { i, ph: i }; R.add(m); crates.push(m); c.pick(m); }
-  c.anim(t => crates.forEach(m => { if (!m.userData.done) m.rotation.y = Math.sin(t * 1.5 + m.userData.ph) * .12; }));
-  c.onPick = m => { if (m.userData.done) return; c.lock(); c.ask(qs[m.userData.i], ok => { m.userData.done = true;
-    if (ok) { c.boom(m.position, 0xffb703); const mango = at(sph(.35, 0xffa62b), m.position.x, m.position.y, m.position.z); R.add(mango); m.visible = false; c.tween(mango.position, { y: 6 }, 900, () => R.remove(mango)); }
-    else { m.material = M(0x8a3324); }
-    opened++; if (opened >= 12) c.finish('أحسنتم عملاً! 🎉 نراكم في الدرس القادم'); else c.unlock(); }); };
-  c.intro('🦊 هيا بنا للإجابة على الأسئلة! يوجد ١٢ صندوقاً — اضغطي أي صندوق');
+const ART = '../ibtidai/art/';
+
+/* ١) جزيرة الصناديق — ثعلب الغابة و١٢ صندوقاً خشبياً (مشهد مرسوم) */
+ADV.crates = { icon: '📦', name: 'جزيرة الصناديق', desc: 'اختاري صندوقاً وأجيبي لتكسبي الفاكهة', dom: true, start(c) {
+  c.setBg(ART + 'fox.jpg'); c.sparkle(26);
+  const qs = c.questions(12); let opened = 0;
+  c.ui.innerHTML = '<div class="as-title">🦊 لعبة الصناديق</div><div class="crates">' + Array.from({ length: 12 }, (_, i) => '<button class="crate" data-i="' + i + '">' + (i + 1).toLocaleString('ar-EG') + '</button>').join('') + '</div>';
+  c.ui.querySelectorAll('.crate').forEach(b => b.onclick = () => {
+    if (c.locked || b.disabled) return; c.lock();
+    c.ask(qs[+b.dataset.i], ok => { b.disabled = true;
+      if (ok) { b.classList.add('ok'); const r = b.getBoundingClientRect(); const f = document.createElement('div'); f.className = 'fruit'; f.textContent = ['🥭', '🍌', '🍍', '🍓', '🍒'][opened % 5]; f.style.left = r.left + r.width / 2 - 23 + 'px'; f.style.top = r.top + 'px'; document.body.appendChild(f); setTimeout(() => f.remove(), 1300); }
+      else b.classList.add('no');
+      opened++; if (opened >= 12) c.finish('أحسنتم عملاً! 🎉 نراكم في الدرس القادم'); else c.unlock(); });
+  });
+  c.intro('🦊 هيا بنا للإجابة على الأسئلة! يوجد ١٢ صندوقاً… اختاري أي صندوق لتبدئي');
 } };
 
-/* ٢) رحلة الكنز — دب قرصان يعبر السفينة والغابة والثلج والشاطئ حتى الكنز */
-ADV.treasure = { icon: '🏴‍☠️', name: 'رحلة الكنز', desc: 'ساعدي الدب القرصان في الوصول إلى الكنز', sky: 0x8fd3ff, start(c) {
-  const scenes = ['sea', 'jungle', 'snow', 'beach', 'sea2', 'jungle2']; const qs = c.questions(6); let k = 0; const hero = HERO.bear(); let world = null, snowP = null;
-  const build = name => {
-    if (world) c.root.remove(world); world = new (T().Group)(); c.root.add(world); c.setSky({ sea: 0x8fd3ff, sea2: 0x8fd3ff, jungle: 0xa6e3a1, jungle2: 0xa6e3a1, snow: 0xdcefff, beach: 0x9fe0ff }[name]);
-    if (name.startsWith('sea')) { const w = water(0x1fa2d6); world.add(w); c.anim(t => waveIt(w, t), world);
-      const deck = at(box(8, .4, 5, 0x8b5a2b), 0, .2, 1); const mast = at(cyl(.15, .2, 6, 0x6b4226), 2.6, 3, -.5); const sail = at(mesh(new (T().PlaneGeometry)(3, 3.5), 0xd62828, { side: 2 }), 1, 3.6, -.5); const rail = at(box(8, .5, .15, 0x6b4226), 0, .65, -1.4); world.add(deck, mast, sail, rail);
-      for (let i = 0; i < 5; i++) world.add(at(palm(2.5), -14 + i * 7, .1, -18)); }
-    else if (name.startsWith('jungle')) { world.add(ground(0x3f8f3a)); for (let i = 0; i < 22; i++) world.add(at(i % 3 ? tree(0x2e8b57, 1.2 + Math.random() * .6) : palm(4.5), (Math.random() - .5) * 26, 0, -4 - Math.random() * 14));
-      const parrot = new (T().Group)(); parrot.add(at(sph(.35, 0xe63946), 0, 0, 0), at(sph(.25, 0xe63946), 0, .45, .05), at(cone(.08, .25, 0xffd166), 0, .42, .32), at(sph(.2, 0x3a86ff), 0, -.1, -.3)); at(parrot, 3.5, 3.6, -1); world.add(parrot); c.anim(t => parrot.rotation.y = Math.sin(t) * .5, world); }
-    else if (name === 'snow') { world.add(ground(0xf6fbff)); for (let i = 0; i < 18; i++) world.add(at(pine(true), (Math.random() - .5) * 26, 0, -4 - Math.random() * 14));
-      snowP = stars(600, 20); snowP.material.size = .09; world.add(snowP); c.anim(t => { const p = snowP.geometry.attributes.position; for (let i = 0; i < p.count; i++) { let y = p.getY(i) - .03; if (y < 0) y = 12; p.setY(i, y); } p.needsUpdate = true; }, world);
-      snowP.geometry.attributes.position.array.forEach((v, i, a) => { if (i % 3 === 1) a[i] = Math.random() * 12; }); }
-    else { world.add(ground(0xf3dfa2)); const w = at(water(0x1fb5d6, 80, 20), 0, .02, -16); world.add(w); c.anim(t => waveIt(w, t), world); for (let i = 0; i < 7; i++) world.add(at(palm(3.5 + Math.random()), (Math.random() - .5) * 22, 0, -3 - Math.random() * 6));
-      world.add(at(sph(.5, 0xff7f50), -4, .3, 1), at(sph(.4, 0xffd166), 4.5, .25, 2)); }
-    hero.position.set(0, name.startsWith('sea') ? .4 : 0, 2); world.add(hero);
-  };
-  c.cam.position.set(0, 3.2, 9); c.cam.lookAt(0, 1.8, 0);
-  c.anim(t => { hero.rotation.y = Math.sin(t * .8) * .25; hero.userData.arms[0].rotation.z = -.5 - Math.sin(t * 3) * .3; });
+/* ٢) رحلة الكنز — الدب القرصان من السفينة إلى الغابة ثم الثلج حتى الكنز (مشاهد مرسومة) */
+ADV.treasure = { icon: '🏴‍☠️', name: 'رحلة الكنز', desc: 'ساعدي الدب القرصان في الوصول إلى الكنز', dom: true, start(c) {
+  const SC = [['bear_ship.jpg', '⛵ على متن السفينة'], ['bear_jungle.jpg', '🌴 في الغابة الاستوائية'], ['bear_snow.jpg', '❄️ في الجبال الثلجية'], ['bear_jungle.jpg', '🦜 عبر النهر والأشجار'], ['bear_snow.jpg', '🏔️ قمة الجبل'], ['bear_ship.jpg', '🏝️ العودة إلى الجزيرة']];
+  const qs = c.questions(SC.length); let k = 0;
+  c.setBg(ART + 'bear_ship.jpg'); c.sparkle(20);
   const next = () => {
-    if (k >= scenes.length) { // الكنز
-      if (world) c.root.remove(world); world = new (T().Group)(); c.root.add(world); c.setSky(0xbdf0c5); world.add(ground(0x7ccf6a)); for (let i = 0; i < 10; i++) world.add(at(tree(0x2e8b57, 1.3), (Math.random() - .5) * 24, 0, -5 - Math.random() * 10));
-      const ch = chest(); at(ch, 0, 0, 0); world.add(ch); hero.position.set(0, 1.1, 0); world.add(hero); c.tween(ch.userData.lid.rotation, { x: -1.9 }, 1200, () => { ch.userData.gold.visible = true; c.boom(new (T().Vector3)(0, 1.5, 0), 0xffd700, 70); });
-      return c.finish('🏆 وجدتم الكنز! أحسنتم يا أبطال');
-    }
-    build(scenes[k]); c.fade();
-    c.ask(qs[k], ok => { if (ok) { c.tween(hero.position, { z: -4 }, 900, () => { k++; next(); }); } else { k++; setTimeout(next, 900); } });
+    if (k >= SC.length) { c.setBg(ART + 'bear_ship.jpg'); c.ui.innerHTML = '<div class="as-title">🏆 وجدنا الكنز!</div><div class="chest-big">💰</div>'; c.confetti(150); return c.finish('🏆 وجدتم الكنز! أحسنتم يا أبطال'); }
+    c.setBg(ART + SC[k][0]); c.ui.innerHTML = '<div class="as-title">' + SC[k][1] + ' — ' + (k + 1).toLocaleString('ar-EG') + '/' + SC.length.toLocaleString('ar-EG') + '</div>';
+    setTimeout(() => c.ask(qs[k], ok => { k++; if (ok) { c.ui.insertAdjacentHTML('beforeend', '<div class="travel">👣 هيا ننطلق للمرحلة التالية…</div>'); setTimeout(next, 1300); } else setTimeout(next, 700); }), 900);
   };
-  c.intro('🐻 لنساعد صديقنا الدب في إيجاد الكنز! هل أنتم مستعدون؟', next);
+  c.intro('🐻 لنساعد صديقنا الدب القرصان في إيجاد الكنز! هل أنتم مستعدون؟', next);
 } };
 
-/* ٣) مغامرة المفاتيح — سنجوب مستكشف يجمع المفاتيح لفتح بيت الشجرة */
-ADV.keys = { icon: '🗝️', name: 'مغامرة المفاتيح', desc: 'اجمعي المفاتيح الملونة مع السنجوب المستكشف', sky: 0xc9f0b8, start(c) {
-  const R = c.root; R.add(ground(0x5aa53f)); c.cam.position.set(0, 3, 9.5); c.cam.lookAt(0, 2, 0);
-  for (let i = 0; i < 26; i++) R.add(at(tree([0x2e8b57, 0x3fa34d, 0x6abf4b][i % 3], 1.2 + Math.random() * .9), (Math.random() - .5) * 30, 0, -3 - Math.random() * 16));
-  for (let i = 0; i < 30; i++) R.add(at(sph(.12, [0xff5d8f, 0xffd166, 0x9b5de5, 0xffffff][i % 4]), (Math.random() - .5) * 14, .1, Math.random() * 4 - 1));
-  const th = new (T().Group)(); th.add(at(cyl(.6, .8, 5, 0x7a4a24), 0, 2.5, 0), at(box(3, 1.8, 2, 0xa0612f), 0, 4.8, 0), at(cone(2.2, 1.6, 0xb5462e, 4), 0, 6.5, 0)); const door = at(box(.7, 1.1, .1, 0x5a3410), 0, 4.6, 1.02); th.add(door);
-  for (let i = 0; i < 5; i++) th.add(at(sph(1.1, 0x3fa34d), Math.cos(i) * 1.6, 6.8 + Math.sin(i) * .5, -.6)); at(th, 4.5, 0, -3); R.add(th);
-  const hero = at(HERO.squirrel(), -1.2, 0, 1.6); R.add(hero); c.anim(t => { hero.userData.tail.rotation.x = Math.sin(t * 2) * .15; hero.position.y = Math.abs(Math.sin(t * 2.5)) * .08; });
-  const COL = [0xff4d6d, 0x38b000, 0xffbe0b, 0x3a86ff, 0x9b5de5]; const got = []; const qs = c.questions(5); let k = 0;
-  const step = () => { if (k >= 5) { c.tween(door.rotation, { y: -1.6 }, 1000); c.boom(new (T().Vector3)(4.5, 4.6, -2), 0xffd166, 60); return c.finish('🗝️ فتحتم بيت الشجرة بكل المفاتيح! أحسنتم'); }
-    c.ask(qs[k], ok => { if (ok) { const key = keyMesh(COL[k]); at(key, -1.2, 2.5, 2); R.add(key); c.tween(key.position, { x: -5 + got.length * .9, y: 5.2, z: 0 }, 900); got.push(key); c.anim(t => key.rotation.y = t * 2); } k++; setTimeout(step, 1000); }); };
-  c.intro('🐿️ ساعدي السنجوب المستكشف في جمع ٥ مفاتيح ملونة لفتح بيت الشجرة!', step);
+/* ٣) مغامرة المفاتيح — السنجوب المستكشف يجمع ٥ مفاتيح (مشهد مرسوم) */
+ADV.keys = { icon: '🗝️', name: 'مغامرة المفاتيح', desc: 'اجمعي المفاتيح الملونة مع السنجوب المستكشف', dom: true, start(c) {
+  c.setBg(ART + 'squirrel.jpg'); c.sparkle(34);
+  const COL = ['#ff4d6d', '#38b000', '#ffbe0b', '#3a86ff', '#9b5de5'], qs = c.questions(5); let k = 0, got = 0;
+  c.ui.innerHTML = '<div class="as-title">🐿️ رحلة سنجوب المستكشف</div><div class="keybar">' + COL.map(col => '<span style="color:' + col + '">🗝️</span>').join('') + '</div>';
+  const slots = c.ui.querySelectorAll('.keybar span');
+  const step = () => {
+    if (k >= 5) { c.ui.insertAdjacentHTML('beforeend', '<div class="travel">🏡 انفتح باب بيت الشجرة!</div>'); c.confetti(120); return c.finish('🗝️ جمعتم المفاتيح وفتحتم بيت الشجرة! أحسنتم'); }
+    c.ask(qs[k], ok => { if (ok) { const sl = slots[got]; const f = document.createElement('div'); f.className = 'flykey'; f.textContent = '🗝️'; f.style.left = '45%'; f.style.top = '45%'; c.ui.appendChild(f);
+        requestAnimationFrame(() => { const r = sl.getBoundingClientRect(), R = c.ui.getBoundingClientRect(); f.style.left = (r.left - R.left) + 'px'; f.style.top = (r.top - R.top) + 'px'; f.style.fontSize = '34px'; });
+        setTimeout(() => { f.remove(); sl.classList.add('got'); }, 1000); got++; }
+      k++; setTimeout(step, 1100); });
+  };
+  c.intro('🐿️ ساعدي السنجوب المستكشف في جمع المفاتيح الملونة لفتح بيت الشجرة!', step);
 } };
 
 /* ٤) مهمة الفضاء — إطلاق الصاروخ ثم الكواكب ثم العودة للأرض */
@@ -176,8 +160,10 @@ ADV.space = { icon: '🚀', name: 'مهمة الفضاء', desc: 'انطلقي �
         setTimeout(() => { R.remove(space); c.setSky(0x9fd6ff); c.fade(); const cl = new (T().Group)(); for (let i = 0; i < 14; i++) cl.add(at(sph(1 + Math.random(), 0xffffff), (Math.random() - .5) * 18, (Math.random() - .5) * 8, -4 - Math.random() * 6)); R.add(cl);
           rocket.scale.setScalar(.8); rocket.rotation.z = Math.PI * .5; at(rocket, -9, 0, 0); c.tween(rocket.position, { x: 9 }, 2600); c.finish('🌍 عادت المركبة إلى الأرض بنجاح! مهمة رائعة'); }, 900);
       } else c.unlock(); }); };
-  c.intro('🚀 مهمتنا اليوم: زيارة الكواكب! استعدي للإطلاق… ٣، ٢، ١', () => { c.say('ثلاثة، اثنان، واحد، انطلاق!'); c.boom(new (T().Vector3)(0, .2, 0), 0xff9f1c, 60);
-    c.tween(rocket.position, { y: 14 }, 2200, toSpace); c.tween(c.cam.position, { y: 7 }, 2200); });
+  const ov = document.createElement('div'); ov.id = 'advStage'; ov.innerHTML = '<div class="as-bg"><div class="as-img in" style="background-image:url(' + ART + 'rocket.jpg)"></div></div><div class="as-ui"><div class="as-title">🚀 مهمة الفضاء</div></div>'; document.querySelector('#game').insertBefore(ov, document.querySelector('#gQ'));
+  c.intro('🚀 مهمتنا اليوم: زيارة الكواكب! استعدي للإطلاق… ٣، ٢، ١', () => { c.say('ثلاثة، اثنان، واحد، انطلاق!');
+    const im = ov.querySelector('.as-img'); im.classList.remove('in'); void im.offsetWidth; im.classList.add('launch', 'in');
+    setTimeout(() => { ov.remove(); toSpace(); }, 3200); });
 } };
 
 /* ٥) قفز البراميل — ضفدع يقفز على برميل الإجابة الصحيحة لعبور النهر */

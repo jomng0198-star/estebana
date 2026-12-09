@@ -264,3 +264,29 @@ textarea.fld{min-height:90px;resize:vertical}
 @keyframes gfade{0%{opacity:1}100%{opacity:0}}
 .gpick{grid-template-columns:repeat(3,1fr)!important}
 @media (max-width:600px){.gpick{grid-template-columns:1fr 1fr!important}}
+
+/* مسرح ألعاب المغامرات المرسومة */
+#advStage{position:absolute;inset:0;z-index:1;overflow:hidden;background:#000}
+#advStage .as-bg,#advStage .as-fx,#advStage .as-ui{position:absolute;inset:0}
+.as-img{position:absolute;inset:0;background:center/cover no-repeat;opacity:0;transform:scale(1.08);transition:opacity 1s ease,transform 1.2s ease}
+.as-img.in{opacity:1;transform:scale(1);animation:kenb 22s ease-in-out infinite alternate}
+@keyframes kenb{from{transform:scale(1)}to{transform:scale(1.07) translate(-1%,-1%)}}
+.as-img.launch.in{animation:launchBg 3.2s ease-in forwards}
+@keyframes launchBg{0%{transform:scale(1)}20%{transform:scale(1.02) translate(3px,-2px)}25%{transform:scale(1.02) translate(-3px,2px)}100%{transform:scale(1.25) translateY(40%)}}
+.as-fx{pointer-events:none}.as-fx i{position:absolute;width:6px;height:6px;border-radius:50%;background:#fff;box-shadow:0 0 10px 3px rgba(255,240,180,.9);opacity:0;animation:tw 3s ease-in-out infinite}
+@keyframes tw{50%{opacity:.9;transform:scale(1.4)}}
+.as-title{position:absolute;top:9%;left:50%;transform:translateX(-50%);background:linear-gradient(#c48a4c,#9a6230);border:6px solid #6b3f1a;border-radius:22px;padding:14px 34px;color:#fff7e0;font-weight:900;font-size:clamp(22px,3.4vw,40px);box-shadow:0 10px 0 #5a3410;text-shadow:0 3px 0 rgba(0,0,0,.35);white-space:nowrap;animation:pop .6s cubic-bezier(.2,1.5,.4,1)}
+.crates{position:absolute;left:71%;top:52%;transform:translate(-50%,-46%);display:grid;grid-template-columns:repeat(4,1fr);gap:clamp(6px,1.1vw,14px);width:min(520px,50vw)}
+.crate{aspect-ratio:1;border-radius:10px;background:repeating-linear-gradient(0deg,#b8793e 0 22%,#8a5528 22% 25%),#b8793e;border:5px solid #6b3f1a;box-shadow:inset 0 0 0 4px #d9a066,0 8px 0 #4a2a0e,0 14px 20px rgba(0,0,0,.35);display:grid;place-items:center;font-weight:900;font-size:clamp(22px,3.6vw,46px);color:#fff3c4;text-shadow:0 3px 0 #5a3410;position:relative;transition:transform .15s}
+.crate::before,.crate::after{content:"";position:absolute;inset:12%;border-top:5px solid #6b3f1a;transform:rotate(45deg);opacity:.55}.crate::after{transform:rotate(-45deg)}
+.crate:hover{transform:translateY(-6px) rotate(-2deg)}
+.crate.ok{animation:crateBreak .6s forwards}.crate.no{background:#7a2e1f;filter:grayscale(.4);pointer-events:none}
+@keyframes crateBreak{40%{transform:scale(1.2) rotate(8deg)}100%{transform:scale(0) rotate(40deg);opacity:0}}
+.fruit{position:absolute;font-size:46px;pointer-events:none;animation:fruitUp 1.2s ease-out forwards;z-index:5}
+@keyframes fruitUp{to{transform:translateY(-160px) scale(1.4);opacity:0}}
+.keybar{position:absolute;top:70px;right:16px;display:flex;gap:8px;background:rgba(60,30,10,.55);padding:8px 12px;border-radius:16px;border:3px solid #6b3f1a;z-index:3}
+.keybar span{font-size:34px;filter:grayscale(1) brightness(.6);transition:.4s}.keybar span.got{filter:none;animation:pulse .6s}
+.flykey{position:absolute;font-size:70px;z-index:6;pointer-events:none;transition:all 1s cubic-bezier(.4,1.4,.5,1)}
+.chest-big{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);font-size:clamp(120px,18vw,220px);animation:chestPop 1.2s cubic-bezier(.2,1.6,.4,1);filter:drop-shadow(0 20px 30px rgba(0,0,0,.45))}
+@keyframes chestPop{from{transform:translate(-50%,-50%) scale(0) rotate(-20deg)}}
+.travel{position:absolute;inset:0;z-index:4;display:grid;place-items:center;color:#fff;font-weight:900;font-size:clamp(26px,4vw,48px);text-shadow:0 4px 18px #000;animation:fadeIn .6s}
