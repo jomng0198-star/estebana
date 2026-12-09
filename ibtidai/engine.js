@@ -213,7 +213,7 @@ const NAV = () => [
   ['special', S.special.icon, S.special.title], ['sheets', '📝', 'أوراق عمل تفاعلية'], ['exercises', '🧩', 'تمارين تفاعلية'],
   ['quiz', '❓', 'أسئلة'], ['homework', '📤', 'حل الواجبات'], ['files', '📁', 'الملفات'], ['game', '🎮', 'لعبة ثلاثية الأبعاد'],
   ['cert', '🏅', 'الشهادة'], ['stats', '📊', 'الإحصائيات وقياس الأثر']
-].concat(user && user.role === 'teacher' ? [['teacher', '🛠️', 'لوحة المعلمة']] : []);
+].concat(user && user.role === 'teacher' ? [['prep', '📋', 'جدول التحضير'], ['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']] : []);
 function buildNav() {
   $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + n[1] + '</i><span class="t">' + n[2] + '</span></button>').join('');
   document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
@@ -457,7 +457,7 @@ PAGES.homework = () => {
     + (hw.length ? '<div class="grid big">' + hw.map(h => '<div class="gcard"><span class="ic" style="font-size:30px">📚</span><h3>' + esc(h.data.title) + '</h3><p style="white-space:pre-wrap;margin:6px 0">' + esc(h.data.desc || '') + '</p>' + (h.data.due ? '<div class="tags"><span class="tag">⏰ التسليم: ' + esc(h.data.due) + '</span></div>' : '') + '<br><button class="btn y sm" data-hw="' + esc(h.id) + '">✍️ حلّي وأرسلي</button></div>').join('') + '</div>'
        : '<div class="gcard empty">لا توجد واجبات مضافة لهذا الصف بعد. يمكنك إرسال أي حل للمعلمة من الزر بالأسفل.</div>')
     + '<div style="text-align:center;margin:16px"><button class="btn" data-hw="free">📎 إرسال ملف PDF للمعلمة</button></div>'
-    + (mine.length ? '<div class="sec-title">✅ ما أرسلتِه</div><div class="dcard"><table class="tb"><tr><th>الواجب</th><th>الوقت</th></tr>' + mine.slice(-10).reverse().map(r => '<tr><td>' + esc(r.detail) + '</td><td>' + new Date(r.at).toLocaleString('ar-SA') + '</td></tr>').join('') + '</table></div>' : '');
+    + (mine.length ? '<div class="sec-title">✅ ما أرسلتِه</div><div class="dcard"><table class="tb"><tr><th>الواجب</th><th>الوقت</th><th>الدرجة</th><th>ملاحظة المعلمة</th></tr>' + mine.slice(-15).reverse().map(r => { const g = gradeOf(r); return '<tr><td>' + esc(r.detail) + '</td><td>' + new Date(r.at).toLocaleString('ar-SA') + '</td><td><b>' + (g ? esc(g.score) + ' / ' + esc(g.max || 10) : '⏳ لم تُصحَّح') + '</b></td><td>' + esc(g && g.note || '') + '</td></tr>'; }).join('') + '</table></div>' : '');
 };
 AFTER.homework = () => document.querySelectorAll('[data-hw]').forEach(b => b.onclick = () => {
   const h = contentOf('homework').find(x => x.id === b.dataset.hw); const title = h ? h.data.title : 'إرسال حر';
@@ -556,6 +556,92 @@ PAGES.stats = () => {
 };
 AFTER.stats = countUp;
 
+
+/* ---------- درجات الواجبات ---------- */
+const subId = r => 'gr-' + String(r.name || '').replace(/\s+/g, '_') + '-' + r.at;
+function gradeOf(r) { const c = contentAll().find(x => x.id === subId(r)); return c ? c.data : null; }
+function header(title) {
+  const c = cfg();
+  return '<table style="width:100%;font-size:13px;margin-bottom:8px"><tr><td style="text-align:right">المملكة العربية السعودية<br>وزارة التعليم<br>' + esc(c.school || 'المدرسة: ...............') + '</td>'
+    + '<td style="text-align:center"><b style="font-size:18px">' + esc(title) + '</b><br>' + esc(S.name) + ' — الصف ' + GN[grade] + ' الابتدائي</td>'
+    + '<td style="text-align:left">العام الدراسي ١٤٤٨هـ<br>الفصل الدراسي ' + (sem === 1 ? 'الأول' : 'الثاني') + '<br>المعلمة: ' + esc(c.teacher || '...............') + '</td></tr></table>';
+}
+function sign() { const c = cfg(); return '<table style="width:100%;margin-top:28px;font-size:14px"><tr><td>المعلمة: ' + esc(c.teacher || '...............') + '<br>التوقيع: ...............</td><td style="text-align:left">مديرة المدرسة: ' + esc(c.principal || '...............') + '<br>التوقيع: ...............</td></tr></table>'; }
+function doPrint(html) { let p = $('#printArea'); if (!p) { p = document.createElement('div'); p.id = 'printArea'; document.body.appendChild(p); } p.innerHTML = '<div style="font-family:Tajawal,Arial;direction:rtl">' + html + '</div>'; setTimeout(() => print(), 250); }
+async function mailMe(subject, html) {
+  const c = cfg(); if (!gasUrl()) { toast('اربطي المنصة بقوقل أولاً من لوحة المعلمة'); return; }
+  if (!c.email) { toast('اكتبي إيميلك في لوحة المعلمة أولاً'); return; }
+  toast('⏳ جاري الإرسال...');
+  await send({ action: 'mail', key: A.teacherCode || '2026', subject: subject + ' — ' + APPNAME, html: '<div dir="rtl" style="font-family:Tahoma">' + html + '</div>' });
+  toast('📧 أُرسل إلى ' + c.email);
+}
+function gradesTable(subs, editable) {
+  return '<table class="tb" border="1" style="border-collapse:collapse;width:100%"><tr><th>م</th><th>الطالبة</th><th>الواجب</th><th>تاريخ التسليم</th><th>الملف</th><th>الدرجة</th><th>ملاحظة</th>' + (editable ? '<th></th>' : '') + '</tr>'
+    + (subs.map((r, i) => { const g = gradeOf(r) || {}; const id = subId(r);
+      return '<tr><td>' + ar(i + 1) + '</td><td>' + esc(r.name) + '</td><td>' + esc(r.detail) + '</td><td>' + new Date(r.at).toLocaleDateString('ar-SA') + '</td><td>' + (r.link ? '<a href="' + esc(r.link) + '" target="_blank">📄 فتح</a>' : '—') + '</td>'
+        + (editable ? '<td style="white-space:nowrap"><input class="fld" style="width:64px;margin:0;padding:6px" type="number" min="0" data-sc="' + esc(id) + '" value="' + esc(g.score == null ? '' : g.score) + '"> / <input class="fld" style="width:54px;margin:0;padding:6px" type="number" min="1" data-mx="' + esc(id) + '" value="' + esc(g.max || 10) + '"></td><td><input class="fld" style="margin:0;padding:6px" data-nt="' + esc(id) + '" value="' + esc(g.note || '') + '" placeholder="ممتازة 🌟"></td><td><button class="btn y sm" data-sv="' + esc(id) + '" data-i="' + i + '">💾</button></td>'
+          : '<td>' + (g.score == null ? '—' : esc(g.score) + ' / ' + esc(g.max || 10)) + '</td><td>' + esc(g.note || '') + '</td>') + '</tr>'; }).join('') || '<tr><td colspan="8" class="empty">لا توجد واجبات مستلمة بعد</td></tr>') + '</table>';
+}
+PAGES.grades = () => {
+  const subs = allLog().filter(r => r.type === 'واجب' && (!LOCK || +r.grade === grade || !r.grade));
+  const done = subs.filter(r => gradeOf(r)).length;
+  return top('💯 درجات الواجبات') + '<div class="dcard"><div style="display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px"><span class="tag">📥 ' + ar(subs.length) + ' واجب مستلم</span><span class="tag">✅ ' + ar(done) + ' مُصحَّح</span><span style="flex:1"></span><button class="btn g sm" id="grPrint">🖨️ طباعة كشف الدرجات</button><button class="btn p sm" id="grMail">📧 إرسال الكشف لإيميلي</button></div><div style="overflow:auto">' + gradesTable(subs, true) + '</div><p class="small">الدرجة تظهر للطالبة في صفحة «حل الواجبات».' + (remote ? '' : ' (اربطي المنصة بقوقل ليصل الحل من أجهزة الطالبات)') + '</p></div>';
+};
+AFTER.grades = () => {
+  const subs = allLog().filter(r => r.type === 'واجب' && (!LOCK || +r.grade === grade || !r.grade));
+  document.querySelectorAll('[data-sv]').forEach(b => b.onclick = () => { const id = b.dataset.sv, r = subs[+b.dataset.i];
+    const sc = document.querySelector('[data-sc="' + id + '"]').value, mx = document.querySelector('[data-mx="' + id + '"]').value || 10, nt = document.querySelector('[data-nt="' + id + '"]').value;
+    if (sc === '') return toast('اكتبي الدرجة'); saveContent(id, 'grade', { score: +sc, max: +mx, note: nt, name: r.name, detail: r.detail }); toast('حُفظت الدرجة ✅'); b.textContent = '✅'; });
+  const sheet = () => header('كشف درجات الواجبات') + gradesTable(subs, false) + sign();
+  $('#grPrint').onclick = () => doPrint(sheet());
+  $('#grMail').onclick = () => mailMe('كشف درجات الواجبات', sheet());
+};
+
+/* ---------- جدول التحضير ---------- */
+const STRAT = ['التعلم التعاوني', 'العصف الذهني', 'التعلم باللعب', 'الحوار والمناقشة', 'التعلم بالقصة', 'الخرائط الذهنية', 'التعلم النشط', 'حل المشكلات', 'فكّر - زاوج - شارك', 'المحطات التعليمية'];
+const TOOLS = ['السبورة الذكية', 'المنصة التفاعلية', 'أوراق العمل', 'بطاقات تعليمية', 'الكتاب المدرسي', 'مقاطع فيديو قصيرة', 'نماذج ومجسمات', 'اللعبة التعليمية ثلاثية الأبعاد'];
+let prepWeek = -1;
+function prepOf(i) {
+  const w = plan(grade)[i] || ['', '']; const c = contentAll().find(x => x.id === 'prep-' + grade + '-' + sem + '-' + i);
+  const lesson = w[0].replace(/ — (شرح الدرس|تطبيق وتمارين)$/, ''), skill = w[1] || '';
+  const def = { lesson: w[0], date: weekDate(sem, i),
+    goals: 'أن تتعرف الطالبة على ' + lesson + '.\nأن تطبّق الطالبة مهارة: ' + skill + '.\nأن تحل الطالبة تدريبات الدرس بدقة.\nأن تشارك الطالبة بفاعلية في أنشطة المنصة.',
+    strategies: [STRAT[i % STRAT.length], STRAT[(i + 3) % STRAT.length], STRAT[(i + 6) % STRAT.length]].join('، '),
+    tools: [TOOLS[0], TOOLS[1], TOOLS[2], TOOLS[i % 2 ? 7 : 5]].join('، '),
+    intro: 'تمهيد بقصة قصيرة من قسم الشروحات القصصية وطرح سؤال مثير للتفكير (٥ دقائق).',
+    steps: 'عرض الدرس بالأمثلة والصور (١٥ دقيقة).\nتطبيق جماعي بورقة عمل تفاعلية (١٠ دقائق).\nلعبة تعليمية على المنصة لتثبيت المفهوم (٥ دقائق).',
+    assess: 'أسئلة شفهية أثناء الدرس، ورقة العمل التفاعلية، اختبار قصير في قسم الأسئلة.',
+    closing: 'تلخيص الدرس مع الطالبات وتكريم المتميزات بالنقاط (٥ دقائق).',
+    hw: 'حل واجب الدرس من قسم «حل الواجبات» وإرساله للمعلمة.' };
+  return Object.assign(def, c ? c.data : {});
+}
+const PF = [['lesson', 'الدرس'], ['date', 'التاريخ'], ['goals', 'الأهداف'], ['strategies', 'استراتيجيات التدريس'], ['tools', 'الوسائل التعليمية'], ['intro', 'التمهيد'], ['steps', 'إجراءات الدرس'], ['assess', 'التقويم'], ['closing', 'الغلق'], ['hw', 'الواجب']];
+function prepPrintHTML(i) { const p = prepOf(i);
+  return header('تحضير درس — الأسبوع ' + ar(i + 1)) + '<table border="1" cellpadding="8" style="width:100%;border-collapse:collapse;font-size:14px">' + PF.map(f => '<tr><th style="width:150px;background:#f3efe4;text-align:right">' + f[1] + '</th><td style="white-space:pre-wrap">' + esc(p[f[0]]) + '</td></tr>').join('') + '</table>' + sign(); }
+function prepAllHTML() {
+  return header('سجل التحضير — ١٩ أسبوعاً') + '<table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:12px"><tr style="background:#f3efe4"><th>الأسبوع</th><th>التاريخ</th><th>الدرس</th><th>الأهداف</th><th>الاستراتيجيات</th><th>الوسائل</th><th>التقويم</th><th>الواجب</th></tr>'
+    + plan(grade).map((_, i) => { const p = prepOf(i); return '<tr><td>' + ar(i + 1) + '</td><td>' + esc(p.date) + '</td><td>' + esc(p.lesson) + '</td><td style="white-space:pre-wrap">' + esc(p.goals) + '</td><td>' + esc(p.strategies) + '</td><td>' + esc(p.tools) + '</td><td>' + esc(p.assess) + '</td><td>' + esc(p.hw) + '</td></tr>'; }).join('') + '</table>' + sign();
+}
+PAGES.prep = () => {
+  if (prepWeek < 0) { const cw = currentWeek(sem); prepWeek = cw >= 0 ? cw : 0; }
+  const p = prepOf(prepWeek);
+  return top('📋 جدول التحضير') + '<div class="grades" style="margin-bottom:12px">' + [1, 2].map(s => '<button data-sem="' + s + '" class="' + (s === sem ? 'on' : '') + '">الفصل ' + (s === 1 ? 'الأول' : 'الثاني') + '</button>').join('') + '</div>'
+    + '<div class="dcard form"><div class="row2"><div><label>الأسبوع</label><select class="fld" id="pW">' + plan(grade).map((w, i) => '<option value="' + i + '"' + (i === prepWeek ? ' selected' : '') + '>الأسبوع ' + ar(i + 1) + ' — ' + esc(w[0]) + '</option>').join('') + '</select></div><div><label>&nbsp;</label><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn y sm" id="pSave">💾 حفظ</button><button class="btn g sm" id="pPrint">🖨️ طباعة / PDF</button><button class="btn p sm" id="pMail">📧 إرسال لإيميلي</button></div></div></div>'
+    + PF.map(f => '<label>' + f[1] + '</label>' + (['goals', 'steps'].includes(f[0]) ? '<textarea class="fld" data-pf="' + f[0] + '">' + esc(p[f[0]]) + '</textarea>' : '<input class="fld" data-pf="' + f[0] + '" value="' + esc(p[f[0]]) + '">')).join('')
+    + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn g sm" id="pAllPrint">🖨️ طباعة سجل التحضير كاملاً (١٩ أسبوعاً)</button><button class="btn p sm" id="pAllMail">📧 إرسال السجل كاملاً لإيميلي</button></div><p class="small">التحضير جاهز تلقائياً من الخطة الأسبوعية، عدّليه كما تحبين واحفظيه.</p></div>';
+};
+AFTER.prep = () => {
+  document.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => { sem = +b.dataset.sem; prepWeek = -1; render(); });
+  $('#pW').onchange = e => { prepWeek = +e.target.value; render(); };
+  const collect = () => { const d = {}; document.querySelectorAll('[data-pf]').forEach(e => d[e.dataset.pf] = e.value); return d; };
+  const save = () => saveContent('prep-' + grade + '-' + sem + '-' + prepWeek, 'prep', collect());
+  $('#pSave').onclick = () => { save(); toast('حُفظ التحضير ✅'); };
+  $('#pPrint').onclick = () => { save(); doPrint(prepPrintHTML(prepWeek)); };
+  $('#pMail').onclick = () => { save(); mailMe('تحضير الأسبوع ' + (prepWeek + 1), prepPrintHTML(prepWeek)); };
+  $('#pAllPrint').onclick = () => { save(); doPrint(prepAllHTML()); };
+  $('#pAllMail').onclick = () => { save(); mailMe('سجل التحضير كاملاً', prepAllHTML()); };
+};
+
 /* لوحة المعلمة */
 PAGES.teacher = () => {
   const c = cfg(); const hw = contentOf('homework'), fl = contentOf('file'), vd = contentOf('video');
@@ -570,7 +656,7 @@ PAGES.teacher = () => {
     + '<div class="dcard form"><h3>📺 إضافة فيديو يوتيوب</h3><select class="fld" id="vG">' + GRADES.map(g => '<option value="' + g + '"' + (g === grade ? ' selected' : '') + '>الصف ' + GN[g] + '</option>').join('') + '</select><input class="fld" id="vT" placeholder="عنوان الفيديو"><input class="fld" id="vU" placeholder="رابط يوتيوب"><button class="btn y" id="vAdd">➕ إضافة</button>' + list(vd, x => '📺 ' + esc(x.data.title) + ' — ' + GN[x.data.grade]) + '</div>'
     + '<div class="dcard form"><h3>🗓️ تعديل الخطة الأسبوعية — الصف ' + GN[grade] + ' — الفصل ' + (sem === 1 ? 'الأول' : 'الثاني') + '</h3><label>١٩ سطراً، كل سطر: الدرس | المهارة (غيّري الفصل من صفحة الخطة)</label><textarea class="fld" id="pl" style="min-height:200px">' + esc(plan(grade).map(w => w[0] + ' | ' + (w[1] || '')).join('\n')) + '</textarea><button class="btn y" id="plSave">💾 حفظ الخطة</button></div>'
     + '<div class="dcard form"><h3>🔗 الربط مع قوقل</h3><label>رابط تطبيق الويب (ينتهي بـ /exec)</label><input class="fld" id="gU" dir="ltr" value="' + esc(gasUrl()) + '"><button class="btn y" id="gSave">💾 حفظ وتجربة</button><p class="small">الحالة: ' + (remote ? '✅ مربوطة' : gasUrl() ? '⏳ جاري الاتصال' : '⚠️ غير مربوطة') + '</p></div>'
-    + '</div><div class="sec-title">📥 الواجبات المستلمة</div><div class="dcard" style="overflow:auto"><table class="tb"><tr><th>الطالبة</th><th>الصف</th><th>الواجب</th><th>الحل</th><th>الملف</th><th>الوقت</th></tr>'
+    + '</div><div class="sec-title">📥 الواجبات المستلمة <button class="btn y sm" id="toGrades">💯 رصد الدرجات</button></div><div class="dcard" style="overflow:auto"><table class="tb"><tr><th>الطالبة</th><th>الصف</th><th>الواجب</th><th>الحل</th><th>الملف</th><th>الوقت</th></tr>'
     + (subs.slice(-60).reverse().map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(GN[r.grade] || r.grade) + '</td><td>' + esc(r.detail) + '</td><td>' + esc(r.answer || '') + '</td><td>' + (r.link ? '<a href="' + esc(r.link) + '" target="_blank">📄 فتح</a>' : '—') + '</td><td>' + new Date(r.at).toLocaleString('ar-SA') + '</td></tr>').join('') || '<tr><td colspan="6" class="empty">لا يوجد بعد — تصل أيضاً على بريدك</td></tr>') + '</table></div>';
 };
 function saveContent(id, kind, data) {
@@ -584,6 +670,7 @@ function delContent(id) {
   send({ action: 'delete', id, key: A.teacherCode || '2026' });
 }
 AFTER.teacher = () => {
+  $('#toGrades').onclick = () => go('grades');
   const v = id => $(id).value.trim(); const uid = p => p + '-' + Date.now().toString(36);
   $('#tSave').onclick = () => { saveContent('config', 'config', { platform: v('#tP') || cfg().platform, email: v('#tE'), school: v('#tS'), teacher: v('#tT'), principal: v('#tM'), ticker: v('#tK').split('\n').map(s => s.trim()).filter(Boolean) }); buildNav(); renderTicker(); toast('تم الحفظ ✅'); render(); };
   $('#hAdd').onclick = () => { if (!v('#hT')) return toast('اكتبي عنوان الواجب'); saveContent(uid('hw'), 'homework', { grade: +v('#hG'), title: v('#hT'), desc: v('#hD'), due: v('#hDue'), at: Date.now() }); toast('أُضيف الواجب ✅'); render(); };

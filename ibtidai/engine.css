@@ -211,7 +211,8 @@ textarea.fld{min-height:90px;resize:vertical}
   .bins,.mcols,.row2{grid-template-columns:1fr}
 }
 @media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important;animation-iteration-count:1!important}}
-@media print{body *{visibility:hidden}#printArea,#printArea *{visibility:visible}#printArea{position:absolute;inset:0;color:#000;background:#fff;padding:30px}}
+#printArea{display:none}
+@media print{html,body{overflow:visible!important;height:auto;background:#fff!important}body>*:not(#printArea){display:none!important}#printArea{display:block!important;color:#000;background:#fff;padding:10mm;-webkit-print-color-adjust:exact;print-color-adjust:exact}#printArea table{page-break-inside:auto}#printArea tr{page-break-inside:avoid}@page{size:A4;margin:8mm}}
 
 /* محتوى إنجليزي داخل واجهة عربية */
 .q,.opt,.chip,.story .tx,.letter b,.letter small,.gq,.tile h3{unicode-bidi:plaintext}
@@ -247,3 +248,4 @@ textarea.fld{min-height:90px;resize:vertical}
 @keyframes cdrop{from{transform:translateY(-120%) scale(.6);opacity:0}}
 @keyframes cpop{50%{transform:scale(1.35) rotate(12deg)}100%{transform:scale(0);opacity:0}}
 #side .brand .t{overflow:hidden;text-overflow:ellipsis;max-width:130px;font-size:16px}
+#printArea td,#printArea th{padding:6px 9px;vertical-align:top}

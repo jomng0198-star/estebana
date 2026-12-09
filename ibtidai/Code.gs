@@ -54,6 +54,12 @@ function doPost(e) {
       return json_({ ok: true });
     }
 
+    if (d.action === 'mail') {
+      if (String(d.key) !== TEACHER_KEY) return json_({ ok: false, error: 'رمز المعلمة غير صحيح' });
+      MailApp.sendEmail({ to: teacherEmail_(d.cfgId), subject: s(d.subject) || 'من المنصة', htmlBody: String(d.html || '').slice(0, 250000) });
+      return json_({ ok: true });
+    }
+
     let link = '', blob = null;
     if (d.file && d.file.data) {
       blob = Utilities.newBlob(Utilities.base64Decode(d.file.data), d.file.mime || 'application/pdf',
