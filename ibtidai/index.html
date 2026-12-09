@@ -1,0 +1,29 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>منصات المرحلة الابتدائية</title>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="engine.css">
+<style>
+body{overflow:auto;background:linear-gradient(160deg,#1c2340,#3b2a65 55%,#7c3aed)}
+.wrap{max-width:1100px;margin:0 auto;padding:40px 18px 80px;position:relative;z-index:3}
+.card{display:block;border-radius:24px;overflow:hidden;text-decoration:none;color:#fff;background:#111;border:1px solid var(--line);transition:transform .25s, box-shadow .25s}
+.card:hover{transform:translateY(-6px) rotate(-.6deg);box-shadow:0 24px 50px rgba(0,0,0,.45)}
+.card .img{height:210px;background:center/cover}
+.card .b{padding:14px 16px;background:rgba(14,14,18,.92)}
+.card h3{font-size:20px;font-weight:900} .card p{font-size:13px;opacity:.75;margin-top:3px}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="hero"><div class="logo" style="margin:0 auto 14px">🎓</div><h1>منصات المرحلة الابتدائية</h1><p>اختاري المادة للدخول</p></div>
+  <div class="grid big" id="g"></div>
+</div>
+<script>
+const apps = [['ibt-lughati', '📖 لغتي', 'الصفوف ١ – ٦'], ['ibt-riyadiyat', '🔢 الرياضيات', 'الصفوف ١ – ٦'], ['ibt-oloom', '🔬 العلوم', 'الصفوف ١ – ٦'],
+  ['ibt-english', '🔤 اللغة الإنجليزية', 'الصفوف ١ – ٦'], ['ibt-ijtimaiyat', '🌍 الدراسات الاجتماعية', 'الصفوف ٤ – ٦'], ['ibt-raqamiya', '💻 المهارات الرقمية', 'الصفوف ٤ – ٦']];
+document.getElementById('g').innerHTML = apps.map(a => '<a class="card" href="../' + a[0] + '/"><div class="img" style="background-image:url(../' + a[0] + '/bg.jpg)"></div><div class="b"><h3>' + a[1] + '</h3><p>' + a[2] + '</p></div></a>').join('');
+</script>
+</body>
+</html>

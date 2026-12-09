@@ -1,0 +1,775 @@
+/* محرك منصات المرحلة الابتدائية (لغتي / العلوم / الرياضيات)
+   كل تطبيق يعرّف window.SUBJECT (المحتوى) و window.APP (الإعدادات) ثم يحمّل هذا الملف. */
+(function () {
+'use strict';
+const S = window.SUBJECT, A = window.APP || {};
+const GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+const ROLE = { student: 'طالبة', teacher: 'معلمة', visitor: 'زائرة' };
+const KEY = 'ibt_' + S.key + '_';
+const GRADES = Object.keys(S.grades).map(Number).sort((a, b) => a - b);
+const $ = (s, r) => (r || document).querySelector(s);
+const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+const ls = { get(k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
+             set(k, v) { try { localStorage.setItem(KEY + k, JSON.stringify(v)); } catch (e) {} } };
+const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = Math.random() * (i + 1) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; };
+const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+
+/* ---------- الحالة ---------- */
+let user = ls.get('user', null);
+let grade = ls.get('grade', GRADES[0]); if (!S.grades[grade]) grade = GRADES[0];
+let page = 'home';
+let remote = null; // {rows, content}
+const gasUrl = () => (ls.get('gas', '') || A.gasUrl || '').trim();
+
+/* ---------- الإعدادات والمحتوى من المعلمة ---------- */
+function contentAll() {
+  const local = ls.get('content', []);
+  if (!remote || !remote.content) return local;
+  const map = {}; remote.content.forEach(c => map[c.id] = c); local.forEach(c => { if (!map[c.id] && c.pending) map[c.id] = c; });
+  const P = S.key + ':';
+  return Object.values(map).filter(c => !c.deleted && String(c.id).indexOf(P) === 0).map(c => Object.assign({}, c, { id: String(c.id).slice(P.length) }));
+}
+const contentOf = kind => contentAll().filter(c => c.kind === kind);
+function cfg() {
+  const c = contentAll().find(x => x.id === 'config');
+  return Object.assign({ platform: S.title, school: A.school || '', teacher: A.teacher || '', principal: A.principal || '', ticker: A.ticker || [] }, c ? c.data : {});
+}
+/* الخطة: ١٩ أسبوعاً لكل فصل دراسي (العام ١٤٤٨هـ: الفصل الأول يبدأ ٢٣ أغسطس ٢٠٢٦ وفيه إجازة الخريف) */
+const SEMS = { 1: { start: '2026-08-23', breakAfter: 13 }, 2: { start: '2027-01-17' } };
+let sem = Date.now() < Date.parse('2027-01-10') ? 1 : 2;
+function buildWeeks(topics) {
+  const T = (topics || []).filter(t => !/^مراجعة/.test(t[0]));
+  const L = []; T.forEach(t => { L.push([t[0] + ' — شرح الدرس', t[1]]); L.push([t[0] + ' — تطبيق وتمارين', t[1]]); });
+  L.splice(Math.ceil(L.length / 2), 0, ['مراجعة وتقويم منتصف الفصل', 'قياس التقدم ومعالجة الضعف']);
+  const end = [['مراجعة عامة', 'تثبيت مهارات الفصل'], ['الاختبارات النهائية والتقويم الختامي', 'قياس نواتج التعلم']];
+  while (L.length + end.length < 19) L.push(['نشاط إثرائي ومشروع', 'تطبيق المهارات في مواقف حياتية']);
+  return L.slice(0, 19 - end.length).concat(end);
+}
+function weekDate(s, i) {
+  const c = SEMS[s]; if (!c || s !== 1) return '';
+  const slot = i + (c.breakAfter && i >= c.breakAfter ? 1 : 0);
+  const d = new Date(Date.parse(c.start) + slot * 7 * 864e5), e = new Date(+d + 4 * 864e5);
+  const f = x => x.toLocaleDateString('ar-SA-u-nu-arab-ca-gregory', { day: 'numeric', month: 'short' });
+  return f(d) + ' – ' + f(e);
+}
+function currentWeek(s) {
+  const c = SEMS[s]; if (s !== 1) return -1; const k = Math.floor((Date.now() - Date.parse(c.start)) / (7 * 864e5));
+  if (k < 0) return -1; const i = c.breakAfter && k > c.breakAfter ? k - 1 : k; return i < 19 ? i : -1;
+}
+function plan(g, s) {
+  s = s || sem; const c = contentAll().find(x => x.id === 'plan-' + g + '-' + s);
+  if (c && c.data.weeks && c.data.weeks.length) return c.data.weeks;
+  const G0 = S.grades[g]; return buildWeeks(s === 2 ? (G0.plan2 || G0.plan) : G0.plan);
+}
+
+/* ---------- الربط مع قوقل ---------- */
+function send(d) {
+  d = Object.assign({ app: S.name, name: user ? user.name : '', role: user ? user.role : '', grade: user ? (user.grade || grade) : grade, at: Date.now(), time: new Date().toLocaleString('ar-SA') }, d);
+  const q = ls.get('queue', []);
+  const url = gasUrl();
+  if (!url) { if (d.col) { q.push(d); ls.set('queue', q.slice(-600)); } return Promise.resolve(false); }
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) })
+    .then(r => r.json()).then(j => !!(j && j.ok))
+    .catch(() => fetch(url, { method: 'POST', mode: 'no-cors', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }).then(() => true).catch(() => false));
+}
+function localLog(d) { const L = ls.get('log', []); L.push(Object.assign({ at: Date.now(), name: user && user.name, role: user && user.role, grade }, d)); ls.set('log', L.slice(-1500)); }
+function track(col, type, detail, score, extra) {
+  const d = Object.assign({ col, type, detail: detail || '', score: score == null ? '' : score }, extra || {});
+  localLog(d); return send(d);
+}
+async function loadRemote() {
+  const url = gasUrl(); if (!url) return;
+  try {
+    const key = user && user.role === 'teacher' ? '&key=' + encodeURIComponent(A.teacherCode || '2026') : '';
+    const r = await fetch(url + '?t=' + Date.now() + key); const j = await r.json();
+    if (j && j.ok) { remote = j; renderTicker(); if (['home', 'stats', 'teacher', 'homework', 'files', 'stories', 'plan'].includes(page)) render(); }
+  } catch (e) {}
+}
+function allLog() { return remote && remote.rows ? remote.rows.filter(r => !r.app || r.app === S.name) : ls.get('log', []); }
+
+/* ---------- نقاط وتقدم ---------- */
+const pkey = () => 'pts_' + (user ? user.name : '');
+const points = () => ls.get(pkey(), 0);
+function addPoints(n) { ls.set(pkey(), points() + n); const el = $('#ptsNow'); if (el) el.textContent = ar(points()); }
+const progKey = () => 'prog_' + (user ? user.name : '') + '_' + grade;
+const prog = () => ls.get(progKey(), {});
+function done(step) { const p = prog(); if (!p[step]) { p[step] = 1; ls.set(progKey(), p); } }
+
+/* ---------- صوت وتشجيع ---------- */
+let arVoice = null, enVoice = null;
+function pickVoice() { const v = speechSynthesis.getVoices(); arVoice = v.find(x => /ar-SA/i.test(x.lang)) || v.find(x => /^ar/i.test(x.lang)) || null; enVoice = v.find(x => /en-(US|GB)/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; }
+if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
+function say(t) { try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const en = /[a-z]/i.test(t) && !/[\u0600-\u06FF]/.test(t); const u = new SpeechSynthesisUtterance(t); u.lang = en ? 'en-US' : 'ar-SA'; const vv = en ? enVoice : arVoice; if (vv) u.voice = vv; u.rate = .92; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+let actx;
+function beep(ok) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination);
+  const t = actx.currentTime; if (ok) { o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + .1); o.frequency.setValueAtTime(784, t + .2); } else { o.type = 'square'; o.frequency.setValueAtTime(200, t); o.frequency.setValueAtTime(150, t + .15); }
+  g.gain.setValueAtTime(.12, t); g.gain.exponentialRampToValueAtTime(.001, t + .45); o.start(t); o.stop(t + .46); } catch (e) {} }
+const PRAISE = ['أحسنتِ!', 'رائع جداً!', 'ممتاز يا بطلة!', 'إجابة ذكية!', 'واصلي التألق!', 'مبدعة!', 'برافو عليك!'];
+function cheer(text) {
+  text = text || PRAISE[Math.random() * PRAISE.length | 0];
+  const c = document.createElement('div'); c.className = 'cheer'; c.innerHTML = '<b>' + esc(text) + ' 🌟</b>'; document.body.appendChild(c); setTimeout(() => c.remove(), 1400);
+  confetti(40); say(text); beep(true);
+}
+function confetti(n) {
+  const cols = ['#ffd84d', '#ff7eb6', '#4ade80', '#60a5fa', '#c084fc', '#fb923c'];
+  for (let i = 0; i < n; i++) { const d = document.createElement('i'); d.className = 'conf'; d.style.left = Math.random() * 100 + 'vw'; d.style.background = cols[i % cols.length];
+    d.style.animationDuration = (1.6 + Math.random() * 1.8) + 's'; d.style.borderRadius = Math.random() > .5 ? '50%' : '2px'; document.body.appendChild(d); setTimeout(() => d.remove(), 3600); }
+}
+function toast(t) { const d = document.createElement('div'); d.className = 'toast'; d.textContent = t; document.body.appendChild(d); setTimeout(() => d.remove(), 2600); }
+
+/* ---------- الخلفية الحيّة ثلاثية الأبعاد ---------- */
+function bg3d() {
+  const img = $('#bgImg'); img.style.backgroundImage = 'url(' + (A.bg || 'bg.jpg') + ')'; document.body.style.setProperty('--bgimg', 'url(' + (A.bg || 'bg.jpg') + ')');
+  let tx = 0, ty = 0;
+  addEventListener('pointermove', e => { tx = (e.clientX / innerWidth - .5); ty = (e.clientY / innerHeight - .5);
+    img.style.transform = 'rotateY(' + (tx * 5) + 'deg) rotateX(' + (-ty * 4) + 'deg) translate3d(' + (tx * -22) + 'px,' + (ty * -16) + 'px,0)'; });
+  if (!window.THREE) return;
+  const cv = $('#fx3d'); const R = new THREE.WebGLRenderer({ canvas: cv, alpha: true, antialias: true });
+  R.setPixelRatio(Math.min(devicePixelRatio, 1.6));
+  const sc = new THREE.Scene(), cam = new THREE.PerspectiveCamera(55, 1, .1, 100); cam.position.z = 14;
+  sc.add(new THREE.AmbientLight(0xffffff, .75)); const dl = new THREE.DirectionalLight(0xffffff, .8); dl.position.set(3, 5, 6); sc.add(dl);
+  const objs = [], cols = S.colors || [0xffd84d, 0xff7eb6, 0x60a5fa, 0x4ade80, 0xc084fc, 0xfb923c];
+  const sym = S.symbols || ['★'];
+  function textSprite(t, col) {
+    const c = document.createElement('canvas'); c.width = c.height = 128; const x = c.getContext('2d');
+    x.font = '900 86px Tajawal, sans-serif'; x.textAlign = 'center'; x.textBaseline = 'middle';
+    x.lineWidth = 10; x.strokeStyle = 'rgba(0,0,0,.25)'; x.strokeText(t, 64, 70); x.fillStyle = '#' + col.toString(16).padStart(6, '0'); x.fillText(t, 64, 70);
+    const sp = new THREE.Sprite(new THREE.SpriteMaterial({ map: new THREE.CanvasTexture(c), transparent: true, opacity: .9 })); sp.scale.set(1.5, 1.5, 1); return sp;
+  }
+  const geos = [new THREE.BoxGeometry(1, .25, .75), new THREE.OctahedronGeometry(.45), new THREE.TorusGeometry(.35, .13, 10, 24), new THREE.IcosahedronGeometry(.42)];
+  for (let i = 0; i < 26; i++) {
+    const col = cols[i % cols.length]; let m;
+    if (i % 2) m = textSprite(sym[i % sym.length], col);
+    else m = new THREE.Mesh(geos[i % geos.length], new THREE.MeshStandardMaterial({ color: col, roughness: .35, metalness: .1, transparent: true, opacity: .85 }));
+    m.position.set((Math.random() - .5) * 26, (Math.random() - .5) * 16, (Math.random() - .5) * 8 - 2);
+    m.userData = { s: .2 + Math.random() * .5, r: (Math.random() - .5) * .02, p: Math.random() * 6 };
+    sc.add(m); objs.push(m);
+  }
+  function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); }
+  size(); addEventListener('resize', size);
+  let t = 0;
+  (function loop() { t += .016;
+    if (!document.hidden && !$('#game').classList.contains('on')) {
+      objs.forEach(o => { o.position.y += o.userData.s * .012; o.position.x += Math.sin(t + o.userData.p) * .004; if (o.isMesh) { o.rotation.x += o.userData.r; o.rotation.y += o.userData.r * 1.3; }
+        if (o.position.y > 9) { o.position.y = -9; o.position.x = (Math.random() - .5) * 26; } });
+      cam.position.x += (tx * 2 - cam.position.x) * .04; cam.position.y += (-ty * 1.5 - cam.position.y) * .04; cam.lookAt(0, 0, 0);
+      R.render(sc, cam);
+    }
+    requestAnimationFrame(loop); })();
+}
+
+/* ---------- الشريط ---------- */
+function renderTicker() {
+  const c = cfg(); const items = (c.ticker && c.ticker.length ? c.ticker : S.ticker).slice();
+  const L = allLog(); const vis = L.filter(r => r.col === 'visits');
+  items.push('عدد زيارات المنصة: ' + ar(vis.length));
+  const html = items.map(t => '<span>' + esc(t) + '</span>').join('');
+  $('#ticker .run').innerHTML = html + html;
+}
+
+/* ---------- الدخول ---------- */
+function loginView() {
+  $('#lTitle').textContent = 'مرحباً بك في ' + cfg().platform;
+  $('#lSub').textContent = S.tagline;
+  document.querySelectorAll('.logo.sub-ic').forEach(e => e.textContent = S.icon);
+  let role = 'student';
+  const set = r => { role = r; document.querySelectorAll('.roles button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
+    $('#lCode').style.display = r === 'teacher' ? '' : 'none'; $('#lGrade').style.display = r === 'student' ? '' : 'none'; };
+  document.querySelectorAll('.roles button').forEach(b => b.onclick = () => set(b.dataset.r));
+  $('#lGrade').innerHTML = GRADES.map(g => '<option value="' + g + '">الصف ' + GN[g] + ' الابتدائي</option>').join('');
+  set('student');
+  $('#lForm').onsubmit = e => {
+    e.preventDefault();
+    const name = $('#lName').value.trim(); if (name.length < 2) { toast('اكتبي اسمك من فضلك'); return; }
+    if (role === 'teacher' && $('#lCode').value.trim() !== String(A.teacherCode || '2026')) { toast('رمز المعلمة غير صحيح'); return; }
+    const g = role === 'student' ? +$('#lGrade').value : grade;
+    user = { name, role, grade: g }; grade = g; ls.set('user', user); ls.set('grade', grade);
+    track('visits', 'دخول', ROLE[role]); enter();
+  };
+}
+function enter() {
+  document.body.classList.add('inapp');
+  $('#meName').textContent = user.name; $('#meRole').textContent = ROLE[user.role]; $('#meAv').textContent = user.name.trim()[0];
+  buildNav(); go('home'); loadRemote(); flushQueue();
+  clearInterval(window._rt); window._rt = setInterval(loadRemote, 60000);
+}
+function flushQueue() { const url = gasUrl(); if (!url) return; const q = ls.get('queue', []); if (!q.length) return; ls.set('queue', []); q.forEach(d => send(d)); }
+
+/* ---------- القائمة ---------- */
+const NAV = () => [
+  ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['stories', '🎬', 'شروحات قصصية'],
+  ['special', S.special.icon, S.special.title], ['sheets', '📝', 'أوراق عمل تفاعلية'], ['exercises', '🧩', 'تمارين تفاعلية'],
+  ['quiz', '❓', 'أسئلة'], ['homework', '📤', 'حل الواجبات'], ['files', '📁', 'الملفات'], ['game', '🎮', 'لعبة ثلاثية الأبعاد'],
+  ['cert', '🏅', 'الشهادة'], ['stats', '📊', 'الإحصائيات وقياس الأثر']
+].concat(user && user.role === 'teacher' ? [['teacher', '🛠️', 'لوحة المعلمة']] : []);
+function buildNav() {
+  $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + n[1] + '</i><span class="t">' + n[2] + '</span></button>').join('');
+  document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
+  $('#brandName').textContent = cfg().platform; $('#brandLogo').textContent = S.icon;
+}
+function go(p) {
+  if (p === 'game') { openGame(); return; }
+  page = p; document.querySelectorAll('#navs .nav').forEach(b => b.classList.toggle('on', b.dataset.p === p));
+  render(); const m = $('#main'); m.classList.remove('fade'); void m.offsetWidth; m.classList.add('fade'); m.scrollTop = 0;
+}
+function gradeBar() {
+  return '<div class="grades">' + GRADES.map(g => '<button data-g="' + g + '" class="' + (g === grade ? 'on' : '') + '">' + GN[g] + '</button>').join('') + '</div>';
+}
+function top(title) { return '<div class="top"><h2>' + title + '</h2>' + gradeBar() + '</div>'; }
+function bindGrades() { document.querySelectorAll('.grades button').forEach(b => b.onclick = () => { grade = +b.dataset.g; ls.set('grade', grade); render(); }); }
+const G = () => S.grades[grade];
+
+function render() {
+  const m = $('#main'); const f = PAGES[page] || PAGES.home; m.innerHTML = f(); bgIcons(m); bindGrades(); (AFTER[page] || (() => {}))();
+}
+/* أيقونات مسطحة أصلية داخل دوائر ملونة (ألوانها من خلفية التطبيق) */
+const W = '#ffffff', K = '#2b2d3a', Y = '#ffd166', C = '#f6efe2', R = '#ef5b4c', B = '#4aa3df', Gr = '#5cb85c';
+const ICONS = {
+  plan: `<rect x="14" y="17" width="36" height="32" rx="4" fill="${W}"/><rect x="14" y="17" width="36" height="9" rx="4" fill="${R}"/><rect x="21" y="12" width="4" height="9" rx="2" fill="${K}"/><rect x="39" y="12" width="4" height="9" rx="2" fill="${K}"/>${[0, 1, 2].map(r => [0, 1, 2, 3].map(c => `<rect x="${18 + c * 7.5}" y="${30 + r * 6}" width="5" height="4" rx="1" fill="${r === 1 && c === 2 ? R : '#c9ccd6'}"/>`).join('')).join('')}`,
+  stories: `<rect x="13" y="24" width="38" height="25" rx="4" fill="${K}"/><path d="M13 18l36-6 2 8-36 6z" fill="${W}"/><path d="M19 17l5 7M29 15l5 7M39 13l5 7" stroke="${K}" stroke-width="3"/><path d="M28 30v13l11-6.5z" fill="${Y}"/>`,
+  special: `<path d="M32 20c-6-4-13-4-19-2v28c6-2 13-2 19 2z" fill="${W}"/><path d="M32 20c6-4 13-4 19-2v28c-6-2-13-2-19 2z" fill="${C}"/><path d="M32 20v28" stroke="${K}" stroke-width="2"/><path d="M17 25h10M17 30h10M17 35h8M37 25h10M37 30h10M37 35h8" stroke="#b9bccb" stroke-width="2"/><circle cx="44" cy="15" r="5" fill="${Y}"/>`,
+  sheets: `<rect x="17" y="14" width="30" height="38" rx="3" fill="${K}"/><rect x="20" y="19" width="24" height="30" rx="2" fill="${W}"/><rect x="25" y="11" width="14" height="7" rx="2" fill="#c9ccd6"/>${[0, 1, 2, 3].map(i => `<circle cx="24" cy="${25 + i * 6}" r="1.6" fill="${R}"/><rect x="28" y="${24 + i * 6}" width="13" height="2.4" rx="1" fill="#9aa0b4"/>`).join('')}`,
+  exercises: `<path d="M14 14h14v5a4 4 0 108 0v-5h14v14h-5a4 4 0 100 8h5v14H36v-5a4 4 0 10-8 0v5H14V36h5a4 4 0 100-8h-5z" fill="${Y}"/><path d="M14 14h14v5a4 4 0 108 0v-5h14v14h-5a4 4 0 100 8h5v14H36v-5a4 4 0 10-8 0v5H14V36h5a4 4 0 100-8h-5z" fill="none" stroke="${K}" stroke-width="2"/>`,
+  quiz: `<path d="M12 20a7 7 0 017-7h20a7 7 0 017 7v12a7 7 0 01-7 7H26l-8 7v-7a7 7 0 01-6-7z" fill="${W}"/><path d="M30 33a7 7 0 017-7h9a7 7 0 017 7v6a7 7 0 01-7 7h-2v6l-7-6a7 7 0 01-7-7z" fill="${C}"/><text x="29" y="32" font-size="17" font-weight="900" fill="${R}" text-anchor="middle" font-family="Arial">?</text>`,
+  homework: `<path d="M10 34l44-20-12 38-10-12z" fill="${W}"/><path d="M32 40l-4 11 4-7z" fill="#c9ccd6"/><path d="M54 14L32 40" stroke="#c9ccd6" stroke-width="2"/>`,
+  files: `<path d="M12 20a3 3 0 013-3h11l4 5h19a3 3 0 013 3v22a3 3 0 01-3 3H15a3 3 0 01-3-3z" fill="${Y}"/><rect x="18" y="26" width="28" height="16" rx="2" fill="${W}"/><path d="M12 29h40v18a3 3 0 01-3 3H15a3 3 0 01-3-3z" fill="#f6b93b"/>`,
+  game: `<path d="M18 23h28a10 10 0 019.5 13l-2 6a6 6 0 01-10 2L39 40H25l-4.5 4a6 6 0 01-10-2l-2-6A10 10 0 0118 23z" fill="${K}"/><path d="M20 30v8M16 34h8" stroke="${W}" stroke-width="3" stroke-linecap="round"/><circle cx="42" cy="31" r="2.6" fill="${R}"/><circle cx="47" cy="36" r="2.6" fill="${Y}"/><circle cx="37" cy="36" r="2.6" fill="${B}"/>`,
+  cert: `<path d="M24 12h7l4 14h-7zM40 12h-7l-4 14h7z" fill="${R}"/><circle cx="32" cy="38" r="13" fill="${Y}"/><circle cx="32" cy="38" r="9" fill="#f6b93b"/><path d="M32 32l1.8 3.7 4 .6-2.9 2.8.7 4-3.6-1.9-3.6 1.9.7-4-2.9-2.8 4-.6z" fill="${W}"/>`,
+  stats: `<rect x="12" y="48" width="40" height="3" rx="1.5" fill="${K}"/><rect x="15" y="34" width="7" height="14" rx="1.5" fill="${W}"/><rect x="25" y="26" width="7" height="22" rx="1.5" fill="${Y}"/><rect x="35" y="30" width="7" height="18" rx="1.5" fill="${W}"/><rect x="45" y="18" width="5" height="30" rx="1.5" fill="${R}"/><path d="M16 28l10-8 10 4 12-10" stroke="${K}" stroke-width="2.5" fill="none" stroke-linecap="round"/>`,
+  teacher: `<path d="M32 13l22 9-22 9-22-9z" fill="${K}"/><path d="M20 27v9c0 4 6 7 12 7s12-3 12-7v-9l-12 5z" fill="#3c3f52"/><path d="M52 23v11" stroke="${Y}" stroke-width="2"/><circle cx="52" cy="36" r="2.5" fill="${Y}"/>`,
+  tchr: `<circle cx="32" cy="27" r="9" fill="#f5c9a5"/><path d="M18 52c0-9 6-14 14-14s14 5 14 14z" fill="${R}"/><path d="M32 12l14 6-14 6-14-6z" fill="${K}"/><path d="M23 18v5c0 0 4 2 9 2s9-2 9-2v-5" fill="${K}"/>`,
+  stud: `<path d="M22 27c0-8 4-13 10-13s10 5 10 13v6H22z" fill="#6b4226"/><circle cx="32" cy="28" r="8.5" fill="#f5c9a5"/><path d="M19 52c0-8 6-13 13-13s13 5 13 13z" fill="${B}"/><circle cx="22" cy="24" r="4" fill="${R}"/><circle cx="42" cy="24" r="4" fill="${R}"/>`,
+  visit: `${[0, 72, 144, 216, 288].map(a => `<ellipse cx="32" cy="22" rx="6" ry="9" fill="${W}" transform="rotate(${a} 32 32)"/>`).join('')}<circle cx="32" cy="32" r="6" fill="${Y}"/>`,
+  total: `<path d="M12 46l12-12 8 7 18-19" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 20h11v11" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
+};
+function flatIcon(key, emoji, i) {
+  const pal = S.palette || ['#e8573f', '#f4b33c', '#5aa77a', '#16807d']; const bg = pal[i % pal.length];
+  const art = ICONS[key] ? '<svg viewBox="0 0 64 64">' + ICONS[key] + '</svg>' : '<em>' + emoji + '</em>';
+  return '<span class="fic2" style="--bg:' + bg + ';--d:' + (i % 6) * .3 + 's">' + art + '</span>';
+}
+function bgIcons(root) {
+  root.querySelectorAll('.tile .ic, .counter .ic').forEach((el, i) => { el.outerHTML = flatIcon(el.dataset.k, el.textContent, i); });
+}
+
+/* ---------- الصفحات ---------- */
+const PAGES = {}, AFTER = {};
+PAGES.home = () => {
+  const c = cfg(), p = prog(), steps = [['story', 'شاهدي شرحاً قصصياً'], ['sheet', 'حلّي ورقة عمل تفاعلية'], ['quiz', 'أجيبي عن الأسئلة'], ['game', 'العبي اللعبة ثلاثية الأبعاد']];
+  const n = steps.filter(s => p[s[0]]).length;
+  const tiles = NAV().filter(x => !['home', 'teacher'].includes(x[0]));
+  return top('') + '<div class="hero"><h1>أهلاً ' + esc(user.name) + '، مرحباً بك في<br>' + esc(c.platform) + '</h1><p>' + esc(S.tagline) + (c.school ? ' — ' + esc(c.school) : '') + '</p></div>'
+    + '<div class="dcard welcome"><div><div class="prog">ابدئي رحلتك للصف ' + GN[grade] + ' · ' + ar(n) + '/' + ar(4) + ' مكتملة · نقاطك: <b id="ptsNow">' + ar(points()) + '</b> ⭐</div><ul class="steps">'
+    + steps.map(s => '<li class="' + (p[s[0]] ? 'done' : '') + '"><span>' + (p[s[0]] ? '✓' : '') + '</span>' + s[1] + '</li>').join('') + '</ul></div>'
+    + '<div class="burst"><svg viewBox="0 0 180 150">' + Array.from({ length: 36 }, (_, i) => { const a = i * 10 * Math.PI / 180, r = i % 2 ? 70 : 52; return '<line x1="90" y1="75" x2="' + (90 + Math.cos(a) * r) + '" y2="' + (75 + Math.sin(a) * r) + '" stroke="rgba(255,255,255,' + (i % 2 ? .5 : .25) + ')" stroke-width="1"/>'; }).join('') + '</svg><div class="logo">' + S.icon + '</div></div></div>'
+    + countersHTML()
+    + '<div class="sec-title">✨ أقسام المنصة</div><div class="grid">' + tiles.map(t => '<div class="gcard tile" data-go="' + t[0] + '"><span class="ic" data-k="' + t[0] + '">' + t[1] + '</span><h3>' + t[2] + '</h3><p>' + (DESC[t[0]] || '') + '</p></div>').join('') + '</div>';
+};
+const DESC = { plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصوت والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
+  homework: 'حلّي الواجب وأرسلي PDF للمعلمة', files: 'ملفات وأوراق جاهزة للطباعة', game: 'مستويات ممتعة بالنقاط', cert: 'شهادتك باسمك', stats: 'أعداد الدخول وقياس الأثر' };
+AFTER.home = () => { DESC.special = S.special.desc; document.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go)); countUp(); };
+
+function counts() {
+  const L = allLog(), v = L.filter(r => r.col === 'visits');
+  const c = { teacher: 0, student: 0, visitor: 0 }; v.forEach(r => { const k = r.role in c ? r.role : (r.role === 'معلمة' ? 'teacher' : r.role === 'طالبة' ? 'student' : 'visitor'); c[k]++; });
+  c.total = v.length; return c;
+}
+function countersHTML() {
+  const c = counts();
+  return '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(150px,1fr))">'
+    + [['👩‍🏫', 'teacher', 'دخول المعلمات', 'tchr'], ['👧', 'student', 'دخول الطالبات', 'stud'], ['🌸', 'visitor', 'دخول الزائرات', 'visit'], ['📈', 'total', 'إجمالي الدخول', 'total']]
+      .map(x => '<div class="gcard counter"><div class="ic" data-k="' + x[3] + '">' + x[0] + '</div><b data-n="' + c[x[1]] + '">٠</b><span>' + x[2] + '</span></div>').join('') + '</div>';
+}
+function countUp() { document.querySelectorAll('[data-n]').forEach(el => { const to = +el.dataset.n; let s = null; const f = t => { s = s || t; const k = Math.min(1, (t - s) / 1200); el.textContent = ar(Math.round(to * (1 - Math.pow(1 - k, 3)))); if (k < 1) requestAnimationFrame(f); }; requestAnimationFrame(f); }); }
+
+/* الخطة الأسبوعية */
+PAGES.plan = () => {
+  const cw = currentWeek(sem);
+  return top('🗓️ الخطة الأسبوعية — الصف ' + GN[grade]) + '<div class="grades" style="margin-bottom:12px">' + [1, 2].map(s => '<button data-sem="' + s + '" class="' + (s === sem ? 'on' : '') + '">الفصل الدراسي ' + (s === 1 ? 'الأول' : 'الثاني') + '</button>').join('') + '</div>'
+  + '<div class="dcard" style="overflow:auto"><table class="tb"><tr><th>الأسبوع</th>' + (sem === 1 ? '<th>التاريخ</th>' : '') + '<th>الدرس / الموضوع</th><th>المهارة المستهدفة</th><th>تم؟</th></tr>'
+  + plan(grade).map((w, i) => { const k = 'week_' + grade + '_' + sem + '_' + i; return '<tr' + (i === cw ? ' style="background:rgba(255,216,77,.16)"' : '') + '><td><b>' + ar(i + 1) + '</b>' + (i === cw ? ' 📍' : '') + '</td>' + (sem === 1 ? '<td style="white-space:nowrap;font-size:13px">' + weekDate(1, i) + '</td>' : '') + '<td><b>' + esc(w[0]) + '</b></td><td>' + esc(w[1] || '') + '</td><td><input type="checkbox" data-wk="' + k + '" ' + (ls.get(k, 0) ? 'checked' : '') + '></td></tr>'; }).join('')
+  + '</table><p class="small">١٩ أسبوعاً للفصل · ' + (sem === 1 ? 'التواريخ حسب تقويم ١٤٤٨هـ مع مراعاة إجازة الخريف · 📍 الأسبوع الحالي' : 'تواريخ الفصل الثاني تُضاف بعد اعتماد التقويم') + ' · قابلة للتعديل من لوحة المعلمة</p></div>';
+};
+AFTER.plan = () => {
+  document.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => { sem = +b.dataset.sem; render(); });
+  document.querySelectorAll('[data-wk]').forEach(c => c.onchange = () => { ls.set(c.dataset.wk, c.checked ? 1 : 0); if (c.checked) cheer('أنجزتِ أسبوعاً!'); });
+};
+
+/* الشروحات القصصية */
+PAGES.stories = () => {
+  const vids = contentOf('video').filter(v => +v.data.grade === grade);
+  return top('🎬 شروحات قصصية قصيرة — الصف ' + GN[grade])
+    + '<div class="grid big">' + G().stories.map((s, i) => '<div class="gcard tile" data-st="' + i + '"><span class="ic">' + s.scenes[0][0] + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.lesson || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(s.scenes.length) + ' مشاهد</span><span class="tag">🔊 بالصوت</span></div></div>').join('') + '</div>'
+    + (vids.length ? '<div class="sec-title">📺 فيديوهات من المعلمة</div><div class="grid big">' + vids.map(v => '<div class="gcard"><div class="yt"><iframe src="https://www.youtube.com/embed/' + esc(ytId(v.data.url)) + '" allowfullscreen loading="lazy"></iframe></div><h3 style="margin-top:9px">' + esc(v.data.title) + '</h3></div>').join('') + '</div>' : '');
+};
+AFTER.stories = () => document.querySelectorAll('[data-st]').forEach(t => t.onclick = () => playStory(G().stories[+t.dataset.st]));
+function ytId(u) { u = String(u || ''); const m = u.match(/(?:youtu\.be\/|v=|embed\/|shorts\/)([\w-]{11})/); return m ? m[1] : u.slice(-11); }
+function modal(html, onClose) {
+  const d = document.createElement('div'); d.className = 'modal'; d.innerHTML = '<div class="dcard box"><button class="x">✕</button>' + html + '</div>';
+  document.body.appendChild(d); const close = () => { d.remove(); try { speechSynthesis.cancel(); } catch (e) {} onClose && onClose(); };
+  d.querySelector('.x').onclick = close; d.onclick = e => { if (e.target === d) close(); }; return { el: d, close };
+}
+function playStory(s) {
+  let i = 0, timer;
+  const m = modal('<h3 style="text-align:center">' + esc(s.title) + '</h3><div class="story"><div class="em"></div><div class="tx"></div></div><div class="bar"><i></i></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn g sm" id="sPrev">→ السابق</button><button class="btn y sm" id="sPlay">🔊 أعيدي</button><button class="btn g sm" id="sNext">التالي ←</button></div>', () => clearTimeout(timer));
+  const show = () => {
+    const sc = s.scenes[i]; const em = m.el.querySelector('.em'), tx = m.el.querySelector('.tx');
+    em.textContent = sc[0]; tx.textContent = sc[1]; tx.style.animation = 'none'; void tx.offsetWidth; tx.style.animation = '';
+    m.el.querySelector('.bar i').style.width = ((i + 1) / s.scenes.length * 100) + '%'; say(sc[1]);
+    clearTimeout(timer); timer = setTimeout(() => { if (i < s.scenes.length - 1) { i++; show(); } else finish(); }, Math.max(3600, sc[1].length * 110));
+  };
+  const finish = () => { if (m.el.isConnected) { done('story'); addPoints(5); track('activity', 'قصة', s.title, 5); cheer('أنهيتِ القصة!'); } };
+  m.el.querySelector('#sNext').onclick = () => { if (i < s.scenes.length - 1) { i++; show(); } else finish(); };
+  m.el.querySelector('#sPrev').onclick = () => { if (i > 0) { i--; show(); } };
+  m.el.querySelector('#sPlay').onclick = show; show();
+}
+
+/* القسم الخاص: قصص الحروف / تجارب علمية / قصص الأرقام */
+PAGES.special = () => {
+  const sp = S.special, ok = !sp.grades || sp.grades.includes(grade);
+  if (!ok) return top(sp.icon + ' ' + sp.title) + '<div class="dcard empty">هذا القسم مخصص للصفوف: ' + sp.grades.map(g => GN[g]).join(' و') + '. اختاري أحد هذه الصفوف من الأعلى.</div>';
+  return top(sp.icon + ' ' + sp.title + (sp.grades ? ' — للصفوف ' + sp.grades.map(g => GN[g]).join(' و') : '')) + '<p style="margin:-6px 0 14px;text-shadow:0 2px 8px #000">' + esc(sp.desc) + '</p>'
+    + '<div class="grid" style="grid-template-columns:repeat(auto-fill,minmax(' + (sp.wide ? 250 : 120) + 'px,1fr))">' + sp.items.map((x, i) => '<div class="gcard tile letter" data-sp="' + i + '"><b>' + esc(x.t) + '</b><span>' + x.e + '</span><small>' + esc(x.w) + '</small></div>').join('') + '</div>';
+};
+AFTER.special = () => document.querySelectorAll('[data-sp]').forEach(t => t.onclick = () => {
+  const x = S.special.items[+t.dataset.sp];
+  playStory({ title: S.special.one + ' ' + x.t + ' — ' + x.w, scenes: x.s.map((line, k) => [k === 0 ? x.e : (x.e2 || x.e), line]) });
+});
+
+/* أوراق العمل */
+PAGES.sheets = () => {
+  const sh = G().sheets;
+  return top('📝 أوراق عمل تفاعلية — الصف ' + GN[grade]) + '<div class="grid big">'
+    + [['fill', '✏️', 'أكملي الفراغ', sh.fill.length + ' أسئلة'], ['match', '🔗', 'صِلي بين العمودين', sh.match.length + ' أزواج'], ['classify', '🗂️', 'صنّفي في المجموعة الصحيحة', sh.classify.items.length + ' بطاقات']]
+      .map(x => '<div class="gcard tile" data-ws="' + x[0] + '"><span class="ic" data-k="sheets">' + x[1] + '</span><h3>' + x[2] + '</h3><div class="tags"><span class="tag">' + ar(x[3]) + '</span><span class="tag">🖨️ قابلة للطباعة من الملفات</span></div></div>').join('') + '</div>';
+};
+AFTER.sheets = () => document.querySelectorAll('[data-ws]').forEach(t => t.onclick = () => ({ fill: wsFill, match: wsMatch, classify: wsClassify })[t.dataset.ws]());
+function finishActivity(kind, title, score, total, step) {
+  const pts = score * 5; addPoints(pts); if (step) done(step);
+  track('results', kind, title + ' — الصف ' + GN[grade], score + '/' + total);
+  return '<div style="text-align:center"><div style="font-size:70px">' + (score === total ? '🏆' : score >= total / 2 ? '🌟' : '💪') + '</div><h2>' + ar(score) + ' من ' + ar(total) + '</h2><p>+' + ar(pts) + ' نقطة</p><br><button class="btn y" onclick="this.closest(\'.modal\').querySelector(\'.x\').click()">رائع!</button></div>';
+}
+function mcqRunner(title, items, kind, step) {
+  let i = 0, sc = 0; const list = shuffle(items);
+  const m = modal('<h3>' + title + '</h3><div class="bar" style="margin:10px 0"><i></i></div><div id="body"></div>');
+  const body = m.el.querySelector('#body');
+  const show = () => {
+    if (i >= list.length) { if (sc === list.length) cheer('علامة كاملة!'); body.innerHTML = finishActivity(kind, title, sc, list.length, step); return; }
+    const it = list[i]; const opts = shuffle(it[1].map((o, k) => [o, k === it[2]]));
+    m.el.querySelector('.bar i').style.width = (i / list.length * 100) + '%';
+    body.innerHTML = '<div class="q">' + esc(it[0]) + '</div><div class="opts">' + opts.map((o, k) => '<button class="opt" data-k="' + k + '">' + esc(o[0]) + '</button>').join('') + '</div><div class="feedback"></div>';
+    body.querySelectorAll('.opt').forEach(b => b.onclick = () => {
+      const ok = opts[+b.dataset.k][1]; body.querySelectorAll('.opt').forEach(x => x.disabled = true);
+      b.classList.add(ok ? 'ok' : 'no');
+      if (ok) { sc++; cheer(); } else { beep(false); body.querySelectorAll('.opt').forEach((x, k) => { if (opts[k][1]) x.classList.add('ok'); }); body.querySelector('.feedback').textContent = 'لا بأس، الإجابة الصحيحة باللون الأخضر 💚'; }
+      setTimeout(() => { i++; show(); }, ok ? 1300 : 2000);
+    });
+  };
+  show();
+}
+function wsFill() { mcqRunner('✏️ أكملي الفراغ — الصف ' + GN[grade], G().sheets.fill, 'ورقة عمل: أكملي', 'sheet'); }
+function wsMatch() {
+  const pairs = G().sheets.match; const L = shuffle(pairs.map((p, i) => [p[0], i])), R = shuffle(pairs.map((p, i) => [p[1], i]));
+  let sel = null, got = 0, err = 0;
+  const m = modal('<h3>🔗 صِلي كل بطاقة بما يناسبها</h3><p class="small">اضغطي بطاقة من اليمين ثم ما يناسبها من اليسار</p><br><div class="mcols"><div class="chips" id="mL"></div><div class="chips" id="mR"></div></div><div class="feedback"></div>');
+  m.el.querySelector('#mL').innerHTML = L.map(x => '<button class="chip" data-i="' + x[1] + '">' + esc(x[0]) + '</button>').join('');
+  m.el.querySelector('#mR').innerHTML = R.map(x => '<button class="chip" data-j="' + x[1] + '">' + esc(x[0]) + '</button>').join('');
+  m.el.querySelectorAll('[data-i]').forEach(b => b.onclick = () => { m.el.querySelectorAll('[data-i]').forEach(x => x.classList.remove('sel')); b.classList.add('sel'); sel = b; });
+  m.el.querySelectorAll('[data-j]').forEach(b => b.onclick = () => {
+    if (!sel) { toast('اختاري بطاقة من اليمين أولاً'); return; }
+    if (sel.dataset.i === b.dataset.j) { sel.classList.add('ok', 'used'); b.classList.add('ok', 'used'); sel = null; got++; beep(true);
+      if (got === pairs.length) { cheer('وصلتِ الكل!'); const sc = Math.max(0, pairs.length - err); setTimeout(() => { m.el.querySelector('.box').innerHTML = '<button class="x">✕</button>' + finishActivity('ورقة عمل: صلي', 'صلي بين العمودين', sc, pairs.length, 'sheet'); m.el.querySelector('.x').onclick = m.close; }, 1200); } }
+    else { err++; beep(false); b.style.animation = 'shake .4s'; setTimeout(() => b.style.animation = '', 400); }
+  });
+}
+function wsClassify() {
+  const c = G().sheets.classify; const items = shuffle(c.items.map((x, i) => [x[0], x[1], i])); let cur = 0, sc = 0;
+  const m = modal('<h3>🗂️ صنّفي البطاقة</h3><p class="small">اضغطي المجموعة الصحيحة للبطاقة الظاهرة</p><div style="text-align:center;margin:16px"><span class="chip" id="cCard" style="font-size:24px;display:inline-block"></span></div><div class="bins"><div class="bin" data-b="0"><h4>' + esc(c.bins[0]) + '</h4><div class="chips" style="border:0"></div></div><div class="bin" data-b="1"><h4>' + esc(c.bins[1]) + '</h4><div class="chips" style="border:0"></div></div></div>');
+  const card = m.el.querySelector('#cCard'); const show = () => card.textContent = items[cur][0]; show();
+  m.el.querySelectorAll('.bin').forEach(b => b.onclick = () => {
+    if (cur >= items.length) return;
+    const it = items[cur], ok = +b.dataset.b === it[1];
+    m.el.querySelector('.bin[data-b="' + it[1] + '"] .chips').insertAdjacentHTML('beforeend', '<span class="chip ' + (ok ? 'ok' : '') + '" style="font-size:14px">' + esc(it[0]) + (ok ? '' : ' ✗') + '</span>');
+    if (ok) { sc++; beep(true); } else beep(false);
+    cur++; if (cur < items.length) show(); else { card.textContent = '🎉'; if (sc === items.length) cheer('تصنيف ممتاز!'); setTimeout(() => { m.el.querySelector('.box').innerHTML = '<button class="x">✕</button>' + finishActivity('ورقة عمل: صنفي', 'صنفي', sc, items.length, 'sheet'); m.el.querySelector('.x').onclick = m.close; }, 1300); }
+  });
+}
+
+/* التمارين */
+PAGES.exercises = () => top('🧩 تمارين تفاعلية — الصف ' + GN[grade]) + '<div class="grid big">'
+  + G().arrange.map((a, i) => '<div class="gcard tile" data-ar="' + i + '"><span class="ic" data-k="exercises">🧱</span><h3>' + esc(S.arrangeTitle || 'رتّبي الكلمات') + ' ' + ar(i + 1) + '</h3><p>' + ar(a.length) + ' بطاقات</p></div>').join('')
+  + (G().listen && G().listen.length >= 3 ? '<div class="gcard tile" data-ls="1"><span class="ic" data-k="quiz">🎧</span><h3>استمعي واختاري</h3><p>اسمعي الكلمة واختاري الصحيحة</p></div>' : '') + '</div>';
+AFTER.exercises = () => {
+  document.querySelectorAll('[data-ar]').forEach(t => t.onclick = () => exArrange(G().arrange[+t.dataset.ar]));
+  const l = $('[data-ls]'); if (l) l.onclick = exListen;
+};
+function exArrange(words) {
+  const sh = shuffle(words.map((w, i) => [w, i])); let got = [];
+  const m = modal('<h3>🧱 ' + esc(S.arrangeTitle || 'رتّبي الكلمات لتكوين جملة صحيحة') + '</h3><br><div class="chips" id="aOut"></div><div class="chips" id="aIn">' + sh.map((x, k) => '<button class="chip" data-k="' + k + '">' + esc(x[0]) + '</button>').join('') + '</div><div style="text-align:center"><button class="btn g sm" id="aRe">↺ من جديد</button></div><div class="feedback"></div>');
+  const out = m.el.querySelector('#aOut');
+  m.el.querySelectorAll('#aIn .chip').forEach(b => b.onclick = () => {
+    const x = sh[+b.dataset.k]; b.classList.add('used'); got.push(x[1]); out.insertAdjacentHTML('beforeend', '<span class="chip">' + esc(x[0]) + '</span>');
+    if (got.length === words.length) {
+      const ok = got.every((v, i) => v === i);
+      if (ok) { out.querySelectorAll('.chip').forEach(c => c.classList.add('ok')); cheer(); say(words.join(' ')); addPoints(10); track('activity', 'تمرين ترتيب', words.join(' '), 10); m.el.querySelector('.feedback').textContent = '✔ ' + words.join(' '); }
+      else { beep(false); m.el.querySelector('.feedback').textContent = 'حاولي مرة أخرى 💪'; }
+    }
+  });
+  m.el.querySelector('#aRe').onclick = () => { got = []; out.innerHTML = ''; m.el.querySelector('.feedback').textContent = ''; m.el.querySelectorAll('#aIn .chip').forEach(c => c.classList.remove('used')); };
+}
+function exListen() {
+  const words = G().listen; const items = shuffle(words).map(w => { const others = shuffle(words.filter(x => x !== w)).slice(0, 2); return [w, shuffle([w].concat(others))]; });
+  let i = 0, sc = 0;
+  const m = modal('<h3>🎧 استمعي واختاري</h3><div id="lb"></div>'); const b = m.el.querySelector('#lb');
+  const show = () => {
+    if (i >= items.length) { b.innerHTML = finishActivity('تمرين استماع', 'استمعي واختاري', sc, items.length); return; }
+    const it = items[i]; b.innerHTML = '<div style="text-align:center;margin:18px"><button class="btn y" id="lp" style="font-size:22px">🔊 استمعي</button></div><div class="opts">' + it[1].map(o => '<button class="opt">' + esc(o) + '</button>').join('') + '</div>';
+    const play = () => say(it[0]); b.querySelector('#lp').onclick = play; setTimeout(play, 350);
+    b.querySelectorAll('.opt').forEach(o => o.onclick = () => { const ok = o.textContent === it[0]; o.classList.add(ok ? 'ok' : 'no'); if (ok) { sc++; cheer(); } else beep(false); setTimeout(() => { i++; show(); }, 1300); });
+  };
+  show();
+}
+
+/* الأسئلة */
+PAGES.quiz = () => top('❓ أسئلة — الصف ' + GN[grade]) + '<div class="grid big"><div class="gcard tile" data-qz="all"><span class="ic" data-k="quiz">🎯</span><h3>اختبار الصف ' + GN[grade] + '</h3><p>' + ar(G().questions.length) + ' سؤالاً بخيارات متعددة</p><div class="tags"><span class="tag">⭐ ٥ نقاط لكل إجابة</span><span class="tag">📧 تصل النتيجة للمعلمة</span></div></div>'
+  + '<div class="gcard tile" data-qz="quick"><span class="ic" data-k="stats">⚡</span><h3>تحدي سريع</h3><p>٥ أسئلة عشوائية</p></div></div>';
+AFTER.quiz = () => document.querySelectorAll('[data-qz]').forEach(t => t.onclick = () => {
+  const all = t.dataset.qz === 'all'; mcqRunner((all ? '🎯 اختبار' : '⚡ تحدي سريع') + ' — الصف ' + GN[grade], all ? G().questions : shuffle(G().questions).slice(0, 5), all ? 'اختبار' : 'تحدي سريع', 'quiz');
+});
+
+/* الواجبات */
+PAGES.homework = () => {
+  const hw = contentOf('homework').filter(h => +h.data.grade === grade).sort((a, b) => (b.data.at || 0) - (a.data.at || 0));
+  const mine = allLog().filter(r => r.type === 'واجب' && r.name === user.name);
+  return top('📤 حل الواجبات — الصف ' + GN[grade])
+    + (hw.length ? '<div class="grid big">' + hw.map(h => '<div class="gcard"><span class="ic" style="font-size:30px">📚</span><h3>' + esc(h.data.title) + '</h3><p style="white-space:pre-wrap;margin:6px 0">' + esc(h.data.desc || '') + '</p>' + (h.data.due ? '<div class="tags"><span class="tag">⏰ التسليم: ' + esc(h.data.due) + '</span></div>' : '') + '<br><button class="btn y sm" data-hw="' + esc(h.id) + '">✍️ حلّي وأرسلي</button></div>').join('') + '</div>'
+       : '<div class="gcard empty">لا توجد واجبات مضافة لهذا الصف بعد. يمكنك إرسال أي حل للمعلمة من الزر بالأسفل.</div>')
+    + '<div style="text-align:center;margin:16px"><button class="btn" data-hw="free">📎 إرسال ملف PDF للمعلمة</button></div>'
+    + (mine.length ? '<div class="sec-title">✅ ما أرسلتِه</div><div class="dcard"><table class="tb"><tr><th>الواجب</th><th>الوقت</th></tr>' + mine.slice(-10).reverse().map(r => '<tr><td>' + esc(r.detail) + '</td><td>' + new Date(r.at).toLocaleString('ar-SA') + '</td></tr>').join('') + '</table></div>' : '');
+};
+AFTER.homework = () => document.querySelectorAll('[data-hw]').forEach(b => b.onclick = () => {
+  const h = contentOf('homework').find(x => x.id === b.dataset.hw); const title = h ? h.data.title : 'إرسال حر';
+  const m = modal('<h3>📤 ' + esc(title) + '</h3><br><form class="form" id="hf"><label>اكتبي إجابتك (اختياري)</label><textarea class="fld" id="hAns" placeholder="اكتبي الحل هنا..."></textarea>'
+    + '<label>أرفقي ملف الحل (PDF أو صورة، حتى ١٠ ميجا)</label><input class="fld" type="file" id="hFile" accept="application/pdf,image/*">'
+    + '<button class="btn y" type="submit">🚀 إرسال للمعلمة</button><div class="small" id="hSt"></div></form>');
+  m.el.querySelector('#hf').onsubmit = async e => {
+    e.preventDefault(); const st = m.el.querySelector('#hSt'); const ans = m.el.querySelector('#hAns').value.trim(); const f = m.el.querySelector('#hFile').files[0];
+    if (!ans && !f) { toast('اكتبي الحل أو أرفقي ملفاً'); return; }
+    if (f && f.size > 10 * 1024 * 1024) { toast('الملف أكبر من ١٠ ميجا'); return; }
+    st.textContent = '⏳ جاري الإرسال...';
+    let file = null; if (f) file = { name: f.name, mime: f.type || 'application/pdf', data: await new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(f); }) };
+    if (!gasUrl()) { st.innerHTML = '⚠️ لم تُربط المنصة بقوقل بعد. أخبري المعلمة.'; return; }
+    const ok = await send({ col: 'homework', type: 'واجب', detail: title, answer: ans, file });
+    localLog({ col: 'homework', type: 'واجب', detail: title });
+    addPoints(15); cheer('وصل واجبك للمعلمة!'); st.textContent = ok ? '✅ تم الإرسال إلى بريد المعلمة' : '✅ تم الإرسال'; setTimeout(m.close, 1800);
+  };
+});
+
+/* الملفات */
+PAGES.files = () => {
+  const files = contentOf('file').filter(f => !f.data.grade || +f.data.grade === grade);
+  const kind = f => { const t = (f.data.type || '').toLowerCase(); return ['pdf', 'doc', 'ppt', 'xls', 'img', 'vid'].includes(t) ? t : 'lnk'; };
+  const lab = { pdf: 'PDF', doc: 'Word', ppt: 'PPT', xls: 'Excel', img: 'صورة', vid: 'فيديو', lnk: 'رابط' };
+  return top('📁 الملفات — الصف ' + GN[grade]) + '<div class="grid big">'
+    + '<div class="gcard tile file" data-print="plan"><div class="fic pdf">PDF</div><div><h3>الخطة الأسبوعية</h3><p>طباعة / حفظ PDF</p></div></div>'
+    + '<div class="gcard tile file" data-print="sheet"><div class="fic pdf">PDF</div><div><h3>ورقة عمل للطباعة</h3><p>أسئلة الصف ' + GN[grade] + '</p></div></div>'
+    + files.map(f => '<a class="gcard tile file" href="' + esc(f.data.url) + '" target="_blank" rel="noopener"><div class="fic ' + kind(f) + '">' + lab[kind(f)] + '</div><div><h3>' + esc(f.data.title) + '</h3><p>' + esc(f.data.note || 'اضغطي للفتح') + '</p></div></a>').join('') + '</div>';
+};
+AFTER.files = () => document.querySelectorAll('[data-print]').forEach(b => b.onclick = () => printSheet(b.dataset.print));
+function printSheet(what) {
+  const c = cfg(); let html = '<div style="font-family:Tajawal;direction:rtl"><h2 style="text-align:center">' + esc(c.platform) + ' — الصف ' + GN[grade] + '</h2><p style="text-align:center">' + esc(c.school) + '</p><p>الاسم: ............................ التاريخ: ............</p><hr>';
+  if (what === 'plan') html += '<h3>الخطة الأسبوعية — الفصل الدراسي ' + (sem === 1 ? 'الأول' : 'الثاني') + '</h3><table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>الأسبوع</th>' + (sem === 1 ? '<th>التاريخ</th>' : '') + '<th>الدرس</th><th>المهارة</th></tr>' + plan(grade).map((w, i) => '<tr><td>' + (i + 1) + '</td>' + (sem === 1 ? '<td>' + weekDate(1, i) + '</td>' : '') + '<td>' + esc(w[0]) + '</td><td>' + esc(w[1] || '') + '</td></tr>').join('') + '</table>';
+  else html += G().questions.map((q, i) => '<p><b>' + (i + 1) + ') ' + esc(q[0]) + '</b><br>' + q[1].map(o => '◯ ' + esc(o)).join('&nbsp;&nbsp;&nbsp;&nbsp;') + '</p>').join('');
+  html += '<p style="margin-top:30px">المعلمة: ' + esc(c.teacher) + '</p></div>';
+  let p = $('#printArea'); if (!p) { p = document.createElement('div'); p.id = 'printArea'; document.body.appendChild(p); }
+  p.innerHTML = html; setTimeout(() => print(), 200);
+}
+
+/* الشهادة */
+PAGES.cert = () => {
+  const pts = points(), need = 50;
+  return top('🏅 الشهادة') + '<div class="dcard">' + (pts >= need || user.role !== 'student'
+    ? '<canvas id="certCv" width="1600" height="1130"></canvas><div style="display:flex;gap:8px;justify-content:center;margin-top:14px;flex-wrap:wrap"><button class="btn y" id="cDl">⬇️ تحميل الشهادة</button><button class="btn g" id="cPr">🖨️ طباعة</button><button class="btn p" id="cSend">📧 إرسالها للمعلمة</button></div>'
+    : '<div class="empty"><div style="font-size:64px">🔒</div><h3>اجمعي ' + ar(need) + ' نقطة لتحصلي على شهادتك</h3><p>نقاطك الآن: ' + ar(pts) + ' ⭐</p><div class="bar" style="max-width:360px;margin:14px auto"><i style="width:' + Math.min(100, pts / need * 100) + '%"></i></div><button class="btn y" onclick="document.querySelector(\'[data-p=game]\').click()">🎮 العبي واجمعي النقاط</button></div>') + '</div>';
+};
+AFTER.cert = () => {
+  const cv = $('#certCv'); if (!cv) return;
+  document.fonts.ready.then(() => drawCert(cv));
+  $('#cDl').onclick = () => { const a = document.createElement('a'); a.download = 'شهادة ' + user.name + '.png'; a.href = cv.toDataURL('image/png'); a.click(); };
+  $('#cPr').onclick = () => { let p = $('#printArea'); if (!p) { p = document.createElement('div'); p.id = 'printArea'; document.body.appendChild(p); } p.innerHTML = '<img src="' + cv.toDataURL() + '" style="width:100%">'; setTimeout(() => print(), 200); };
+  $('#cSend').onclick = () => { track('results', 'شهادة', 'شهادة تميز — الصف ' + GN[grade], points()); cheer('مبروك الشهادة!'); toast('أُرسلت للمعلمة ✅'); };
+  confetti(60);
+};
+function drawCert(cv) {
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height, c = cfg();
+  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffdf5'); g.addColorStop(1, '#fff3d6'); x.fillStyle = g; x.fillRect(0, 0, W, H);
+  x.strokeStyle = '#d4a017'; x.lineWidth = 18; x.strokeRect(30, 30, W - 60, H - 60); x.strokeStyle = S.certColor || '#7c3aed'; x.lineWidth = 4; x.strokeRect(62, 62, W - 124, H - 124);
+  for (let i = 0; i < 4; i++) { const cx = i % 2 ? W - 120 : 120, cy = i < 2 ? 120 : H - 120; x.font = '70px serif'; x.textAlign = 'center'; x.fillText(['⭐', '🌟', '✨', '💫'][i], cx, cy + 24); }
+  x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#3b2a65';
+  x.font = '800 40px Tajawal'; x.fillText(c.school || 'المملكة العربية السعودية', W / 2, 160);
+  x.font = '900 104px Tajawal'; x.fillStyle = S.certColor || '#7c3aed'; x.fillText('شهادة تميّز', W / 2, 300);
+  x.fillStyle = '#3b2a65'; x.font = '600 42px Tajawal'; x.fillText('تُمنح هذه الشهادة للطالبة المتميزة', W / 2, 400);
+  x.font = '900 86px Tajawal'; x.fillStyle = '#c2410c'; x.fillText(user.name, W / 2, 520);
+  x.fillStyle = '#3b2a65'; x.font = '600 40px Tajawal';
+  x.fillText('لتميّزها في ' + c.platform + ' — الصف ' + GN[grade] + ' الابتدائي', W / 2, 615);
+  x.fillText('وحصولها على ' + ar(points()) + ' نقطة، متمنين لها دوام التفوق والنجاح', W / 2, 680);
+  x.font = '700 34px Tajawal'; x.fillText('المعلمة', 1250, 830); x.fillText('مديرة المدرسة', 350, 830);
+  x.font = '800 38px Tajawal'; x.fillStyle = '#7c2d12'; x.fillText(c.teacher || '..................', 1250, 890); x.fillText(c.principal || '..................', 350, 890);
+  x.font = '500 30px Tajawal'; x.fillStyle = '#6b5b8a'; x.fillText(new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 980);
+  x.font = '120px serif'; x.fillText(S.icon, W / 2, 880);
+}
+
+/* الإحصائيات وقياس الأثر */
+PAGES.stats = () => {
+  const L = allLog(), c = counts();
+  const res = L.filter(r => r.col === 'results'); const pct = r => { const m = String(r.score).match(/(\d+)\s*\/\s*(\d+)/); return m ? +m[1] / +m[2] : null; };
+  const ps = res.map(pct).filter(v => v != null); const avg = ps.length ? Math.round(ps.reduce((a, b) => a + b, 0) / ps.length * 100) : 0;
+  const act = L.filter(r => r.col === 'activity' || r.col === 'results' || r.col === 'game' || r.col === 'homework');
+  const by = k => L.filter(r => r.type === k).length;
+  const students = new Set(L.filter(r => (r.role === 'student' || r.role === 'طالبة') && r.name).map(r => r.name)).size;
+  const activeStu = new Set(act.filter(r => r.name).map(r => r.name)).size;
+  const impact = students ? Math.round(activeStu / students * 100) : 0;
+  const perG = GRADES.map(g => L.filter(r => r.col === 'visits' && +r.grade === g).length); const mx = Math.max(1, ...perG);
+  const days = {}; L.filter(r => r.col === 'visits').forEach(r => { const d = new Date(r.at).toISOString().slice(5, 10); days[d] = (days[d] || 0) + 1; });
+  const dk = Object.keys(days).sort().slice(-10), dm = Math.max(1, ...dk.map(k => days[k]));
+  return top('📊 الإحصائيات وقياس الأثر') + countersHTML()
+    + '<div class="sec-title">🎯 مؤشرات الأثر</div><div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(170px,1fr))">'
+    + [['📝', res.length, 'اختبار وورقة عمل', 'sheets'], ['💯', avg + '%', 'متوسط الدرجات', 'stats'], ['🎮', by('لعبة'), 'جولة لعب', 'game'], ['🎬', by('قصة'), 'مشاهدة قصة', 'stories'], ['📤', by('واجب'), 'واجب مُرسل', 'homework'], ['🚀', impact + '%', 'نسبة الطالبات النشطات', 'total']]
+      .map(x => '<div class="gcard counter"><div class="ic" data-k="' + (x[3] || '') + '">' + x[0] + '</div><b>' + ar(x[1]) + '</b><span>' + x[2] + '</span></div>').join('') + '</div>'
+    + '<div class="grid big" style="margin-top:14px"><div class="dcard"><h3>الدخول حسب الصف</h3><br>' + perG.map((n, i) => '<div style="display:flex;gap:8px;align-items:center;margin:7px 0"><span style="width:60px;font-size:13px">' + GN[GRADES[i]] + '</span><div class="bar" style="flex:1;height:14px"><i style="width:' + (n / mx * 100) + '%"></i></div><b style="width:34px">' + ar(n) + '</b></div>').join('') + '</div>'
+    + '<div class="dcard"><h3>الدخول اليومي</h3><br><div style="display:flex;align-items:flex-end;gap:6px;height:160px">' + (dk.length ? dk.map(k => '<div style="flex:1;text-align:center;font-size:10px"><div style="height:' + (days[k] / dm * 130) + 'px;background:linear-gradient(var(--acc2),var(--acc));border-radius:6px 6px 2px 2px"></div>' + k + '</div>').join('') : '<div class="empty" style="width:100%">لا بيانات بعد</div>') + '</div></div></div>'
+    + (user.role === 'teacher' ? '<div class="sec-title">🧾 آخر النتائج</div><div class="dcard" style="overflow:auto"><table class="tb"><tr><th>الاسم</th><th>الصف</th><th>النشاط</th><th>النتيجة</th><th>الوقت</th></tr>'
+      + (res.slice(-30).reverse().map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(GN[r.grade] || r.grade) + '</td><td>' + esc(r.type + ' ' + (r.detail || '')) + '</td><td>' + esc(r.score) + '</td><td>' + new Date(r.at).toLocaleString('ar-SA') + '</td></tr>').join('') || '<tr><td colspan="5" class="empty">لا نتائج بعد</td></tr>') + '</table></div>' : '')
+    + '<p class="small" style="text-shadow:0 1px 6px #000">' + (remote ? 'البيانات مباشرة من جدول قوقل لكل الأجهزة.' : 'تُعرض بيانات هذا الجهاز فقط حتى تُربط المنصة بقوقل.') + '</p>';
+};
+AFTER.stats = countUp;
+
+/* لوحة المعلمة */
+PAGES.teacher = () => {
+  const c = cfg(); const hw = contentOf('homework'), fl = contentOf('file'), vd = contentOf('video');
+  const subs = allLog().filter(r => r.type === 'واجب');
+  const list = (arr, f) => arr.length ? arr.map(x => '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">' + f(x) + '</span><button class="btn g sm" data-del="' + esc(x.id) + '">🗑️</button></div>').join('') : '<p class="small">لا يوجد</p>';
+  return top('🛠️ لوحة المعلمة') + '<div class="grid big">'
+    + '<div class="dcard form"><h3>⚙️ بيانات المنصة</h3><label>اسم المنصة</label><input class="fld" id="tP" value="' + esc(c.platform) + '"><label>اسم المدرسة</label><input class="fld" id="tS" value="' + esc(c.school) + '">'
+    + '<div class="row2"><div><label>المعلمة</label><input class="fld" id="tT" value="' + esc(c.teacher) + '"></div><div><label>المديرة</label><input class="fld" id="tM" value="' + esc(c.principal) + '"></div></div>'
+    + '<label>الشريط المتحرك (كل سطر خبر أو إعلان أو عبارة)</label><textarea class="fld" id="tK">' + esc((c.ticker.length ? c.ticker : S.ticker).join('\n')) + '</textarea><button class="btn y" id="tSave">💾 حفظ</button></div>'
+    + '<div class="dcard form"><h3>📚 إضافة واجب</h3><select class="fld" id="hG">' + GRADES.map(g => '<option value="' + g + '"' + (g === grade ? ' selected' : '') + '>الصف ' + GN[g] + '</option>').join('') + '</select><input class="fld" id="hT" placeholder="عنوان الواجب"><textarea class="fld" id="hD" placeholder="وصف الواجب والمطلوب"></textarea><input class="fld" id="hDue" placeholder="موعد التسليم (اختياري)"><button class="btn y" id="hAdd">➕ إضافة</button>' + list(hw, x => '📚 ' + esc(x.data.title) + ' — ' + GN[x.data.grade]) + '</div>'
+    + '<div class="dcard form"><h3>📁 إضافة ملف</h3><input class="fld" id="fT" placeholder="اسم الملف"><input class="fld" id="fU" placeholder="رابط الملف (قوقل درايف مثلاً)"><div class="row2"><select class="fld" id="fK"><option value="pdf">PDF</option><option value="doc">Word</option><option value="ppt">بوربوينت</option><option value="xls">Excel</option><option value="img">صورة</option><option value="vid">فيديو</option><option value="lnk">رابط</option></select><select class="fld" id="fG"><option value="">كل الصفوف</option>' + GRADES.map(g => '<option value="' + g + '">' + GN[g] + '</option>').join('') + '</select></div><button class="btn y" id="fAdd">➕ إضافة</button>' + list(fl, x => '📄 ' + esc(x.data.title)) + '</div>'
+    + '<div class="dcard form"><h3>📺 إضافة فيديو يوتيوب</h3><select class="fld" id="vG">' + GRADES.map(g => '<option value="' + g + '"' + (g === grade ? ' selected' : '') + '>الصف ' + GN[g] + '</option>').join('') + '</select><input class="fld" id="vT" placeholder="عنوان الفيديو"><input class="fld" id="vU" placeholder="رابط يوتيوب"><button class="btn y" id="vAdd">➕ إضافة</button>' + list(vd, x => '📺 ' + esc(x.data.title) + ' — ' + GN[x.data.grade]) + '</div>'
+    + '<div class="dcard form"><h3>🗓️ تعديل الخطة الأسبوعية — الصف ' + GN[grade] + ' — الفصل ' + (sem === 1 ? 'الأول' : 'الثاني') + '</h3><label>١٩ سطراً، كل سطر: الدرس | المهارة (غيّري الفصل من صفحة الخطة)</label><textarea class="fld" id="pl" style="min-height:200px">' + esc(plan(grade).map(w => w[0] + ' | ' + (w[1] || '')).join('\n')) + '</textarea><button class="btn y" id="plSave">💾 حفظ الخطة</button></div>'
+    + '<div class="dcard form"><h3>🔗 الربط مع قوقل</h3><label>رابط تطبيق الويب (ينتهي بـ /exec)</label><input class="fld" id="gU" dir="ltr" value="' + esc(gasUrl()) + '"><button class="btn y" id="gSave">💾 حفظ وتجربة</button><p class="small">الحالة: ' + (remote ? '✅ مربوطة' : gasUrl() ? '⏳ جاري الاتصال' : '⚠️ غير مربوطة') + '</p></div>'
+    + '</div><div class="sec-title">📥 الواجبات المستلمة</div><div class="dcard" style="overflow:auto"><table class="tb"><tr><th>الطالبة</th><th>الصف</th><th>الواجب</th><th>الحل</th><th>الملف</th><th>الوقت</th></tr>'
+    + (subs.slice(-60).reverse().map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(GN[r.grade] || r.grade) + '</td><td>' + esc(r.detail) + '</td><td>' + esc(r.answer || '') + '</td><td>' + (r.link ? '<a href="' + esc(r.link) + '" target="_blank">📄 فتح</a>' : '—') + '</td><td>' + new Date(r.at).toLocaleString('ar-SA') + '</td></tr>').join('') || '<tr><td colspan="6" class="empty">لا يوجد بعد — تصل أيضاً على بريدك</td></tr>') + '</table></div>';
+};
+function saveContent(id, kind, data) {
+  id = S.key + ':' + id; const L = ls.get('content', []).filter(c => c.id !== id); const item = { id, kind, data, pending: 1 }; L.push(item); ls.set('content', L);
+  if (remote && remote.content) { remote.content = remote.content.filter(c => c.id !== id); remote.content.push(item); }
+  send({ action: 'content', id, kind, data, key: A.teacherCode || '2026' });
+}
+function delContent(id) {
+  id = S.key + ':' + id; ls.set('content', ls.get('content', []).filter(c => c.id !== id));
+  if (remote && remote.content) remote.content = remote.content.filter(c => c.id !== id);
+  send({ action: 'delete', id, key: A.teacherCode || '2026' });
+}
+AFTER.teacher = () => {
+  const v = id => $(id).value.trim(); const uid = p => p + '-' + Date.now().toString(36);
+  $('#tSave').onclick = () => { saveContent('config', 'config', { platform: v('#tP') || S.title, school: v('#tS'), teacher: v('#tT'), principal: v('#tM'), ticker: v('#tK').split('\n').map(s => s.trim()).filter(Boolean) }); buildNav(); renderTicker(); toast('تم الحفظ ✅'); render(); };
+  $('#hAdd').onclick = () => { if (!v('#hT')) return toast('اكتبي عنوان الواجب'); saveContent(uid('hw'), 'homework', { grade: +v('#hG'), title: v('#hT'), desc: v('#hD'), due: v('#hDue'), at: Date.now() }); toast('أُضيف الواجب ✅'); render(); };
+  $('#fAdd').onclick = () => { if (!v('#fT') || !v('#fU')) return toast('اكتبي الاسم والرابط'); saveContent(uid('f'), 'file', { title: v('#fT'), url: v('#fU'), type: v('#fK'), grade: v('#fG') }); toast('أُضيف الملف ✅'); render(); };
+  $('#vAdd').onclick = () => { if (!v('#vT') || !v('#vU')) return toast('اكتبي العنوان والرابط'); saveContent(uid('v'), 'video', { grade: +v('#vG'), title: v('#vT'), url: v('#vU') }); toast('أُضيف الفيديو ✅'); render(); };
+  $('#plSave').onclick = () => { const weeks = $('#pl').value.split('\n').map(l => l.split('|').map(s => s.trim())).filter(w => w[0]); saveContent('plan-' + grade + '-' + sem, 'plan', { weeks }); toast('حُفظت الخطة ✅'); };
+  $('#gSave').onclick = () => { ls.set('gas', v('#gU')); remote = null; toast('جاري التجربة...'); flushQueue(); loadRemote().then(() => { toast(remote ? 'تم الربط بنجاح ✅' : 'تعذّر الاتصال، تأكدي من الرابط'); render(); }); };
+  document.querySelectorAll('[data-del]').forEach(b => b.onclick = () => { delContent(b.dataset.del); toast('حُذف'); render(); });
+};
+
+/* ---------- اللعبة ثلاثية الأبعاد ---------- */
+let GM = null;
+function openGame() {
+  const el = $('#game'); el.classList.add('on');
+  if (!window.THREE) { el.innerHTML = '<div class="gmsg"><div class="dcard">تعذّر تحميل محرك اللعبة، تأكدي من الإنترنت.<br><br><button class="btn" onclick="this.closest(\'#game\').classList.remove(\'on\')">رجوع</button></div></div>'; return; }
+  if (!GM) GM = buildGame(el);
+  GM.menu();
+}
+const GAMES = [['blocks', '🧊', 'المكعبات السحرية', 'اضغطي المكعب الصحيح'], ['ball', '⚽', 'ركلة الجزاء', 'سدّدي الكرة في المرمى الصحيح'],
+  ['balloons', '🎈', 'فرقعة البالونات', 'فرقعي البالون الصحيح قبل أن يطير'], ['crush', '🍬', 'كراش الحلوى', 'حطّمي كل الحلوى الصحيحة']];
+function buildGame(el) {
+  el.innerHTML = '<canvas id="gcv"></canvas><div id="crush"></div><div class="hud"><button class="pill" id="gx">✕ خروج</button><button class="pill" id="gmn">🎮 الألعاب</button><span class="pill" id="gL"></span><span class="pill" id="gS"></span><span class="pill" id="gH"></span></div><div class="gq" id="gQ"></div><div id="gM"></div>';
+  const cv = $('#gcv'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2));
+  const sky = S.skyColor || 0x8fd3ff;
+  const sc = new THREE.Scene(); sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 20, 50);
+  const cam = new THREE.PerspectiveCamera(55, 1, .1, 100);
+  sc.add(new THREE.HemisphereLight(0xffffff, 0x88cc66, .62)); const sun = new THREE.DirectionalLight(0xffffff, .6); sun.position.set(5, 10, 6); sc.add(sun);
+  const ground = new THREE.Mesh(new THREE.CircleGeometry(40, 48), new THREE.MeshStandardMaterial({ color: S.groundColor || 0x7ed957, roughness: 1 })); ground.rotation.x = -Math.PI / 2; sc.add(ground);
+  const deco = new THREE.Group(); sc.add(deco);
+  for (let i = 0; i < 16; i++) { const a = i / 16 * Math.PI * 2, r = 15 + Math.random() * 8; const t = new THREE.Group();
+    const tr = new THREE.Mesh(new THREE.CylinderGeometry(.18, .25, 1.2), new THREE.MeshStandardMaterial({ color: 0x8b5a2b })); tr.position.y = .6;
+    const lf = new THREE.Mesh(new THREE.ConeGeometry(.9, 2, 8), new THREE.MeshStandardMaterial({ color: [0x2ecc71, 0x27ae60, 0x58d68d][i % 3] })); lf.position.y = 2;
+    t.add(tr, lf); t.position.set(Math.cos(a) * r, 0, Math.sin(a) * r - 8); deco.add(t); }
+  const clouds = []; for (let i = 0; i < 8; i++) { const c = new THREE.Group(); for (let k = 0; k < 4; k++) { const s = new THREE.Mesh(new THREE.SphereGeometry(.7 + Math.random() * .5, 14, 12), new THREE.MeshStandardMaterial({ color: 0xffffff })); s.position.set(k * .9 - 1.3, Math.random() * .4, Math.random() * .4); c.add(s); }
+    c.position.set((Math.random() - .5) * 34, 9 + Math.random() * 4, -16 - Math.random() * 10); sc.add(c); clouds.push(c); }
+  // ملعب الكرة
+  const pitch = new THREE.Group(); sc.add(pitch); pitch.visible = false;
+  const grass = new THREE.Mesh(new THREE.PlaneGeometry(30, 22), new THREE.MeshStandardMaterial({ color: 0x3fa34d })); grass.rotation.x = -Math.PI / 2; grass.position.y = .01; pitch.add(grass);
+  for (let i = 0; i < 6; i++) { const s = new THREE.Mesh(new THREE.PlaneGeometry(30, 1.8), new THREE.MeshStandardMaterial({ color: 0x4cb85a })); s.rotation.x = -Math.PI / 2; s.position.set(0, .02, -9 + i * 3.6); pitch.add(s); }
+  const ball = new THREE.Mesh(new THREE.SphereGeometry(.42, 24, 18), new THREE.MeshStandardMaterial({ map: ballTex(), roughness: .5 })); ball.position.set(0, .42, 6); pitch.add(ball);
+
+  const objs = [], parts = []; const ray = new THREE.Raycaster(), mp = new THREE.Vector2();
+  const COLS = [0xff6b9d, 0x4dabf7, 0xffd43b, 0x69db7c, 0xb197fc, 0xffa94d];
+  function ballTex() { const c = document.createElement('canvas'); c.width = 256; c.height = 128; const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, 256, 128); x.fillStyle = '#222';
+    for (let i = 0; i < 9; i++) { x.beginPath(); const cx = (i * 61) % 256, cy = 20 + (i * 37) % 90; for (let k = 0; k < 5; k++) { const a = k / 5 * Math.PI * 2; x.lineTo(cx + Math.cos(a) * 16, cy + Math.sin(a) * 16); } x.fill(); } return new THREE.CanvasTexture(c); }
+  function tex(t, col, round) { const c = document.createElement('canvas'); c.width = c.height = 256; const x = c.getContext('2d');
+    if (col != null) { x.fillStyle = '#' + col.toString(16).padStart(6, '0'); x.fillRect(0, 0, 256, 256); }
+    x.fillStyle = 'rgba(255,255,255,.93)'; x.beginPath(); if (round) x.arc(128, 128, 112, 0, 7); else if (x.roundRect) x.roundRect(18, 18, 220, 220, 34); else x.rect(18, 18, 220, 220); x.fill();
+    x.fillStyle = '#2a2340'; x.textAlign = 'center'; x.textBaseline = 'middle'; x.direction = 'rtl'; let fs = 92; x.font = '900 ' + fs + 'px Tajawal, sans-serif'; while (x.measureText(t).width > 196 && fs > 20) { fs -= 4; x.font = '900 ' + fs + 'px Tajawal, sans-serif'; } x.fillText(t, 128, 136);
+    return new THREE.CanvasTexture(c); }
+  function label(t, w) { const m = new THREE.Mesh(new THREE.PlaneGeometry(w, w), new THREE.MeshBasicMaterial({ map: tex(t, null, true), transparent: true })); return m; }
+
+  let mode = 'blocks', lvl = 1, score = 0, hearts = 3, qi = 0, qs = [], busy = false, tt = 0, cur = null;
+  const LV = 5, PER = 5;
+  const hud = () => { $('#gL').textContent = '🏁 المستوى ' + ar(lvl) + '/' + ar(LV); $('#gS').textContent = '⭐ ' + ar(score); $('#gH').textContent = '❤️'.repeat(hearts) || '💔'; };
+  function clear() { objs.forEach(o => sc.remove(o)); objs.length = 0; $('#crush').innerHTML = ''; $('#crush').style.display = 'none'; }
+  function setCam() {
+    pitch.visible = mode === 'ball'; ground.visible = deco.visible = mode !== 'ball';
+    if (mode === 'ball') { cam.position.set(0, 3, 11); cam.lookAt(0, 1.2, -2); }
+    else { cam.position.set(0, 3.2, cam.aspect < .8 ? 15 : 10); cam.lookAt(0, 1.6, 0); }
+  }
+  function options(it) { const n = Math.min(it[1].length, 3 + (lvl > 2 && mode !== 'ball' ? 1 : 0)); const correct = it[1][it[2]];
+    return { correct, opts: shuffle([correct].concat(shuffle(it[1].filter((_, k) => k !== it[2])).slice(0, n - 1))) }; }
+  function ask() {
+    clear(); busy = false; if (qi >= PER) return levelDone();
+    const it = qs[qi]; $('#gQ').textContent = '❓ ' + it[0]; $('#gQ').style.display = '';
+    const { correct, opts } = options(it); cur = { correct };
+    if (mode === 'crush') return crushStart(it, correct);
+    const n = opts.length, span = (n - 1) * (mode === 'ball' ? 3.4 : 2.7);
+    opts.forEach((o, k) => {
+      const col = COLS[(k + qi) % COLS.length], x0 = -span / 2 + k * (mode === 'ball' ? 3.4 : 2.7); let m;
+      if (mode === 'blocks') {
+        m = new THREE.Mesh(new THREE.BoxGeometry(2, 2, 2), [0, 1, 2, 3, 4, 5].map(f => new THREE.MeshStandardMaterial({ color: col, map: f === 4 ? tex(o, col) : null, roughness: .4 })));
+        m.position.set(x0, 1.6, -1); m.scale.setScalar(.01);
+      } else if (mode === 'balloons') {
+        m = new THREE.Group(); const b = new THREE.Mesh(new THREE.SphereGeometry(1.05, 28, 22), new THREE.MeshStandardMaterial({ color: col, roughness: .25, metalness: .05 })); b.scale.y = 1.18; m.add(b);
+        const lb = label(o, 1.5); lb.position.z = 1.08; m.add(lb);
+        const str = new THREE.Mesh(new THREE.CylinderGeometry(.015, .015, 2.2), new THREE.MeshBasicMaterial({ color: 0x555555 })); str.position.y = -2.3; m.add(str);
+        m.position.set(x0, 1.2 + Math.random() * 1.2, -1 + Math.random());
+      } else { // ball: مرمى
+        m = new THREE.Group(); const pm = new THREE.MeshStandardMaterial({ color: 0xffffff });
+        const p1 = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 2.2), pm); p1.position.set(-1.4, 1.1, 0); const p2 = p1.clone(); p2.position.x = 1.4;
+        const bar = new THREE.Mesh(new THREE.CylinderGeometry(.08, .08, 2.9), pm); bar.rotation.z = Math.PI / 2; bar.position.y = 2.2;
+        const net = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 2.2, 10, 8), new THREE.MeshStandardMaterial({ color: col, wireframe: true })); net.position.set(0, 1.1, -.3);
+        const hit = new THREE.Mesh(new THREE.PlaneGeometry(2.8, 3.6), new THREE.MeshBasicMaterial({ visible: false })); hit.position.set(0, 1.8, 0);
+        const lb = label(o, 1.5); lb.position.set(0, 3.2, 0);
+        m.add(p1, p2, bar, net, hit, lb); m.userData.net = net; m.position.set(x0, 0, -4);
+      }
+      m.userData = Object.assign(m.userData || {}, { ok: o === correct, base: m.position.y, ph: k, vx: mode === 'blocks' && lvl >= 3 ? (Math.random() - .5) * .02 * lvl : 0, col });
+      sc.add(m); objs.push(m);
+    });
+  }
+  function boom(pos, col, n) { for (let i = 0; i < (n || 40); i++) { const p = new THREE.Mesh(new THREE.TetrahedronGeometry(.13), new THREE.MeshStandardMaterial({ color: [col, 0xffd43b, 0xffffff, 0xff6b9d][i % 4] })); p.position.copy(pos); p.userData = { v: new THREE.Vector3((Math.random() - .5) * .3, Math.random() * .3 + .1, (Math.random() - .5) * .3), life: 60 }; sc.add(p); parts.push(p); } }
+  function right(pos, col) { score += 10 * lvl; addPoints(2); if (pos) boom(pos, col); cheer(); hud(); qi++; setTimeout(ask, 1400); }
+  function wrong(o) { hearts--; beep(false); if (o) o.userData.shake = 20; hud(); say('حاولي مرة أخرى'); if (hearts <= 0) { busy = true; setTimeout(() => over(false), 700); } else setTimeout(() => busy = false, 500); }
+  function hit(o) {
+    if (busy) return; busy = true;
+    if (mode === 'ball') return kick(o);
+    if (o.userData.ok) { const p = o.getWorldPosition(new THREE.Vector3()); sc.remove(o); right(p, o.userData.col); } else wrong(o);
+  }
+  let kickT = -1, kickFrom, kickTo, kickGoal;
+  function kick(goal) { kickGoal = goal; kickFrom = new THREE.Vector3(0, .42, 6); kickTo = goal.position.clone().add(new THREE.Vector3((Math.random() - .5) * 1.4, 1 + Math.random() * .6, 0)); kickT = 0; beep(true); }
+  function kickEnd() {
+    const g = kickGoal; kickT = -1;
+    if (g.userData.ok) { g.userData.shake = 26; right(ball.position.clone(), g.userData.col); setTimeout(() => ball.position.set(0, .42, 6), 1300); }
+    else { ball.position.set(0, .42, 6); wrong(g); }
+  }
+  // كراش الحلوى
+  const CANDY = ['#ff5d8f', '#ffb703', '#8ac926', '#4cc9f0', '#b5179e', '#fb8500'];
+  function crushStart(it, correct) {
+    const box = $('#crush'); box.style.display = 'grid'; const N = 6; let need = 4, got = 0;
+    const wrongs = it[1].filter((_, k) => k !== it[2]);
+    const make = () => { const ok = Math.random() < .3; return { t: ok ? correct : wrongs[Math.random() * wrongs.length | 0], c: CANDY[Math.random() * CANDY.length | 0], id: Math.random() }; };
+    let grid = Array.from({ length: N }, () => Array.from({ length: N }, make));
+    const count = () => grid.flat().filter(c => c.t === correct).length;
+    while (count() < need) grid[Math.random() * N | 0][Math.random() * N | 0] = Object.assign(make(), { t: correct });
+    const draw = (fresh) => {
+      box.innerHTML = '<div class="ctarget">حطّمي ' + ar(need - got) + ' حلوى تحمل الإجابة الصحيحة 🍬</div>' + grid.map((row, r) => row.map((c, k) => '<button class="candy' + (fresh && fresh.has(c.id) ? ' drop' : '') + '" data-r="' + r + '" data-k="' + k + '" style="--c:' + c.c + '"><span>' + esc(c.t) + '</span></button>').join('')).join('');
+      box.querySelectorAll('.candy').forEach(b => b.onclick = () => tap(+b.dataset.r, +b.dataset.k, b));
+    };
+    const tap = (r, k, b) => {
+      if (busy) return; const c = grid[r][k];
+      if (c.t !== correct) { b.classList.add('nope'); setTimeout(() => b.classList.remove('nope'), 400); wrong(null); return; }
+      busy = true; b.classList.add('pop'); beep(true); confetti(10); got++; score += 2 * lvl; hud();
+      // تحطيم الحلوى المتطابقة المجاورة بنفس اللون (كومبو)
+      const kill = new Set([r + ',' + k]); [[1, 0], [-1, 0], [0, 1], [0, -1]].forEach(d => { const rr = r + d[0], kk = k + d[1]; if (grid[rr] && grid[rr][kk] && grid[rr][kk].c === c.c) { kill.add(rr + ',' + kk); } });
+      kill.forEach(s => { const [rr, kk] = s.split(',').map(Number); const e = box.querySelector('[data-r="' + rr + '"][data-k="' + kk + '"]'); if (e) e.classList.add('pop'); });
+      if (kill.size > 1) { score += 3 * kill.size; hud(); toast('كومبو ×' + ar(kill.size) + ' 🍭'); }
+      setTimeout(() => {
+        const fresh = new Set();
+        for (let col = 0; col < N; col++) { const keep = []; for (let row = 0; row < N; row++) if (!kill.has(row + ',' + col)) keep.push(grid[row][col]);
+          while (keep.length < N) { const n = make(); fresh.add(n.id); keep.unshift(n); } for (let row = 0; row < N; row++) grid[row][col] = keep[row]; }
+        if (got >= need) { draw(fresh); cheer('ممتاز يا بطلة!'); qi++; setTimeout(ask, 1300); return; }
+        while (count() < need - got) { const n = Object.assign(make(), { t: correct }); fresh.add(n.id); grid[Math.random() * N | 0][Math.random() * N | 0] = n; }
+        draw(fresh); busy = false;
+      }, 380);
+    };
+    draw(new Set(grid.flat().map(c => c.id)));
+  }
+  function msg(html) { $('#gM').innerHTML = '<div class="gmsg"><div class="dcard">' + html + '</div></div>'; }
+  function levelDone() {
+    clear(); const st = hearts === 3 ? 3 : hearts === 2 ? 2 : 1; done('game');
+    track('game', 'لعبة', GAMES.find(g => g[0] === mode)[2] + ' — المستوى ' + lvl + ' — الصف ' + GN[grade], score, { stars: st });
+    if (lvl >= LV) return over(true);
+    confetti(80);
+    msg('<div style="font-size:60px">🎉</div><h2>أنهيتِ المستوى ' + ar(lvl) + '!</h2><div class="stars">' + '⭐'.repeat(st) + '☆'.repeat(3 - st) + '</div><p>نقاطك: ' + ar(score) + '</p><br><button class="btn y" id="gNext">المستوى التالي ←</button>');
+    $('#gNext').onclick = () => { $('#gM').innerHTML = ''; lvl++; hearts = 3; startLevel(); };
+  }
+  function over(win) {
+    clear(); $('#gQ').textContent = win ? '🏆 بطلة اللعبة!' : '💪 حاولي من جديد';
+    if (win) { confetti(140); say('مبروك! أنهيتِ كل المستويات'); }
+    msg('<div style="font-size:64px">' + (win ? '🏆' : '🌈') + '</div><h2>' + (win ? 'مبروك! أنهيتِ كل المستويات' : 'انتهت المحاولات') + '</h2><p>مجموع نقاطك: ' + ar(score) + '</p><br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn y" id="gAgain">🔁 العبي من جديد</button><button class="btn p" id="gOther">🎮 لعبة أخرى</button><button class="btn g" id="gOut">خروج</button></div>');
+    $('#gAgain').onclick = () => start(mode); $('#gOther').onclick = menu; $('#gOut').onclick = close;
+  }
+  function startLevel() {
+    const pool = G().questions.concat(G().sheets.fill); qs = shuffle(pool).slice(0, PER); qi = 0; hud(); setCam();
+    const g = GAMES.find(x => x[0] === mode);
+    msg('<div style="font-size:56px">' + g[1] + '</div><h2>' + g[2] + ' — المستوى ' + ar(lvl) + '</h2><p>' + g[3] + '!</p><p class="small">لديك ٣ قلوب ❤️ — تزداد الصعوبة كلما تقدمتِ</p><br><button class="btn y" id="gGo">ابدئي ▶</button>');
+    $('#gGo').onclick = () => { $('#gM').innerHTML = ''; ask(); };
+  }
+  function start(m) { mode = m; lvl = 1; score = 0; hearts = 3; $('#gM').innerHTML = ''; startLevel(); }
+  function menu() {
+    clear(); mode = 'blocks'; setCam(); $('#gQ').style.display = 'none'; hud();
+    msg('<h2>🎮 اختاري لعبتك</h2><p class="small">كل الألعاب بأسئلة الصف ' + GN[grade] + ' — ٥ مستويات</p><br><div class="gpick">' + GAMES.map(g => '<button class="gcard" data-gm="' + g[0] + '"><b>' + g[1] + '</b><span>' + g[2] + '</span><small>' + g[3] + '</small></button>').join('') + '</div>');
+    document.querySelectorAll('[data-gm]').forEach(b => b.onclick = () => start(b.dataset.gm));
+  }
+  function close() { el.classList.remove('on'); clear(); try { speechSynthesis.cancel(); } catch (e) {} if (page) render(); }
+  $('#gx').onclick = close; $('#gmn').onclick = menu;
+  cv.addEventListener('pointerdown', e => {
+    if (mode === 'crush') return;
+    const r = cv.getBoundingClientRect(); mp.x = (e.clientX - r.left) / r.width * 2 - 1; mp.y = -(e.clientY - r.top) / r.height * 2 + 1; ray.setFromCamera(mp, cam);
+    const h = ray.intersectObjects(objs, true); if (!h.length) return; let o = h[0].object; while (o.parent && !objs.includes(o)) o = o.parent; if (objs.includes(o)) hit(o);
+  });
+  function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); setCam(); }
+  addEventListener('resize', size); size();
+  (function loop() { tt += .016;
+    if (el.classList.contains('on')) {
+      objs.forEach(o => { const u = o.userData;
+        if (mode === 'blocks') { o.scale.setScalar(Math.min(1, o.scale.x + .06)); o.position.y = u.base + Math.sin(tt * 2 + u.ph) * .25; o.rotation.y = Math.sin(tt * 1.2 + u.ph) * .35; o.rotation.x = Math.sin(tt + u.ph) * .08;
+          if (u.vx) { o.position.x += u.vx; if (Math.abs(o.position.x) > 5) u.vx *= -1; } }
+        else if (mode === 'balloons') { o.position.y += .006 + lvl * .003; o.position.x += Math.sin(tt * 1.5 + u.ph * 2) * .01; o.rotation.z = Math.sin(tt + u.ph) * .12;
+          if (o.position.y > 8.5) { o.position.y = -1.5; } }
+        else if (mode === 'ball' && u.shake) { u.net.position.z = -.3 - Math.sin(u.shake) * .25; }
+        if (u.shake) { if (mode !== 'ball') o.position.x += Math.sin(u.shake) * .08; u.shake--; } });
+      if (kickT >= 0) { kickT += .035; const k = Math.min(1, kickT); ball.position.lerpVectors(kickFrom, kickTo, k); ball.position.y += Math.sin(k * Math.PI) * 1.6; ball.rotation.x -= .3; if (k >= 1) kickEnd(); }
+      else if (mode === 'ball') ball.position.y = .42 + Math.abs(Math.sin(tt * 3)) * .08;
+      for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.position.add(p.userData.v); p.userData.v.y -= .01; p.rotation.x += .2; if (--p.userData.life <= 0) { sc.remove(p); parts.splice(i, 1); } }
+      clouds.forEach((c, i) => { c.position.x += .006 * (1 + i % 3); if (c.position.x > 20) c.position.x = -20; });
+      R.render(sc, cam);
+    }
+    requestAnimationFrame(loop); })();
+  return { menu, start };
+}
+
+/* ---------- تشغيل ---------- */
+document.title = cfg().platform;
+bg3d(); renderTicker(); loginView();
+$('#toggle').onclick = () => document.body.classList.toggle('mini');
+$('#logout').onclick = () => { if (confirm('تسجيل الخروج؟')) { ls.set('user', null); location.reload(); } };
+if (user) enter();
+else track('views', 'زيارة');
+})();

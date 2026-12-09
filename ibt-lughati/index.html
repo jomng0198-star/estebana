@@ -1,0 +1,56 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>منصة لغتي — المرحلة الابتدائية</title>
+<meta name="theme-color" content="#111114">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800;900&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="../ibtidai/engine.css">
+<style>:root{--acc:#ffd84d}</style>
+</head>
+<body>
+<div id="bgWrap"><div id="bgImg"></div></div><div id="dots"></div><canvas id="fx3d"></canvas>
+
+<section id="login">
+  <form class="lcard" id="lForm" autocomplete="off">
+    <div class="logo sub-ic"></div>
+    <h1 id="lTitle"></h1><p class="sub" id="lSub"></p>
+    <div class="roles"><button type="button" data-r="student">👧 طالبة</button><button type="button" data-r="teacher">👩‍🏫 معلمة</button><button type="button" data-r="visitor">🌸 زائرة</button></div>
+    <input class="fld" id="lName" placeholder="اكتبي اسمك" maxlength="40">
+    <select class="fld" id="lGrade"></select>
+    <input class="fld" id="lCode" type="password" placeholder="رمز المعلمة">
+    <button class="btn" type="submit">دخول ←</button>
+    <p class="small">بدخولك تُسجَّل زيارتك في إحصائيات المنصة</p>
+  </form>
+</section>
+
+<div id="app">
+  <aside id="side">
+    <button id="toggle" title="تصغير القائمة">⇆</button>
+    <div class="brand"><div class="logo" id="brandLogo"></div><span class="t" id="brandName"></span></div>
+    <nav id="navs"></nav>
+    <div class="grow"></div>
+    <div class="me"><div class="av" id="meAv"></div><div class="t"><b id="meName"></b><span id="meRole"></span></div><button class="t" id="logout" title="خروج" style="margin-right:auto">⎋</button></div>
+  </aside>
+  <main id="main"></main>
+</div>
+
+<div id="ticker"><div class="lab">📢 أخبار المدرسة</div><div class="wrapRun"><div class="run"></div></div></div>
+<div id="game"></div>
+
+<script>
+/* إعدادات التطبيق — الصقي رابط Google Apps Script هنا ليظهر للجميع */
+window.APP = {
+  gasUrl: '',
+  teacherCode: '2026',
+  school: '', teacher: '', principal: '',
+  bg: 'bg.jpg'
+};
+</script>
+<script src="data.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script src="../ibtidai/engine.js"></script>
+</body>
+</html>
