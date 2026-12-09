@@ -13,17 +13,21 @@ body{overflow:auto;background:linear-gradient(160deg,#1c2340,#3b2a65 55%,#7c3aed
 .card .img{height:210px;background:center/cover}
 .card .b{padding:14px 16px;background:rgba(14,14,18,.92)}
 .card h3{font-size:20px;font-weight:900} .card p{font-size:13px;opacity:.75;margin-top:3px}
+.gl{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}.gl a{padding:6px 12px;border-radius:999px;background:#fff;color:#111;font-weight:800;font-size:13px;text-decoration:none}.gl a:hover{background:var(--acc)}
+.card{cursor:default}
 </style>
 </head>
 <body>
 <div class="wrap">
-  <div class="hero"><div class="logo" style="margin:0 auto 14px">🎓</div><h1>منصات المرحلة الابتدائية</h1><p>اختاري المادة للدخول</p></div>
+  <div class="hero"><div class="logo" style="margin:0 auto 14px">🎓</div><h1>منصات المرحلة الابتدائية</h1><p>كل صف تطبيق مستقل لمعلمته — اختاري المادة ثم الصف</p></div>
   <div class="grid big" id="g"></div>
 </div>
 <script>
-const apps = [['ibt-lughati', '📖 لغتي', 'الصفوف ١ – ٦'], ['ibt-riyadiyat', '🔢 الرياضيات', 'الصفوف ١ – ٦'], ['ibt-oloom', '🔬 العلوم', 'الصفوف ١ – ٦'],
-  ['ibt-english', '🔤 اللغة الإنجليزية', 'الصفوف ١ – ٦'], ['ibt-ijtimaiyat', '🌍 الدراسات الاجتماعية', 'الصفوف ٤ – ٦'], ['ibt-raqamiya', '💻 المهارات الرقمية', 'الصفوف ٤ – ٦']];
-document.getElementById('g').innerHTML = apps.map(a => '<a class="card" href="../' + a[0] + '/"><div class="img" style="background-image:url(../' + a[0] + '/bg.jpg)"></div><div class="b"><h3>' + a[1] + '</h3><p>' + a[2] + '</p></div></a>').join('');
+const GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+const apps = [['ibt-lughati', '📖 لغتي', [1, 2, 3, 4, 5, 6]], ['ibt-riyadiyat', '🔢 الرياضيات', [1, 2, 3, 4, 5, 6]], ['ibt-oloom', '🔬 العلوم', [1, 2, 3, 4, 5, 6]],
+  ['ibt-english', '🔤 اللغة الإنجليزية', [1, 2, 3, 4, 5, 6]], ['ibt-ijtimaiyat', '🌍 الدراسات الاجتماعية', [4, 5, 6]], ['ibt-raqamiya', '💻 المهارات الرقمية', [4, 5, 6]]];
+document.getElementById('g').innerHTML = apps.map(a => '<div class="card"><div class="img" style="background-image:url(../' + a[0] + '/bg.jpg)"></div><div class="b"><h3>' + a[1] + '</h3><div class="gl">'
+  + a[2].map(g => '<a href="../' + a[0] + '/?g=' + g + '">الصف ' + GN[g] + '</a>').join('') + '</div></div></div>').join('');
 </script>
 </body>
 </html>

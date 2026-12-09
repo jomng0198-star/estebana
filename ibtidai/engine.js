@@ -5,8 +5,13 @@
 const S = window.SUBJECT, A = window.APP || {};
 const GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
 const ROLE = { student: 'طالبة', teacher: 'معلمة', visitor: 'زائرة' };
-const KEY = 'ibt_' + S.key + '_';
-const GRADES = Object.keys(S.grades).map(Number).sort((a, b) => a - b);
+const ALLG = Object.keys(S.grades).map(Number).sort((a, b) => a - b);
+/* تطبيق مستقل لكل صف: ?g=3 يقفل التطبيق على الصف الثالث ببياناته ومعلمته الخاصة */
+const LOCK = (() => { const g = +new URLSearchParams(location.search).get('g'); return ALLG.includes(g) ? g : 0; })();
+const GRADES = LOCK ? [LOCK] : ALLG;
+const SCOPE = S.key + (LOCK ? '-g' + LOCK : '');
+const APPNAME = S.name + (LOCK ? ' — الصف ' + ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'][LOCK] : '');
+const KEY = 'ibt_' + SCOPE + '_';
 const $ = (s, r) => (r || document).querySelector(s);
 const esc = s => String(s == null ? '' : s).replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
 const ls = { get(k, d) { try { const v = localStorage.getItem(KEY + k); return v == null ? d : JSON.parse(v); } catch (e) { return d; } },
@@ -23,16 +28,16 @@ const gasUrl = () => (ls.get('gas', '') || A.gasUrl || '').trim();
 
 /* ---------- الإعدادات والمحتوى من المعلمة ---------- */
 function contentAll() {
-  const local = ls.get('content', []);
-  if (!remote || !remote.content) return local;
-  const map = {}; remote.content.forEach(c => map[c.id] = c); local.forEach(c => { if (!map[c.id] && c.pending) map[c.id] = c; });
-  const P = S.key + ':';
+  const local = ls.get('content', []); const map = {};
+  if (!remote || !remote.content) local.forEach(c => map[c.id] = c);
+  else { remote.content.forEach(c => map[c.id] = c); local.forEach(c => { if (!map[c.id] && c.pending) map[c.id] = c; }); }
+  const P = SCOPE + ':';
   return Object.values(map).filter(c => !c.deleted && String(c.id).indexOf(P) === 0).map(c => Object.assign({}, c, { id: String(c.id).slice(P.length) }));
 }
 const contentOf = kind => contentAll().filter(c => c.kind === kind);
 function cfg() {
   const c = contentAll().find(x => x.id === 'config');
-  return Object.assign({ platform: S.title, school: A.school || '', teacher: A.teacher || '', principal: A.principal || '', ticker: A.ticker || [] }, c ? c.data : {});
+  return Object.assign({ platform: S.title + (LOCK ? ' — الصف ' + GN[LOCK] : ''), email: '', school: A.school || '', teacher: A.teacher || '', principal: A.principal || '', ticker: A.ticker || [] }, c ? c.data : {});
 }
 /* الخطة: ١٩ أسبوعاً لكل فصل دراسي (العام ١٤٤٨هـ: الفصل الأول يبدأ ٢٣ أغسطس ٢٠٢٦ وفيه إجازة الخريف) */
 const SEMS = { 1: { start: '2026-08-23', breakAfter: 13 }, 2: { start: '2027-01-17' } };
@@ -40,7 +45,7 @@ let sem = Date.now() < Date.parse('2027-01-10') ? 1 : 2;
 function buildWeeks(topics) {
   const T = (topics || []).filter(t => !/^مراجعة/.test(t[0]));
   const L = []; T.forEach(t => { L.push([t[0] + ' — شرح الدرس', t[1]]); L.push([t[0] + ' — تطبيق وتمارين', t[1]]); });
-  L.splice(Math.ceil(L.length / 2), 0, ['مراجعة وتقويم منتصف الفصل', 'قياس التقدم ومعالجة الضعف']);
+  L.splice(Math.round(L.length / 4) * 2, 0, ['مراجعة وتقويم منتصف الفصل', 'قياس التقدم ومعالجة الضعف']);
   const end = [['مراجعة عامة', 'تثبيت مهارات الفصل'], ['الاختبارات النهائية والتقويم الختامي', 'قياس نواتج التعلم']];
   while (L.length + end.length < 19) L.push(['نشاط إثرائي ومشروع', 'تطبيق المهارات في مواقف حياتية']);
   return L.slice(0, 19 - end.length).concat(end);
@@ -64,7 +69,7 @@ function plan(g, s) {
 
 /* ---------- الربط مع قوقل ---------- */
 function send(d) {
-  d = Object.assign({ app: S.name, name: user ? user.name : '', role: user ? user.role : '', grade: user ? (user.grade || grade) : grade, at: Date.now(), time: new Date().toLocaleString('ar-SA') }, d);
+  d = Object.assign({ app: APPNAME, cfgId: SCOPE + ':config', name: user ? user.name : '', role: user ? user.role : '', grade: user ? (user.grade || grade) : grade, at: Date.now(), time: new Date().toLocaleString('ar-SA') }, d);
   const q = ls.get('queue', []);
   const url = gasUrl();
   if (!url) { if (d.col) { q.push(d); ls.set('queue', q.slice(-600)); } return Promise.resolve(false); }
@@ -82,10 +87,10 @@ async function loadRemote() {
   try {
     const key = user && user.role === 'teacher' ? '&key=' + encodeURIComponent(A.teacherCode || '2026') : '';
     const r = await fetch(url + '?t=' + Date.now() + key); const j = await r.json();
-    if (j && j.ok) { remote = j; renderTicker(); if (['home', 'stats', 'teacher', 'homework', 'files', 'stories', 'plan'].includes(page)) render(); }
+    if (j && j.ok) { remote = j; renderTicker(); rights(); if (user && ['home', 'stats', 'teacher', 'homework', 'files', 'stories', 'plan'].includes(page)) render(); }
   } catch (e) {}
 }
-function allLog() { return remote && remote.rows ? remote.rows.filter(r => !r.app || r.app === S.name) : ls.get('log', []); }
+function allLog() { return remote && remote.rows ? remote.rows.filter(r => r.app === APPNAME || (!LOCK && !r.app)) : ls.get('log', []); }
 
 /* ---------- نقاط وتقدم ---------- */
 const pkey = () => 'pts_' + (user ? user.name : '');
@@ -167,10 +172,17 @@ function renderTicker() {
   $('#ticker .run').innerHTML = html + html;
 }
 
+/* حقوق المعلمة */
+function rights() {
+  const c = cfg(); const t = c.teacher ? '© جميع الحقوق محفوظة للمعلمة ' + c.teacher + (c.school ? ' — ' + c.school : '') + ' ' + ar(new Date().getFullYear()) : '';
+  document.querySelectorAll('.rights').forEach(e => { e.textContent = t; e.style.display = t ? '' : 'none'; });
+  document.title = c.platform;
+}
+
 /* ---------- الدخول ---------- */
 function loginView() {
-  $('#lTitle').textContent = 'مرحباً بك في ' + cfg().platform;
-  $('#lSub').textContent = S.tagline;
+  $('#lTitle').textContent = 'مرحباً بك في ' + cfg().platform; if (!user) loadRemote().then(() => { $('#lTitle').textContent = 'مرحباً بك في ' + cfg().platform; rights(); });
+  $('#lSub').textContent = S.tagline; rights();
   document.querySelectorAll('.logo.sub-ic').forEach(e => e.textContent = S.icon);
   let role = 'student';
   const set = r => { role = r; document.querySelectorAll('.roles button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
@@ -205,7 +217,7 @@ const NAV = () => [
 function buildNav() {
   $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + n[1] + '</i><span class="t">' + n[2] + '</span></button>').join('');
   document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
-  $('#brandName').textContent = cfg().platform; $('#brandLogo').textContent = S.icon;
+  $('#brandName').textContent = cfg().platform; $('#brandLogo').textContent = S.icon; rights();
 }
 function go(p) {
   if (p === 'game') { openGame(); return; }
@@ -213,6 +225,7 @@ function go(p) {
   render(); const m = $('#main'); m.classList.remove('fade'); void m.offsetWidth; m.classList.add('fade'); m.scrollTop = 0;
 }
 function gradeBar() {
+  if (LOCK) return '<div class="grades"><button class="on">الصف ' + GN[LOCK] + '</button></div>';
   return '<div class="grades">' + GRADES.map(g => '<button data-g="' + g + '" class="' + (g === grade ? 'on' : '') + '">' + GN[g] + '</button>').join('') + '</div>';
 }
 function top(title) { return '<div class="top"><h2>' + title + '</h2>' + gradeBar() + '</div>'; }
@@ -550,7 +563,7 @@ PAGES.teacher = () => {
   const list = (arr, f) => arr.length ? arr.map(x => '<div style="display:flex;gap:8px;align-items:center;padding:6px 0;border-bottom:1px solid var(--line)"><span style="flex:1">' + f(x) + '</span><button class="btn g sm" data-del="' + esc(x.id) + '">🗑️</button></div>').join('') : '<p class="small">لا يوجد</p>';
   return top('🛠️ لوحة المعلمة') + '<div class="grid big">'
     + '<div class="dcard form"><h3>⚙️ بيانات المنصة</h3><label>اسم المنصة</label><input class="fld" id="tP" value="' + esc(c.platform) + '"><label>اسم المدرسة</label><input class="fld" id="tS" value="' + esc(c.school) + '">'
-    + '<div class="row2"><div><label>المعلمة</label><input class="fld" id="tT" value="' + esc(c.teacher) + '"></div><div><label>المديرة</label><input class="fld" id="tM" value="' + esc(c.principal) + '"></div></div>'
+    + '<div class="row2"><div><label>المعلمة (صاحبة الحقوق)</label><input class="fld" id="tT" value="' + esc(c.teacher) + '"></div><div><label>المديرة</label><input class="fld" id="tM" value="' + esc(c.principal) + '"></div></div><label>إيميل المعلمة (تصلها النتائج والواجبات)</label><input class="fld" id="tE" dir="ltr" type="email" value="' + esc(c.email) + '">'
     + '<label>الشريط المتحرك (كل سطر خبر أو إعلان أو عبارة)</label><textarea class="fld" id="tK">' + esc((c.ticker.length ? c.ticker : S.ticker).join('\n')) + '</textarea><button class="btn y" id="tSave">💾 حفظ</button></div>'
     + '<div class="dcard form"><h3>📚 إضافة واجب</h3><select class="fld" id="hG">' + GRADES.map(g => '<option value="' + g + '"' + (g === grade ? ' selected' : '') + '>الصف ' + GN[g] + '</option>').join('') + '</select><input class="fld" id="hT" placeholder="عنوان الواجب"><textarea class="fld" id="hD" placeholder="وصف الواجب والمطلوب"></textarea><input class="fld" id="hDue" placeholder="موعد التسليم (اختياري)"><button class="btn y" id="hAdd">➕ إضافة</button>' + list(hw, x => '📚 ' + esc(x.data.title) + ' — ' + GN[x.data.grade]) + '</div>'
     + '<div class="dcard form"><h3>📁 إضافة ملف</h3><input class="fld" id="fT" placeholder="اسم الملف"><input class="fld" id="fU" placeholder="رابط الملف (قوقل درايف مثلاً)"><div class="row2"><select class="fld" id="fK"><option value="pdf">PDF</option><option value="doc">Word</option><option value="ppt">بوربوينت</option><option value="xls">Excel</option><option value="img">صورة</option><option value="vid">فيديو</option><option value="lnk">رابط</option></select><select class="fld" id="fG"><option value="">كل الصفوف</option>' + GRADES.map(g => '<option value="' + g + '">' + GN[g] + '</option>').join('') + '</select></div><button class="btn y" id="fAdd">➕ إضافة</button>' + list(fl, x => '📄 ' + esc(x.data.title)) + '</div>'
@@ -561,18 +574,18 @@ PAGES.teacher = () => {
     + (subs.slice(-60).reverse().map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(GN[r.grade] || r.grade) + '</td><td>' + esc(r.detail) + '</td><td>' + esc(r.answer || '') + '</td><td>' + (r.link ? '<a href="' + esc(r.link) + '" target="_blank">📄 فتح</a>' : '—') + '</td><td>' + new Date(r.at).toLocaleString('ar-SA') + '</td></tr>').join('') || '<tr><td colspan="6" class="empty">لا يوجد بعد — تصل أيضاً على بريدك</td></tr>') + '</table></div>';
 };
 function saveContent(id, kind, data) {
-  id = S.key + ':' + id; const L = ls.get('content', []).filter(c => c.id !== id); const item = { id, kind, data, pending: 1 }; L.push(item); ls.set('content', L);
+  id = SCOPE + ':' + id; const L = ls.get('content', []).filter(c => c.id !== id); const item = { id, kind, data, pending: 1 }; L.push(item); ls.set('content', L);
   if (remote && remote.content) { remote.content = remote.content.filter(c => c.id !== id); remote.content.push(item); }
   send({ action: 'content', id, kind, data, key: A.teacherCode || '2026' });
 }
 function delContent(id) {
-  id = S.key + ':' + id; ls.set('content', ls.get('content', []).filter(c => c.id !== id));
+  id = SCOPE + ':' + id; ls.set('content', ls.get('content', []).filter(c => c.id !== id));
   if (remote && remote.content) remote.content = remote.content.filter(c => c.id !== id);
   send({ action: 'delete', id, key: A.teacherCode || '2026' });
 }
 AFTER.teacher = () => {
   const v = id => $(id).value.trim(); const uid = p => p + '-' + Date.now().toString(36);
-  $('#tSave').onclick = () => { saveContent('config', 'config', { platform: v('#tP') || S.title, school: v('#tS'), teacher: v('#tT'), principal: v('#tM'), ticker: v('#tK').split('\n').map(s => s.trim()).filter(Boolean) }); buildNav(); renderTicker(); toast('تم الحفظ ✅'); render(); };
+  $('#tSave').onclick = () => { saveContent('config', 'config', { platform: v('#tP') || cfg().platform, email: v('#tE'), school: v('#tS'), teacher: v('#tT'), principal: v('#tM'), ticker: v('#tK').split('\n').map(s => s.trim()).filter(Boolean) }); buildNav(); renderTicker(); toast('تم الحفظ ✅'); render(); };
   $('#hAdd').onclick = () => { if (!v('#hT')) return toast('اكتبي عنوان الواجب'); saveContent(uid('hw'), 'homework', { grade: +v('#hG'), title: v('#hT'), desc: v('#hD'), due: v('#hDue'), at: Date.now() }); toast('أُضيف الواجب ✅'); render(); };
   $('#fAdd').onclick = () => { if (!v('#fT') || !v('#fU')) return toast('اكتبي الاسم والرابط'); saveContent(uid('f'), 'file', { title: v('#fT'), url: v('#fU'), type: v('#fK'), grade: v('#fG') }); toast('أُضيف الملف ✅'); render(); };
   $('#vAdd').onclick = () => { if (!v('#vT') || !v('#vU')) return toast('اكتبي العنوان والرابط'); saveContent(uid('v'), 'video', { grade: +v('#vG'), title: v('#vT'), url: v('#vU') }); toast('أُضيف الفيديو ✅'); render(); };

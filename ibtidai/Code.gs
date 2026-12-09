@@ -10,7 +10,8 @@
  * 5) انسخي الرابط (ينتهي بـ /exec) وأرسليه لكلود ليضعه في التطبيقات الخمسة،
  *    أو ادخلي أي تطبيق كمعلمة (الرمز 2026) ← لوحة المعلمة ← الربط مع قوقل ← الصقيه.
  *
- * نفس الرابط يخدم التطبيقات الخمسة؛ عمود «التطبيق» في الجدول يحدد المادة.
+ * نفس الرابط يخدم كل التطبيقات (كل مادة وكل صف)؛ عمود «التطبيق» يحدد المادة والصف.
+ * كل معلمة تكتب إيميلها في لوحتها فتصلها نتائج صفها وواجباته، وإلا تُرسل إلى TEACHER_EMAIL.
  */
 const TEACHER_EMAIL = 'ضعي_بريد_المعلمة_هنا@gmail.com';
 const TEACHER_KEY = '2026';                       // نفس رمز دخول المعلمة
@@ -69,7 +70,7 @@ function doPost(e) {
       const html = '<div dir="rtl" style="font-family:Tahoma;font-size:15px"><h2 style="color:#7c3aed">' + esc_(d.app) + ' — ' + esc_(d.type) + '</h2><table>' + rows + '</table>'
         + (link ? '<p>📄 ملف الحل: <a href="' + link + '">فتح من قوقل درايف</a></p>' : '')
         + '<p style="color:#888">الجدول الكامل: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl() + '</p></div>';
-      const opt = { to: TEACHER_EMAIL, subject: (d.app || 'المنصة') + ' | ' + d.type + ' - ' + (d.name || ''), htmlBody: html };
+      const opt = { to: teacherEmail_(d.cfgId), subject: (d.app || 'المنصة') + ' | ' + d.type + ' - ' + (d.name || ''), htmlBody: html };
       if (blob && blob.getBytes().length < 15 * 1024 * 1024) opt.attachments = [blob];
       MailApp.sendEmail(opt);
     }
@@ -97,6 +98,12 @@ function doGet(e) {
   return json_({ ok: true, rows: rows, content: content });
 }
 
+// إيميل معلمة الصف من إعدادات لوحتها، وإلا البريد الافتراضي
+function teacherEmail_(cfgId) {
+  if (cfgId) { const c = content_(), m = c.getLastRow(); if (m > 1) { const v = c.getRange(2, 1, m - 1, 3).getValues();
+    for (let i = v.length - 1; i >= 0; i--) if (String(v[i][0]) === String(cfgId)) { try { const e = JSON.parse(v[i][2]).email; if (e && /@/.test(e)) return e; } catch (x) {} } } }
+  return TEACHER_EMAIL;
+}
 function json_(o) { return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
 function esc_(v) { return String(v == null ? '' : v).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c])); }
 

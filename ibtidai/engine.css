@@ -246,3 +246,4 @@ textarea.fld{min-height:90px;resize:vertical}
 .candy.nope{animation:shake .4s}
 @keyframes cdrop{from{transform:translateY(-120%) scale(.6);opacity:0}}
 @keyframes cpop{50%{transform:scale(1.35) rotate(12deg)}100%{transform:scale(0);opacity:0}}
+#side .brand .t{overflow:hidden;text-overflow:ellipsis;max-width:130px;font-size:16px}
