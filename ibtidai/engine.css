@@ -249,3 +249,17 @@ textarea.fld{min-height:90px;resize:vertical}
 @keyframes cpop{50%{transform:scale(1.35) rotate(12deg)}100%{transform:scale(0);opacity:0}}
 #side .brand .t{overflow:hidden;text-overflow:ellipsis;max-width:130px;font-size:16px}
 #printArea td,#printArea th{padding:6px 9px;vertical-align:top}
+
+/* لوحة الأسئلة الخشبية لألعاب المغامرات */
+#wq{position:absolute;inset:auto 0 0 0;z-index:4;display:flex;justify-content:center;padding:0 12px 24px;pointer-events:none}
+.wsign{pointer-events:auto;width:min(760px,100%);background:linear-gradient(#c48a4c,#9a6230);border:6px solid #6b3f1a;border-radius:22px;padding:16px 18px 18px;box-shadow:0 14px 0 #5a3410,0 24px 40px rgba(0,0,0,.35);animation:pop .5s cubic-bezier(.2,1.4,.4,1);position:relative}
+.wsign::before,.wsign::after{content:"";position:absolute;top:-34px;width:10px;height:34px;background:#6b3f1a;border-radius:4px}.wsign::before{right:22%}.wsign::after{left:22%}
+.wq-q{color:#fff7e0;font-weight:900;font-size:clamp(18px,2.6vw,26px);text-align:center;text-shadow:0 3px 0 rgba(0,0,0,.3);margin-bottom:12px;unicode-bidi:plaintext}
+.wq-o{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:9px}
+.wplank{background:linear-gradient(#e0a867,#b97836);border:3px solid #7a4a1f;border-radius:12px;padding:11px 8px;color:#3a1f08;font-weight:900;font-size:17px;box-shadow:0 5px 0 #6b3f1a;transition:.12s;unicode-bidi:plaintext}
+.wplank:hover{transform:translateY(-3px);filter:brightness(1.08)}
+.wplank.ok{background:linear-gradient(#7be08a,#38b04a);border-color:#1e7a2c;color:#fff}.wplank.no{background:linear-gradient(#ff8a8a,#e04848);border-color:#9a1f1f;color:#fff;animation:shake .4s}
+.gfade{position:absolute;inset:0;z-index:6;background:#000;pointer-events:none;animation:gfade .9s forwards}
+@keyframes gfade{0%{opacity:1}100%{opacity:0}}
+.gpick{grid-template-columns:repeat(3,1fr)!important}
+@media (max-width:600px){.gpick{grid-template-columns:1fr 1fr!important}}

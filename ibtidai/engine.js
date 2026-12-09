@@ -689,10 +689,10 @@ function openGame() {
   if (!GM) GM = buildGame(el);
   GM.menu();
 }
-const GAMES = [['blocks', '🧊', 'المكعبات السحرية', 'اضغطي المكعب الصحيح'], ['ball', '⚽', 'ركلة الجزاء', 'سدّدي الكرة في المرمى الصحيح'],
-  ['balloons', '🎈', 'فرقعة البالونات', 'فرقعي البالون الصحيح قبل أن يطير'], ['crush', '🍬', 'كراش الحلوى', 'حطّمي كل الحلوى الصحيحة']];
+const GAMES = Object.entries(window.ADVENTURES || {}).map(([k, g]) => [k, g.icon, g.name, g.desc]).concat([['blocks', '🧊', 'المكعبات السحرية', 'اضغطي المكعب الصحيح'], ['ball', '⚽', 'ركلة الجزاء', 'سدّدي الكرة في المرمى الصحيح'],
+  ['balloons', '🎈', 'فرقعة البالونات', 'فرقعي البالون الصحيح قبل أن يطير'], ['crush', '🍬', 'كراش الحلوى', 'حطّمي كل الحلوى الصحيحة']]);
 function buildGame(el) {
-  el.innerHTML = '<canvas id="gcv"></canvas><div id="crush"></div><div class="hud"><button class="pill" id="gx">✕ خروج</button><button class="pill" id="gmn">🎮 الألعاب</button><span class="pill" id="gL"></span><span class="pill" id="gS"></span><span class="pill" id="gH"></span></div><div class="gq" id="gQ"></div><div id="gM"></div>';
+  el.innerHTML = '<canvas id="gcv"></canvas><div id="crush"></div><div class="hud"><button class="pill" id="gx">✕ خروج</button><button class="pill" id="gmn">🎮 الألعاب</button><span class="pill" id="gL"></span><span class="pill" id="gS"></span><span class="pill" id="gH"></span></div><div class="gq" id="gQ"></div><div id="wq"></div><div id="gM"></div>';
   const cv = $('#gcv'), R = new THREE.WebGLRenderer({ canvas: cv, antialias: true }); R.setPixelRatio(Math.min(devicePixelRatio, 2));
   const sky = S.skyColor || 0x8fd3ff;
   const sc = new THREE.Scene(); sc.background = new THREE.Color(sky); sc.fog = new THREE.Fog(sky, 20, 50);
@@ -725,9 +725,43 @@ function buildGame(el) {
 
   let mode = 'blocks', lvl = 1, score = 0, hearts = 3, qi = 0, qs = [], busy = false, tt = 0, cur = null;
   const LV = 5, PER = 5;
-  const hud = () => { $('#gL').textContent = '🏁 المستوى ' + ar(lvl) + '/' + ar(LV); $('#gS').textContent = '⭐ ' + ar(score); $('#gH').textContent = '❤️'.repeat(hearts) || '💔'; };
-  function clear() { objs.forEach(o => sc.remove(o)); objs.length = 0; $('#crush').innerHTML = ''; $('#crush').style.display = 'none'; }
+  const hud = () => { $('#gL').textContent = adv ? '🎮 ' + adv.name : '🏁 المستوى ' + ar(lvl) + '/' + ar(LV); $('#gS').textContent = '⭐ ' + ar(score); $('#gH').textContent = '❤️'.repeat(hearts) || '💔'; };
+  function clear() { objs.forEach(o => sc.remove(o)); objs.length = 0; $('#crush').innerHTML = ''; $('#crush').style.display = 'none'; advClear(); }
+  /* ---- محرك ألعاب المغامرات ---- */
+  let adv = null;
+  function advClear() { if (!adv) return; sc.remove(adv.root); adv = null; $('#wq').innerHTML = ''; sc.background = new THREE.Color(sky); sc.fog.color = new THREE.Color(sky); clouds.forEach(c => c.visible = true); }
+  function advStart(key) {
+    clear(); const G0 = window.ADVENTURES[key]; ground.visible = deco.visible = pitch.visible = false; clouds.forEach(c => c.visible = key !== 'space');
+    const root = new THREE.Group(); sc.add(root); const anims = [], picks = [], tweens = [];
+    const pool = G().questions.concat(G().sheets.fill);
+    const c = adv = { root, anims, picks, tweens, cam, locked: true, name: G0.name,
+      questions: n => { let a = []; while (a.length < n) a = a.concat(shuffle(pool)); return a.slice(0, n); },
+      shuffle, say, setSky: col => { sc.background = new THREE.Color(col); sc.fog.color = new THREE.Color(col); },
+      anim: (fn) => anims.push(fn), pick: o => picks.push(o), lock: () => c.locked = true, unlock: () => c.locked = false, alive: () => hearts > 0,
+      tween: (o, props, ms, cb) => { const from = {}; for (const k in props) from[k] = o[k]; tweens.push({ o, from, props, ms, t0: performance.now(), cb }); },
+      jump: (o, a, b, ms, cb) => tweens.push({ o, jump: [a.clone(), b.clone()], ms, t0: performance.now(), cb }),
+      boom: (pos, col, n) => boom(pos.clone ? pos.clone() : pos, col, n),
+      fade: () => { const f = document.createElement('div'); f.className = 'gfade'; el.appendChild(f); setTimeout(() => f.remove(), 900); },
+      showQ: t => { $('#gQ').style.display = ''; $('#gQ').textContent = '❓ ' + t; },
+      right: () => { score += 10; addPoints(2); cheer(); hud(); },
+      wrong: () => { hearts--; beep(false); hud(); say('حاولي مرة أخرى'); if (hearts <= 0) setTimeout(() => over(false), 600); },
+      intro: (text, cb) => { msg('<div style="font-size:60px">' + G0.icon + '</div><h2>' + G0.name + '</h2><p style="font-size:17px;line-height:1.8">' + esc(text) + '</p><br><button class="btn y" id="gGo">ابدئي ▶</button>'); say(text.replace(/[^\u0600-\u06FF\s،!؟]/g, ''));
+        $('#gGo').onclick = () => { $('#gM').innerHTML = ''; c.locked = false; cb && cb(); }; },
+      ask: (it, cb) => { $('#gQ').style.display = 'none'; const correct = it[1][it[2]], opts = shuffle(it[1].slice());
+        $('#wq').innerHTML = '<div class="wsign"><div class="wq-q">' + esc(it[0]) + '</div><div class="wq-o">' + opts.map((o, i) => '<button class="wplank" data-i="' + i + '">' + ar(i + 1) + ') ' + esc(o) + '</button>').join('') + '</div></div>';
+        $('#wq').querySelectorAll('.wplank').forEach(b => b.onclick = () => { const ok = opts[+b.dataset.i] === correct; $('#wq').querySelectorAll('.wplank').forEach(x => { x.disabled = true; if (opts[+x.dataset.i] === correct) x.classList.add('ok'); }); if (!ok) b.classList.add('no');
+          if (ok) c.right(); else c.wrong();
+          setTimeout(() => { $('#wq').innerHTML = ''; if (hearts > 0) cb(ok); }, ok ? 1100 : 1500); }); },
+      finish: text => { c.locked = true; $('#gQ').style.display = 'none'; const st = hearts === 3 ? 3 : hearts === 2 ? 2 : 1; done('game'); track('game', 'لعبة', G0.name + ' — الصف ' + GN[grade], score, { stars: st });
+        setTimeout(() => { confetti(120); say(text.replace(/[^\u0600-\u06FF\s،!؟]/g, ''));
+          msg('<div style="font-size:64px">🏆</div><h2>' + esc(text) + '</h2><div class="stars">' + '⭐'.repeat(st) + '☆'.repeat(3 - st) + '</div><p>نقاطك: ' + ar(score) + '</p><br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn y" id="gAgain">🔁 العبي من جديد</button><button class="btn p" id="gOther">🎮 لعبة أخرى</button></div>');
+          $('#gAgain').onclick = () => start(key); $('#gOther').onclick = menu; }, 2200); },
+      onPick: null };
+    if (G0.sky) c.setSky(G0.sky);
+    G0.start(c);
+  }
   function setCam() {
+    if (adv) return;
     pitch.visible = mode === 'ball'; ground.visible = deco.visible = mode !== 'ball';
     if (mode === 'ball') { cam.position.set(0, 3, 11); cam.lookAt(0, 1.2, -2); }
     else { cam.position.set(0, 3.2, cam.aspect < .8 ? 15 : 10); cam.lookAt(0, 1.6, 0); }
@@ -831,7 +865,7 @@ function buildGame(el) {
     msg('<div style="font-size:56px">' + g[1] + '</div><h2>' + g[2] + ' — المستوى ' + ar(lvl) + '</h2><p>' + g[3] + '!</p><p class="small">لديك ٣ قلوب ❤️ — تزداد الصعوبة كلما تقدمتِ</p><br><button class="btn y" id="gGo">ابدئي ▶</button>');
     $('#gGo').onclick = () => { $('#gM').innerHTML = ''; ask(); };
   }
-  function start(m) { mode = m; lvl = 1; score = 0; hearts = 3; $('#gM').innerHTML = ''; startLevel(); }
+  function start(m) { mode = m; lvl = 1; score = 0; hearts = 3; $('#gM').innerHTML = ''; if (window.ADVENTURES && window.ADVENTURES[m]) { hud(); $('#gL').textContent = '🎮 ' + window.ADVENTURES[m].name; advStart(m); return; } startLevel(); }
   function menu() {
     clear(); mode = 'blocks'; setCam(); $('#gQ').style.display = 'none'; hud();
     msg('<h2>🎮 اختاري لعبتك</h2><p class="small">كل الألعاب بأسئلة الصف ' + GN[grade] + ' — ٥ مستويات</p><br><div class="gpick">' + GAMES.map(g => '<button class="gcard" data-gm="' + g[0] + '"><b>' + g[1] + '</b><span>' + g[2] + '</span><small>' + g[3] + '</small></button>').join('') + '</div>');
@@ -842,6 +876,7 @@ function buildGame(el) {
   cv.addEventListener('pointerdown', e => {
     if (mode === 'crush') return;
     const r = cv.getBoundingClientRect(); mp.x = (e.clientX - r.left) / r.width * 2 - 1; mp.y = -(e.clientY - r.top) / r.height * 2 + 1; ray.setFromCamera(mp, cam);
+    if (adv) { if (adv.locked || !adv.onPick || $('#wq').innerHTML) return; const h = ray.intersectObjects(adv.picks, true); if (!h.length) return; let o = h[0].object; while (o.parent && !adv.picks.includes(o)) o = o.parent; adv.onPick(o); return; }
     const h = ray.intersectObjects(objs, true); if (!h.length) return; let o = h[0].object; while (o.parent && !objs.includes(o)) o = o.parent; if (objs.includes(o)) hit(o);
   });
   function size() { R.setSize(innerWidth, innerHeight, false); cam.aspect = innerWidth / innerHeight; cam.updateProjectionMatrix(); setCam(); }
@@ -859,6 +894,10 @@ function buildGame(el) {
       else if (mode === 'ball') ball.position.y = .42 + Math.abs(Math.sin(tt * 3)) * .08;
       for (let i = parts.length - 1; i >= 0; i--) { const p = parts[i]; p.position.add(p.userData.v); p.userData.v.y -= .01; p.rotation.x += .2; if (--p.userData.life <= 0) { sc.remove(p); parts.splice(i, 1); } }
       clouds.forEach((c, i) => { c.position.x += .006 * (1 + i % 3); if (c.position.x > 20) c.position.x = -20; });
+      if (adv) { const now = performance.now(); adv.anims.forEach(f => f(tt));
+        for (let i = adv.tweens.length - 1; i >= 0; i--) { const w = adv.tweens[i], k = Math.min(1, (now - w.t0) / w.ms), e = k < .5 ? 2 * k * k : 1 - Math.pow(-2 * k + 2, 2) / 2;
+          if (w.jump) { w.o.position.lerpVectors(w.jump[0], w.jump[1], k); w.o.position.y += Math.sin(k * Math.PI) * 1.8; } else for (const p in w.props) w.o[p] = w.from[p] + (w.props[p] - w.from[p]) * e;
+          if (k >= 1) { adv.tweens.splice(i, 1); w.cb && w.cb(); } } }
       R.render(sc, cam);
     }
     requestAnimationFrame(loop); })();
