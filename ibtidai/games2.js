@@ -114,11 +114,12 @@ ADV.crates = { icon: '📦', drift: ['🍃','🦋','🍂'], name: 'جزيرة ا
 ADV.treasure = { icon: '🏴‍☠️', drift: ['🫧','🪙','☁️'], name: 'رحلة الكنز', desc: 'ساعدي الدب القرصان في الوصول إلى الكنز', dom: true, start(c) {
   const SC = [['bear_ship.jpg', '⛵ على متن السفينة'], ['bear_jungle.jpg', '🌴 في الغابة الاستوائية'], ['bear_snow.jpg', '❄️ في الجبال الثلجية'], ['bear_beach.jpg', '🏖️ على شاطئ الجزيرة'], ['bear_jungle.jpg', '🦜 عبر الغابة من جديد'], ['bear_beach.jpg', '🏝️ قرب مكان الكنز']];
   const qs = c.questions(SC.length); let k = 0;
-  c.setBg(ART + 'bear_ship.jpg'); c.sparkle(20);
+  const scene = f => { if (f === 'bear_ship.jpg') { c.setBg(ART + 'ship_bg.jpg'); setTimeout(() => c.hero(ART + 'bear_sprite.png', [317, 18, 542, 855]), 60); } else { c.heroEl = null; c.setBg(ART + f); } };
+  scene('bear_ship.jpg'); c.sparkle(20);
   const next = () => {
     if (k >= SC.length) { c.setBg(ART + 'treasure_end.jpg'); c.sparkle(40); c.ui.innerHTML = '<div class="as-title">🏆 وجدنا الكنز!</div>'; c.confetti(150); return c.finish('🏆 وجدتم الكنز! أحسنتم يا أبطال'); }
-    c.setBg(ART + SC[k][0]); c.ui.innerHTML = '<div class="as-title">' + SC[k][1] + ' — ' + (k + 1).toLocaleString('ar-EG') + '/' + SC.length.toLocaleString('ar-EG') + '</div>';
-    setTimeout(() => c.ask(qs[k], ok => { k++; if (ok) { c.ui.insertAdjacentHTML('beforeend', '<div class="travel">👣 هيا ننطلق للمرحلة التالية…</div>'); setTimeout(next, 1300); } else setTimeout(next, 700); }), 900);
+    if (k > 0) scene(SC[k][0]); c.ui.innerHTML = '<div class="as-title">' + SC[k][1] + ' — ' + (k + 1).toLocaleString('ar-EG') + '/' + SC.length.toLocaleString('ar-EG') + '</div>';
+    setTimeout(() => c.ask(qs[k], ok => { k++; if (ok) { c.heroWalk && c.heroWalk(700, 1200); c.ui.insertAdjacentHTML('beforeend', '<div class="travel">👣 هيا ننطلق للمرحلة التالية…</div>'); setTimeout(next, 1300); } else setTimeout(next, 700); }), 900);
   };
   c.intro('🐻 لنساعد صديقنا الدب القرصان في إيجاد الكنز! هل أنتم مستعدون؟', next);
 } };
