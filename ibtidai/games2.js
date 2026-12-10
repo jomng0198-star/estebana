@@ -97,7 +97,7 @@ const ART = '../ibtidai/art/';
 
 /* ١) جزيرة الصناديق — ثعلب الغابة و١٢ صندوقاً خشبياً (مشهد مرسوم) */
 ADV.crates = { icon: '📦', drift: ['🍃','🦋','🍂'], name: 'جزيرة الصناديق', desc: 'اختاري صندوقاً وأجيبي لتكسبي الفاكهة', dom: true, start(c) {
-  c.setBg(ART + 'fox.jpg'); c.sparkle(26);
+  c.setBg(ART + 'fox_bg.jpg'); c.sparkle(26); setTimeout(() => c.hero(ART + 'fox_sprite.png', [170, 160, 500, 678]), 60);
   const qs = c.questions(12); let opened = 0;
   c.ui.innerHTML = '<div class="as-title">🦊 لعبة الصناديق</div><div class="crates">' + Array.from({ length: 12 }, (_, i) => '<button class="crate" data-i="' + i + '">' + (i + 1).toLocaleString('ar-EG') + '</button>').join('') + '</div>';
   c.ui.querySelectorAll('.crate').forEach(b => b.onclick = () => {
@@ -161,20 +161,18 @@ ADV.space = { icon: '🚀', drift: ['⭐','🌟','☄️'], name: 'مهمة ال
     setTimeout(() => { c.setBg(ART + 'cockpit.jpg'); c.ui.innerHTML = '<div class="as-title">👩‍🚀 في قمرة القيادة</div><div class="travel">✨ وصلنا إلى الفضاء!</div>'; c.say('وصلنا إلى الفضاء! هيا نزور الكواكب'); setTimeout(map, 2600); }, 3200); });
 } };
 
-/* ٥) قفز البراميل — الضفدع يقفز على البراميل لعبور النهر (مشهد مرسوم) */
-ADV.river = { icon: '🐸', drift: ['🫧','🦋','🍃'], name: 'قفز البراميل', desc: 'أجيبي لتقفزي على البراميل وتعبري النهر', dom: true, start(c) {
-  const BR = [[.113, .52], [.283, .54], [.483, .57], [.70, .58], [.897, .56]];
+/* ٥) قفز البراميل — الضفدع يقفز على البراميل لعبور النهر (شخصية منفصلة متحركة) */
+ADV.river = { icon: '🐸', name: 'قفز البراميل', desc: 'أجيبي ليقفز الضفدع على البراميل ويعبر النهر', drift: ['🫧', '🦋', '🍃'], dom: true, start(c) {
+  // مراكز البراميل وأعلاها في الرسمة ١٦٠٠×٩٠٠
+  const BR = [[181, 393], [457, 412], [771, 431], [1114, 450], [1428, 431]], FW = 207, FH = 190;
+  const at = (cx, top) => [cx - FW / 2, top + 28 - FH];
   const qs = c.questions(BR.length); let k = 0;
-  c.setBg(ART + 'frog.jpg', 'still'); c.sparkle(24);
-  c.ui.innerHTML = '<div class="as-title">🐸 قفز البراميل</div>' + BR.map((b, i) => '<div class="barrel" data-i="' + i + '">' + (i + 1).toLocaleString('ar-EG') + '</div>').join('') + '<div class="hopfrog">🐸</div>';
-  const place = () => { const W = c.stage.clientWidth, H = c.stage.clientHeight, s = Math.max(W / 1600, H / 900), ox = (W - 1600 * s) / 2, oy = (H - 900 * s) / 2;
-    c.ui.querySelectorAll('.barrel').forEach(d => { const b = BR[+d.dataset.i]; d.style.left = (ox + b[0] * 1600 * s) + 'px'; d.style.top = (oy + b[1] * 900 * s) + 'px'; d.style.width = d.style.height = Math.max(54, 150 * s) + 'px'; }); };
-  place(); window.addEventListener('resize', place);
-  const frog = c.ui.querySelector('.hopfrog');
-  const hop = i => { const d = c.ui.querySelectorAll('.barrel')[i]; frog.style.left = d.style.left; frog.style.top = (parseFloat(d.style.top) - parseFloat(d.style.height) * .55) + 'px'; frog.classList.remove('jump'); void frog.offsetWidth; frog.classList.add('jump', 'on'); };
+  c.setBg(ART + 'frog_bg.jpg', 'still'); c.sparkle(24);
+  c.ui.innerHTML = '<div class="as-title">🐸 قفز البراميل</div>';
+  setTimeout(() => { const p = at(70, 560); c.hero(ART + 'frog_sprite.png', [p[0], p[1], FW, FH]); }, 60);
   const step = () => {
-    if (k >= BR.length) { window.removeEventListener('resize', place); c.ui.insertAdjacentHTML('beforeend', '<div class="travel">🎉 عبر الضفدع النهر!</div>'); c.confetti(140); return c.finish('🐸 عبر الضفدع النهر بسلام! أحسنتِ'); }
-    c.ask(qs[k], ok => { const d = c.ui.querySelectorAll('.barrel')[k]; d.classList.add(ok ? 'ok' : 'no'); if (ok) { hop(k); c.confetti(30); } k++; setTimeout(step, 1000); });
+    if (k >= BR.length) { const p = at(1560, 520); c.heroTo(p[0], p[1], 900); c.ui.insertAdjacentHTML('beforeend', '<div class="travel">🎉 عبر الضفدع النهر!</div>'); c.confetti(140); return c.finish('🐸 عبر الضفدع النهر بسلام! أحسنتِ'); }
+    c.ask(qs[k], ok => { if (ok) { const p = at(BR[k][0], BR[k][1]); c.heroTo(p[0], p[1], 750); c.confetti(30); } k++; setTimeout(step, 1100); });
   };
   c.intro('🐸 ساعدي الضفدع على عبور النهر! كل إجابة صحيحة تجعله يقفز على برميل', step);
 } };
