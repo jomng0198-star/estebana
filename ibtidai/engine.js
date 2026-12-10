@@ -104,7 +104,15 @@ function done(step) { const p = prog(); if (!p[step]) { p[step] = 1; ls.set(prog
 let arVoice = null, enVoice = null;
 function pickVoice() { const v = speechSynthesis.getVoices(); arVoice = v.find(x => /ar-SA/i.test(x.lang)) || v.find(x => /^ar/i.test(x.lang)) || null; enVoice = v.find(x => /en-(US|GB)/i.test(x.lang)) || v.find(x => /^en/i.test(x.lang)) || null; }
 if ('speechSynthesis' in window) { pickVoice(); speechSynthesis.onvoiceschanged = pickVoice; }
-function say(t) { try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const en = /[a-z]/i.test(t) && !/[\u0600-\u06FF]/.test(t); const u = new SpeechSynthesisUtterance(t); u.lang = en ? 'en-US' : 'ar-SA'; const vv = en ? enVoice : arVoice; if (vv) u.voice = vv; u.rate = .92; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+function speak(t) { try { if (!('speechSynthesis' in window)) return; speechSynthesis.cancel(); const en = /[a-z]/i.test(t) && !/[\u0600-\u06FF]/.test(t); const u = new SpeechSynthesisUtterance(t); u.lang = en ? 'en-US' : 'ar-SA'; const vv = en ? enVoice : arVoice; if (vv) u.voice = vv; u.rate = .92; u.pitch = 1.15; speechSynthesis.speak(u); } catch (e) {} }
+// لا صوت قراءة آلي — بدله مؤثرات تصفيق واحتفال
+function say(t) {}
+function applause(sec) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const t0 = actx.currentTime, dur = sec || 1.6, n = Math.round(dur * 38);
+  const len = Math.floor(actx.sampleRate * .05), buf = actx.createBuffer(1, len, actx.sampleRate), d = buf.getChannelData(0); for (let i = 0; i < len; i++) d[i] = (Math.random() * 2 - 1) * Math.pow(1 - i / len, 4);
+  const master = actx.createGain(); master.gain.setValueAtTime(.0001, t0); master.gain.exponentialRampToValueAtTime(.5, t0 + .12); master.gain.setValueAtTime(.5, t0 + dur * .6); master.gain.exponentialRampToValueAtTime(.0001, t0 + dur); master.connect(actx.destination);
+  for (let i = 0; i < n; i++) { const src = actx.createBufferSource(); src.buffer = buf; const f = actx.createBiquadFilter(); f.type = 'bandpass'; f.frequency.value = 900 + Math.random() * 1800; f.Q.value = .8; const g = actx.createGain(); g.gain.value = .25 + Math.random() * .5; src.connect(f); f.connect(g); g.connect(master); src.start(t0 + Math.random() * dur); }
+  [523, 659, 784, 1047].forEach((fr, i) => { const o = actx.createOscillator(), g = actx.createGain(); o.type = 'triangle'; o.frequency.value = fr; g.gain.setValueAtTime(.0001, t0 + i * .09); g.gain.exponentialRampToValueAtTime(.09, t0 + i * .09 + .02); g.gain.exponentialRampToValueAtTime(.0001, t0 + i * .09 + .35); o.connect(g); g.connect(actx.destination); o.start(t0 + i * .09); o.stop(t0 + i * .09 + .4); });
+} catch (e) {} }
 let actx;
 function beep(ok) { try { actx = actx || new (window.AudioContext || window.webkitAudioContext)(); const o = actx.createOscillator(), g = actx.createGain(); o.connect(g); g.connect(actx.destination);
   const t = actx.currentTime; if (ok) { o.frequency.setValueAtTime(523, t); o.frequency.setValueAtTime(659, t + .1); o.frequency.setValueAtTime(784, t + .2); } else { o.type = 'square'; o.frequency.setValueAtTime(200, t); o.frequency.setValueAtTime(150, t + .15); }
@@ -113,7 +121,7 @@ const PRAISE = ['أحسنتِ!', 'رائع جداً!', 'ممتاز يا بطلة
 function cheer(text) {
   text = text || PRAISE[Math.random() * PRAISE.length | 0];
   const c = document.createElement('div'); c.className = 'cheer'; c.innerHTML = '<b>' + esc(text) + ' 🌟</b>'; document.body.appendChild(c); setTimeout(() => c.remove(), 1400);
-  confetti(40); say(text); beep(true);
+  confetti(40); applause(1.4);
 }
 function confetti(n) {
   const cols = ['#ffd84d', '#ff7eb6', '#4ade80', '#60a5fa', '#c084fc', '#fb923c'];
@@ -446,7 +454,7 @@ function exListen() {
   const show = () => {
     if (i >= items.length) { b.innerHTML = finishActivity('تمرين استماع', 'استمعي واختاري', sc, items.length); return; }
     const it = items[i]; b.innerHTML = '<div style="text-align:center;margin:18px"><button class="btn y" id="lp" style="font-size:22px">🔊 استمعي</button></div><div class="opts">' + it[1].map(o => '<button class="opt">' + esc(o) + '</button>').join('') + '</div>';
-    const play = () => say(it[0]); b.querySelector('#lp').onclick = play; setTimeout(play, 350);
+    const play = () => speak(it[0]); b.querySelector('#lp').onclick = play;
     b.querySelectorAll('.opt').forEach(o => o.onclick = () => { const ok = o.textContent === it[0]; o.classList.add(ok ? 'ok' : 'no'); if (ok) { sc++; cheer(); } else beep(false); setTimeout(() => { i++; show(); }, 1300); });
   };
   show();
@@ -790,7 +798,7 @@ function buildGame(el) {
           if (ok) c.right(); else c.wrong();
           setTimeout(() => { $('#wq').innerHTML = ''; if (hearts > 0) cb(ok); }, ok ? 1100 : 1500); }); },
       finish: text => { c.locked = true; $('#gQ').style.display = 'none'; const st = hearts === 3 ? 3 : hearts === 2 ? 2 : 1; done('game'); track('game', 'لعبة', G0.name + ' — الصف ' + GN[grade], score, { stars: st });
-        setTimeout(() => { confetti(120); say(text.replace(/[^\u0600-\u06FF\s،!؟]/g, ''));
+        setTimeout(() => { confetti(120); applause(3); say(text.replace(/[^\u0600-\u06FF\s،!؟]/g, ''));
           msg('<div style="font-size:64px">🏆</div><h2>' + esc(text) + '</h2><div class="stars">' + '⭐'.repeat(st) + '☆'.repeat(3 - st) + '</div><p>نقاطك: ' + ar(score) + '</p><br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn y" id="gAgain">🔁 العبي من جديد</button><button class="btn p" id="gOther">🎮 لعبة أخرى</button></div>');
           $('#gAgain').onclick = () => start(key); $('#gOther').onclick = menu; }, 2200); },
       onPick: null };
@@ -896,7 +904,7 @@ function buildGame(el) {
   }
   function over(win) {
     clear(); $('#gQ').textContent = win ? '🏆 بطلة اللعبة!' : '💪 حاولي من جديد';
-    if (win) { confetti(140); say('مبروك! أنهيتِ كل المستويات'); }
+    if (win) { confetti(140); applause(3); }
     msg('<div style="font-size:64px">' + (win ? '🏆' : '🌈') + '</div><h2>' + (win ? 'مبروك! أنهيتِ كل المستويات' : 'انتهت المحاولات') + '</h2><p>مجموع نقاطك: ' + ar(score) + '</p><br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn y" id="gAgain">🔁 العبي من جديد</button><button class="btn p" id="gOther">🎮 لعبة أخرى</button><button class="btn g" id="gOut">خروج</button></div>');
     $('#gAgain').onclick = () => start(mode); $('#gOther').onclick = menu; $('#gOut').onclick = close;
   }
