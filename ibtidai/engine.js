@@ -7,7 +7,7 @@ const GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', '�
 const ROLE = { student: 'طالبة', teacher: 'معلمة', visitor: 'زائرة' };
 const ALLG = Object.keys(S.grades).map(Number).sort((a, b) => a - b);
 /* تطبيق مستقل لكل صف: ?g=3 يقفل التطبيق على الصف الثالث ببياناته ومعلمته الخاصة */
-const LOCK = (() => { const g = +new URLSearchParams(location.search).get('g'); return ALLG.includes(g) ? g : 0; })();
+const LOCK = (() => { const g = +(A.grade || new URLSearchParams(location.search).get('g')); return ALLG.includes(g) ? g : 0; })();
 const GRADES = LOCK ? [LOCK] : ALLG;
 const SCOPE = S.key + (LOCK ? '-g' + LOCK : '');
 const APPNAME = S.name + (LOCK ? ' — الصف ' + ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'][LOCK] : '');
@@ -186,7 +186,7 @@ function loginView() {
   document.querySelectorAll('.logo.sub-ic').forEach(e => e.textContent = S.icon);
   let role = 'student';
   const set = r => { role = r; document.querySelectorAll('.roles button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
-    $('#lCode').style.display = r === 'teacher' ? '' : 'none'; $('#lGrade').style.display = r === 'student' ? '' : 'none'; };
+    $('#lCode').style.display = r === 'teacher' ? '' : 'none'; $('#lGrade').style.display = r === 'student' && GRADES.length > 1 ? '' : 'none'; };
   document.querySelectorAll('.roles button').forEach(b => b.onclick = () => set(b.dataset.r));
   $('#lGrade').innerHTML = GRADES.map(g => '<option value="' + g + '">الصف ' + GN[g] + ' الابتدائي</option>').join('');
   set('student');
@@ -517,36 +517,47 @@ PAGES.cert = () => {
 AFTER.cert = () => {
   const cv = $('#certCv'); if (!cv) return;
   const ld = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
-  Promise.all([ld((window.APP && APP.bg) || 'bg.jpg'), ld('../ibtidai/art/moe-logo.png'), document.fonts.ready]).then(([bgi, logo]) => drawCert(cv, bgi, logo));
+  Promise.all([ld((window.APP && APP.bg) || 'bg.jpg'), Promise.all(['moe', 'vision2030', 'madrasati'].map(n => ld('../ibtidai/art/logo-' + n + '.png'))), document.fonts.ready]).then(([bgi, logos]) => drawCert(cv, bgi, logos));
   $('#cDl').onclick = () => { const a = document.createElement('a'); a.download = 'شهادة ' + user.name + '.png'; a.href = cv.toDataURL('image/png'); a.click(); };
   $('#cPr').onclick = () => { let p = $('#printArea'); if (!p) { p = document.createElement('div'); p.id = 'printArea'; document.body.appendChild(p); } p.innerHTML = '<img src="' + cv.toDataURL() + '" style="width:100%">'; setTimeout(() => print(), 200); };
   $('#cSend').onclick = () => { track('results', 'شهادة', 'شهادة تميز — الصف ' + GN[grade], points()); cheer('مبروك الشهادة!'); toast('أُرسلت للمعلمة ✅'); };
   confetti(60);
 };
-function drawCert(cv, bgi, logo) {
-  const x = cv.getContext('2d'), W = cv.width, H = cv.height, c = cfg();
+function drawCert(cv, bgi, logos) {
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height, c = cfg(), CC = S.certColor || '#7c3aed';
   if (bgi) { const k = Math.max(W / bgi.naturalWidth, H / bgi.naturalHeight), w = bgi.naturalWidth * k, h = bgi.naturalHeight * k; x.drawImage(bgi, (W - w) / 2, (H - h) / 2, w, h); }
-  else { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffdf5'); g.addColorStop(1, '#fff3d6'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
-  // لوحة كريمية شفافة فوق خلفية التطبيق
+  else { x.fillStyle = '#fff8e8'; x.fillRect(0, 0, W, H); }
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 40; rr(110, 95, W - 220, H - 190, 46); x.fillStyle = 'rgba(255,252,240,.88)'; x.fill(); x.restore();
-  rr(110, 95, W - 220, H - 190, 46); x.strokeStyle = '#d4a017'; x.lineWidth = 12; x.stroke();
-  rr(138, 123, W - 276, H - 246, 34); x.strokeStyle = S.certColor || '#7c3aed'; x.lineWidth = 3; x.stroke();
-  x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#3b2a65';
-  // شعار وزارة التعليم (أعلى يسار الشهادة) + الترويسة
-  if (logo) { const lh = 130, lw = logo.naturalWidth / logo.naturalHeight * lh; x.drawImage(logo, 175, 135, lw, lh); }
-  x.font = '700 28px Tajawal'; x.textAlign = 'right'; x.fillText('المملكة العربية السعودية', W - 190, 165); x.fillText('وزارة التعليم', W - 190, 205); x.textAlign = 'center';
-  x.font = '800 40px Tajawal'; x.fillText(c.school || '', W / 2, 190);
-  x.font = '900 104px Tajawal'; x.fillStyle = S.certColor || '#7c3aed'; x.fillText('شهادة تميّز', W / 2, 300);
-  x.fillStyle = '#3b2a65'; x.font = '600 42px Tajawal'; x.fillText('تُمنح هذه الشهادة للطالبة المتميزة', W / 2, 400);
-  x.font = '900 86px Tajawal'; x.fillStyle = '#c2410c'; x.fillText(user.name, W / 2, 520);
-  x.fillStyle = '#3b2a65'; x.font = '600 40px Tajawal';
-  x.fillText('لتميّزها في ' + (String(c.platform).includes('الصف') ? c.platform : c.platform + ' — الصف ' + GN[grade]) + ' الابتدائي', W / 2, 615);
-  x.fillText('وحصولها على ' + ar(points()) + ' نقطة، متمنين لها دوام التفوق والنجاح', W / 2, 680);
-  x.font = '700 34px Tajawal'; x.fillText('المعلمة', 1250, 830); x.fillText('مديرة المدرسة', 350, 830);
-  x.font = '800 38px Tajawal'; x.fillStyle = '#7c2d12'; x.fillText(c.teacher || '..................', 1250, 890); x.fillText(c.principal || '..................', 350, 890);
-  x.font = '500 30px Tajawal'; x.fillStyle = '#6b5b8a'; x.fillText(new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 960);
-  x.font = '120px serif'; x.fillText(S.icon, W / 2, 880);
+  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 40; rr(110, 80, W - 220, H - 160, 46); x.fillStyle = 'rgba(255,253,246,.92)'; x.fill(); x.restore();
+  rr(110, 80, W - 220, H - 160, 46); x.strokeStyle = '#d4a017'; x.lineWidth = 10; x.stroke();
+  rr(136, 106, W - 272, H - 212, 34); x.strokeStyle = CC; x.lineWidth = 3; x.stroke();
+  // الشعارات: وزارة التعليم (يمين) — رؤية ٢٠٣٠ (وسط) — مدرستي (يسار)
+  const LH = 125, pos = [W - 340, W / 2, 340];
+  (logos || []).forEach((lg, i) => { if (!lg) return; const lw = lg.naturalWidth / lg.naturalHeight * LH; x.drawImage(lg, pos[i] - lw / 2, 135, lw, LH); });
+  x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
+  x.font = '900 96px Tajawal'; x.fillStyle = CC; x.fillText('شهادة شكر وتقدير', W / 2, 355);
+  // سطر فيه نص وخانات (تظهر فارغة إذا لم تُضف البيانات)
+  const row = (y, parts) => {
+    x.font = '700 38px Tajawal';
+    const ws = parts.map(p => p.pill != null ? p.w : x.measureText(p.t).width), gap = 18, tot = ws.reduce((a, b) => a + b, 0) + gap * (parts.length - 1);
+    let r = W / 2 + tot / 2;
+    parts.forEach((p, i) => { const w = ws[i];
+      if (p.pill != null) { rr(r - w, y - 40, w, 56, 28); x.fillStyle = CC; x.globalAlpha = .85; x.fill(); x.globalAlpha = 1;
+        if (p.pill) { x.fillStyle = '#fff'; x.textAlign = 'center'; let fs = 36; do { x.font = '800 ' + fs + 'px Tajawal'; fs -= 2; } while (x.measureText(p.pill).width > w - 30 && fs > 20); x.fillText(p.pill, r - w / 2, y); } }
+      else { x.fillStyle = '#3b2a65'; x.textAlign = 'right'; x.font = '700 38px Tajawal'; x.fillText(p.t, r, y); }
+      r -= w + gap; });
+    x.textAlign = 'center'; };
+  row(445, [{ t: 'يسر إدارة مدرسة' }, { pill: c.school || '', w: 420 }, { t: 'أن تتقدم بوافر الشكر والتقدير' }]);
+  row(535, [{ t: 'للطالبة' }, { pill: user.name || '', w: 460 }, { t: 'بالصف' }, { pill: GN[grade] + ' الابتدائي', w: 260 }]);
+  x.fillStyle = '#3b2a65'; x.font = '600 36px Tajawal';
+  x.fillText('وذلك لتميّزها في منصة ' + S.name + ' وحصولها على ' + ar(points()) + ' نقطة', W / 2, 625);
+  x.fillText('مع تمنياتنا لها بدوام التوفيق والنجاح', W / 2, 680);
+  // التوقيعات
+  [[W - 400, 'المعلمة', c.teacher], [400, 'مديرة المدرسة', c.principal]].forEach(([sx, lb, nm]) => {
+    x.fillStyle = '#3b2a65'; x.font = '800 36px Tajawal'; x.fillText(lb, sx, 800);
+    x.strokeStyle = CC; x.lineWidth = 4; x.beginPath(); x.moveTo(sx - 140, 822); x.lineTo(sx + 140, 822); x.stroke();
+    if (nm) { x.font = '700 36px Tajawal'; x.fillStyle = '#7c2d12'; x.fillText(nm, sx, 880); } });
+  x.font = '500 28px Tajawal'; x.fillStyle = '#6b5b8a'; x.fillText(new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 950);
 }
 
 /* الإحصائيات وقياس الأثر */
