@@ -25,7 +25,7 @@ body{overflow:auto;background:linear-gradient(160deg,#1c2340,#3b2a65 55%,#7c3aed
 <script>
 const GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
 const apps = [['ibt-lughati', '📖 لغتي', [1, 2, 3, 4, 5, 6]], ['ibt-riyadiyat', '🔢 الرياضيات', [1, 2, 3, 4, 5, 6]], ['ibt-oloom', '🔬 العلوم', [1, 2, 3, 4, 5, 6]],
-  ['ibt-english', '🔤 اللغة الإنجليزية', [2, 3, 4, 5, 6]], ['ibt-ijtimaiyat', '🌍 الدراسات الاجتماعية', [4, 5, 6]], ['ibt-raqamiya', '💻 المهارات الرقمية', [4, 5, 6]]];
+  ['ibt-english', '🔤 اللغة الإنجليزية', [1, 2, 3, 4, 5, 6]], ['ibt-ijtimaiyat', '🌍 الدراسات الاجتماعية', [4, 5, 6]], ['ibt-raqamiya', '💻 المهارات الرقمية', [4, 5, 6]]];
 document.getElementById('g').innerHTML = apps.map(a => '<div class="card"><div class="img" style="background-image:url(../' + a[0] + '/bg.jpg)"></div><div class="b"><h3>' + a[1] + '</h3><div class="gl">'
   + a[2].map(g => '<a href="../' + a[0] + '-' + g + '/">الصف ' + GN[g] + '</a>').join('') + '</div></div></div>').join('');
 </script>

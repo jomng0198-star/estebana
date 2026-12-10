@@ -27,6 +27,22 @@ window.SUBJECT = {
     ]
   },
   grades: {
+    1: {
+      plan: [['Hello! Greetings', 'التحية والتعارف'], ['Letters A–F', 'أصوات الحروف'], ['Letters G–L', 'أصوات الحروف'], ['Colours', 'أسماء الألوان'], ['Numbers 1–10', 'العد بالإنجليزية'], ['My School things', 'أدوات المدرسة'], ['Animals', 'أسماء الحيوانات']],
+      plan2: [['Letters M–R', 'أصوات الحروف'], ['Letters S–Z', 'أصوات الحروف'], ['My Family', 'أفراد الأسرة'], ['My Body', 'أجزاء الجسم'], ['Fruits', 'أسماء الفواكه'], ['Shapes', 'الأشكال'], ['Toys', 'الألعاب']],
+      stories: [
+        { title: 'Hello, Sara!', lesson: 'Greetings', scenes: [['👧', 'Hello! My name is Sara.'], ['👦', 'Hi Sara! I am Ali.'], ['🤝', 'Nice to meet you!'], ['👋', 'Goodbye! See you tomorrow.']] },
+        { title: 'Colours of the rainbow', lesson: 'Colours', scenes: [['🔴', 'Red like an apple.'], ['🟡', 'Yellow like the sun.'], ['🟢', 'Green like a tree.'], ['🌈', 'I love colours!']] }
+      ],
+      questions: [['🍎 This is an ...', ['apple', 'cat', 'pen'], 0], ['What colour is the sun? ☀️', ['yellow', 'blue', 'black'], 0], ['1 + 1 = ?', ['two', 'one', 'three'], 0], ['🐱 This is a ...', ['cat', 'dog', 'fish'], 0], ['Which letter comes after A?', ['B', 'C', 'D'], 0], ['Hello! — ...', ['Hi!', 'Red', 'Five'], 0], ['🖊️ This is a ...', ['pen', 'book', 'bag'], 0], ['How many? ⭐⭐⭐', ['three', 'two', 'four'], 0]],
+      sheets: {
+        fill: [['🐶 This is a ...', ['dog', 'cat', 'egg'], 0], ['🌳 The tree is ...', ['green', 'red', 'pink'], 0], ['A, B, C, ...', ['D', 'F', 'Z'], 0], ['🎒 This is my ...', ['bag', 'sun', 'moon'], 0]],
+        match: [['🍎', 'apple'], ['🐱', 'cat'], ['🐟', 'fish'], ['☀️', 'sun']],
+        classify: { bins: ['Colours — ألوان', 'Animals — حيوانات'], items: [['red', 0], ['blue', 0], ['green', 0], ['cat', 1], ['dog', 1], ['lion', 1]] }
+      },
+      arrange: [['My', 'name', 'is', 'Sara'], ['I', 'like', 'cats'], ['The', 'sun', 'is', 'yellow']],
+      listen: ['apple', 'cat', 'red', 'hello']
+    },
     2: {
       plan: [['Back to school', 'التحية وأدوات المدرسة'], ['My classroom', 'This is / That is'], ['Numbers 11–20', 'العد'], ['My family', 'He is / She is'], ['Food I like', 'I like / I don’t like'], ['Days of the week', 'أيام الأسبوع'], ['Weather', 'It’s sunny / rainy']],
       plan2: [['My house', 'غرف البيت'], ['Clothes', 'الملابس'], ['Animals at the zoo', 'وصف الحيوانات'], ['I can…', 'القدرات'], ['Places in town', 'الأماكن'], ['Jobs', 'المهن'], ['Short vowels', 'قراءة كلمات قصيرة']],
