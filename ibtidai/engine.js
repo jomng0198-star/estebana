@@ -223,7 +223,7 @@ function flushQueue() { const url = gasUrl(); if (!url) return; const q = ls.get
 
 /* ---------- القائمة ---------- */
 const NAV = () => [
-  ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['prepTop', '📋', 'سجل التحضير'], ['stories', '🎬', 'شروحات قصصية'], ['voice', '🎙️', 'التسجيل الصوتي'],
+  ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['prepTop', '📋', 'سجل التحضير'], ['register', '📊', 'سجل المتابعة والدرجات'], ['stories', '🎬', 'شروحات قصصية'], ['voice', '🎙️', 'التسجيل الصوتي'],
   ['special', S.special.icon, S.special.title], ['sheets', '📝', 'أوراق عمل تفاعلية'], ['exercises', '🧩', 'تمارين تفاعلية'],
   ['quiz', '❓', 'أسئلة'], ['homework', '📤', 'حل الواجبات'], ['files', '📁', 'الملفات'], ['game', '🎮', 'لعبة ثلاثية الأبعاد'],
   ['cert', '🏅', 'الشهادة'], ['stats', '📊', 'الإحصائيات وقياس الأثر']
@@ -233,7 +233,7 @@ function buildNav() {
   document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
   $('#brandName').textContent = cfg().platform; $('#brandLogo').textContent = S.icon; rights();
 }
-const TEACHER_PAGES = ['prep', 'grades', 'teacher'];
+const TEACHER_PAGES = ['prep', 'register', 'grades', 'teacher'];
 function go(p) {
   if (p === 'prepTop') p = 'prep';
   if (p === 'game') { openGame(); return; }
@@ -277,7 +277,7 @@ const ICONS = {
   visit: `${[0, 72, 144, 216, 288].map(a => `<ellipse cx="32" cy="22" rx="6" ry="9" fill="${W}" transform="rotate(${a} 32 32)"/>`).join('')}<circle cx="32" cy="32" r="6" fill="${Y}"/>`,
   total: `<path d="M12 46l12-12 8 7 18-19" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 20h11v11" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
 };
-const IC3D = ['home', 'plan', 'prep', 'stories', 'voice', 'special', 'sheets', 'exercises', 'quiz', 'homework', 'files', 'game', 'cert', 'stats', 'grades', 'teacher', 'tchr', 'stud', 'visit', 'total'];
+const IC3D = ['home', 'plan', 'prep', 'register', 'stories', 'voice', 'special', 'sheets', 'exercises', 'quiz', 'homework', 'files', 'game', 'cert', 'stats', 'grades', 'teacher', 'tchr', 'stud', 'visit', 'total'];
 const icKey = k => k === 'prepTop' ? 'prep' : k;
 const ic3d = k => IC3D.includes(icKey(k)) ? '../ibtidai/icons/' + icKey(k) + '.png' : '';
 function flatIcon(key, emoji, i) {
@@ -304,7 +304,7 @@ PAGES.home = () => {
     + countersHTML()
     + '<div class="sec-title">✨ أقسام المنصة</div><div class="grid">' + tiles.map(t => '<div class="gcard tile" data-go="' + t[0] + '"><span class="ic" data-k="' + t[0] + '">' + t[1] + '</span><h3>' + t[2] + '</h3><p>' + (DESC[t[0]] || '') + '</p></div>').join('') + '</div>';
 };
-const DESC = { voice: 'سجّلي قراءتك واستمعي لها وأرسليها للمعلمة', plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصور والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
+const DESC = { register: 'حضور وغياب ومشاركة ومهام واختبارات ومجموع — مثل الإكسل', voice: 'سجّلي قراءتك واستمعي لها وأرسليها للمعلمة', plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصور والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
   homework: 'حلّي الواجب وأرسلي PDF للمعلمة', files: 'ملفات وأوراق جاهزة للطباعة', game: 'مستويات ممتعة بالنقاط', cert: 'شهادتك باسمك', stats: 'أعداد الدخول وقياس الأثر' };
 AFTER.home = () => { DESC.special = S.special.desc; document.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go)); countUp(); };
 
@@ -680,6 +680,86 @@ AFTER.voice = () => {
   document.querySelectorAll('[data-vl]').forEach(b => b.onclick = () => playDrive('تسجيل طالبة', b.dataset.vl));
 };
 
+/* ---------- 📊 سجل المتابعة (مثل الإكسل): حضور وغياب ومشاركة ومهام واختبارات والمجموع ---------- */
+const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
+const ATT = ['', '✓', '✗', '⏰']; // حاضرة، غائبة، متأخرة
+let regWeek = -1, regView = 'week';
+const regCfg = () => Object.assign({ p: 5, t: 5, q: 10 }, (contentAll().find(x => x.id === 'regcfg') || { data: {} }).data);
+function regNames() {
+  const c = contentAll().find(x => x.id === 'students');
+  if (c && c.data.names && c.data.names.length) return c.data.names;
+  const s = new Set(); allLog().forEach(r => { if (r.role === 'student' && r.name && +r.grade === grade) s.add(String(r.name).trim()); });
+  return [...s].sort((a, b) => a.localeCompare(b, 'ar'));
+}
+const regOf = w => (contentAll().find(x => x.id === 'reg-' + sem + '-' + w) || { data: { r: {} } }).data.r || {};
+function regRow(r) { const a = r.a || [], v = k => +r[k] || 0; return { pres: a.filter(x => x === '✓' || x === '⏰').length, abs: a.filter(x => x === '✗').length, late: a.filter(x => x === '⏰').length, p: v('p'), t: v('t'), q: v('q') }; }
+function regTotals(names) {
+  const W = plan(grade).length, cf = regCfg(); const out = {};
+  names.forEach(n => out[n] = { pres: 0, abs: 0, late: 0, p: 0, t: 0, q: 0, weeks: 0 });
+  for (let w = 0; w < W; w++) { const R = regOf(w); let used = false; names.forEach(n => { if (R[n]) { used = true; const x = regRow(R[n]); Object.keys(x).forEach(k => out[n][k] += x[k]); } }); if (used) names.forEach(n => out[n].weeks++); }
+  names.forEach(n => { const o = out[n], wk = Math.max(1, o.weeks); o.maxP = cf.p * wk; o.maxT = cf.t * wk; o.maxQ = cf.q * wk; o.sum = o.p + o.t + o.q; o.max = o.maxP + o.maxT + o.maxQ; o.pct = o.max ? Math.round(o.sum / o.max * 100) : 0; });
+  return out;
+}
+function regTable(names, w, print) {
+  const R = regOf(w), cf = regCfg();
+  const head = '<tr><th class="xn">م</th><th class="xname">اسم الطالبة</th>' + DAYS.map((d, i) => '<th class="xd" data-day="' + i + '" title="اضغطي لتحضير الجميع">' + d + '</th>').join('')
+    + '<th class="xs">الحضور</th><th class="xs">الغياب</th><th class="xs">التأخر</th><th class="xs">المشاركة<br><small>/' + ar(cf.p) + '</small></th><th class="xs">المهام<br><small>/' + ar(cf.t) + '</small></th><th class="xs">الاختبارات<br><small>/' + ar(cf.q) + '</small></th><th class="xs xt">المجموع<br><small>/' + ar(cf.p + cf.t + cf.q) + '</small></th></tr>';
+  const rows = names.map((n, i) => { const r = R[n] || {}, a = r.a || [], x = regRow(r);
+    return '<tr data-n="' + esc(n) + '"><td class="xn">' + ar(i + 1) + '</td><td class="xname">' + esc(n) + '</td>' + DAYS.map((d, k) => '<td class="xa ' + ({ '✓': 'ok', '✗': 'no', '⏰': 'lt' }[a[k]] || '') + '" data-k="' + k + '">' + (a[k] || '') + '</td>').join('')
+      + '<td class="xc">' + ar(x.pres) + '</td><td class="xc no">' + ar(x.abs) + '</td><td class="xc">' + ar(x.late) + '</td>'
+      + ['p', 't', 'q'].map(k => print ? '<td class="xc">' + (r[k] == null || r[k] === '' ? '' : ar(r[k])) + '</td>' : '<td><input class="xin" type="number" min="0" max="' + cf[k] + '" data-f="' + k + '" value="' + esc(r[k] == null ? '' : r[k]) + '"></td>').join('')
+      + '<td class="xc xt">' + ar(x.p + x.t + x.q) + '</td></tr>'; }).join('');
+  return '<table class="xsheet">' + head + (rows || '<tr><td colspan="14" class="empty">أضيفي أسماء الطالبات من زر «👩‍🎓 الطالبات»</td></tr>') + '</table>';
+}
+function regTotalTable(names) {
+  const T = regTotals(names);
+  return '<table class="xsheet"><tr><th class="xn">م</th><th class="xname">اسم الطالبة</th><th class="xs">أيام الحضور</th><th class="xs">أيام الغياب</th><th class="xs">التأخر</th><th class="xs">المشاركة</th><th class="xs">المهام</th><th class="xs">الاختبارات</th><th class="xs xt">المجموع</th><th class="xs xt">النسبة</th><th class="xs">التقدير</th></tr>'
+    + (names.map((n, i) => { const o = T[n]; const est = o.pct >= 90 ? 'ممتازة' : o.pct >= 80 ? 'جيد جداً' : o.pct >= 65 ? 'جيدة' : o.pct >= 50 ? 'مقبولة' : o.sum ? 'تحتاج متابعة' : '—';
+      return '<tr><td class="xn">' + ar(i + 1) + '</td><td class="xname">' + esc(n) + '</td><td class="xc">' + ar(o.pres) + '</td><td class="xc no">' + ar(o.abs) + '</td><td class="xc">' + ar(o.late) + '</td><td class="xc">' + ar(o.p) + ' / ' + ar(o.maxP) + '</td><td class="xc">' + ar(o.t) + ' / ' + ar(o.maxT) + '</td><td class="xc">' + ar(o.q) + ' / ' + ar(o.maxQ) + '</td><td class="xc xt">' + ar(o.sum) + ' / ' + ar(o.max) + '</td><td class="xc xt">' + ar(o.pct) + '٪</td><td class="xc">' + est + '</td></tr>'; }).join('') || '<tr><td colspan="11" class="empty">لا توجد طالبات بعد</td></tr>') + '</table>';
+}
+PAGES.register = () => {
+  if (regWeek < 0) { const cw = currentWeek(sem); regWeek = cw >= 0 ? cw : 0; }
+  const names = regNames(), W = plan(grade);
+  return top('📊 سجل المتابعة والدرجات')
+    + '<div class="grades" style="margin-bottom:12px">' + [1, 2].map(s => '<button data-rsem="' + s + '" class="' + (s === sem ? 'on' : '') + '">الفصل ' + (s === 1 ? 'الأول' : 'الثاني') + '</button>').join('') + '<button data-rv="week" class="' + (regView === 'week' ? 'on' : '') + '">📅 الأسبوع</button><button data-rv="total" class="' + (regView === 'total' ? 'on' : '') + '">∑ المجموع الكلي</button></div>'
+    + '<div class="dcard"><div class="xbar">' + (regView === 'week' ? '<select class="fld" id="rW" style="max-width:420px;margin:0">' + W.map((w, i) => '<option value="' + i + '"' + (i === regWeek ? ' selected' : '') + '>الأسبوع ' + ar(i + 1) + (weekDate(sem, i) ? ' (' + weekDate(sem, i) + ')' : '') + ' — ' + esc(w[0]) + '</option>').join('') + '</select>' : '')
+    + '<button class="btn sm" id="rStu">👩‍🎓 الطالبات (' + ar(names.length) + ')</button><button class="btn sm" id="rCfg">⚙️ الدرجات</button>' + (regView === 'week' ? '<button class="btn sm" id="rAll">✓ تحضير الجميع اليوم</button>' : '')
+    + '<button class="btn g sm" id="rPrint">🖨️ طباعة</button><button class="btn y sm" id="rXls">📥 تحميل Excel</button><button class="btn p sm" id="rMail">📧 لإيميلي</button></div>'
+    + '<p class="small" style="margin:6px 0">' + (regView === 'week' ? 'اضغطي خانة اليوم للتبديل: ✓ حاضرة ← ✗ غائبة ← ⏰ متأخرة. اكتبي درجات المشاركة والمهام والاختبارات، ويُحفظ كل شيء تلقائياً.' : 'المجموع الكلي يُحسب تلقائياً من كل أسابيع الفصل.') + '</p>'
+    + '<div class="xwrap">' + (regView === 'week' ? regTable(names, regWeek) : regTotalTable(names)) + '</div></div>';
+};
+let regTimer = 0;
+function regSave(w, R) { clearTimeout(regTimer); regTimer = setTimeout(() => { saveContent('reg-' + sem + '-' + w, 'register', { r: R, w, sem }); toast('💾 حُفظ'); }, 700); }
+AFTER.register = () => {
+  const names = regNames(); const R = JSON.parse(JSON.stringify(regOf(regWeek)));
+  const rowOf = n => (R[n] = R[n] || { a: ['', '', '', '', ''] });
+  const recalc = tr => { const x = regRow(R[tr.dataset.n] || {}); const c = tr.querySelectorAll('.xc'); c[0].textContent = ar(x.pres); c[1].textContent = ar(x.abs); c[2].textContent = ar(x.late); c[3].textContent = ar(x.p + x.t + x.q); };
+  document.querySelectorAll('[data-rsem]').forEach(b => b.onclick = () => { sem = +b.dataset.rsem; regWeek = -1; go('register'); });
+  document.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { regView = b.dataset.rv; go('register'); });
+  const sel = $('#rW'); if (sel) sel.onchange = () => { regWeek = +sel.value; go('register'); };
+  document.querySelectorAll('.xsheet td.xa').forEach(td => td.onclick = () => { const tr = td.closest('tr'), r = rowOf(tr.dataset.n), k = +td.dataset.k;
+    r.a[k] = ATT[(ATT.indexOf(r.a[k] || '') + 1) % ATT.length]; td.textContent = r.a[k]; td.className = 'xa ' + ({ '✓': 'ok', '✗': 'no', '⏰': 'lt' }[r.a[k]] || ''); recalc(tr); regSave(regWeek, R); });
+  document.querySelectorAll('.xsheet th.xd').forEach(th => th.onclick = () => { const k = +th.dataset.day; names.forEach(n => { const r = rowOf(n); if (!r.a[k]) r.a[k] = '✓'; }); regSave(regWeek, R); setTimeout(() => go('register'), 750); });
+  const all = $('#rAll'); if (all) all.onclick = () => { const k = Math.min(4, Math.max(0, new Date().getDay())); names.forEach(n => { const r = rowOf(n); if (!r.a[k]) r.a[k] = '✓'; }); regSave(regWeek, R); toast('✓ تم تحضير الجميع ليوم ' + DAYS[k]); setTimeout(() => go('register'), 750); };
+  document.querySelectorAll('.xsheet .xin').forEach(inp => inp.oninput = () => { const tr = inp.closest('tr'), r = rowOf(tr.dataset.n); const mx = +inp.max || 100; let v = inp.value === '' ? '' : Math.max(0, Math.min(mx, +inp.value)); if (v !== '' && +inp.value !== v) inp.value = v; r[inp.dataset.f] = v; recalc(tr); regSave(regWeek, R); });
+  $('#rStu').onclick = () => { const m = modal('<h3>👩‍🎓 أسماء الطالبات</h3><p class="small">اكتبي أو الصقي الأسماء (اسم في كل سطر) — يمكنك نسخها من نظام نور أو من ملف إكسل.</p><textarea class="fld" id="rN" style="min-height:260px">' + esc(regNames().join('\n')) + '</textarea><button class="btn y" id="rNs">💾 حفظ الأسماء</button>');
+    m.el.querySelector('#rNs').onclick = () => { const L = m.el.querySelector('#rN').value.split(/\n|،|,/).map(s => s.trim()).filter(Boolean); saveContent('students', 'students', { names: [...new Set(L)] }); m.close(); toast('✅ حُفظت ' + ar(L.length) + ' طالبة'); go('register'); }; };
+  $('#rCfg').onclick = () => { const c = regCfg(); const m = modal('<h3>⚙️ الدرجة العظمى لكل أسبوع</h3><div class="form"><label>المشاركة</label><input class="fld" type="number" id="cP" value="' + c.p + '"><label>المهام والواجبات</label><input class="fld" type="number" id="cT" value="' + c.t + '"><label>الاختبارات القصيرة</label><input class="fld" type="number" id="cQ" value="' + c.q + '"><button class="btn y" id="cS">💾 حفظ</button></div>');
+    m.el.querySelector('#cS').onclick = () => { saveContent('regcfg', 'regcfg', { p: +m.el.querySelector('#cP').value || 0, t: +m.el.querySelector('#cT').value || 0, q: +m.el.querySelector('#cQ').value || 0 }); m.close(); go('register'); }; };
+  const body = () => regView === 'week' ? '<p style="margin:4px 0">الأسبوع ' + ar(regWeek + 1) + (weekDate(sem, regWeek) ? ' (' + weekDate(sem, regWeek) + ')' : '') + ' — ' + esc(plan(grade)[regWeek][0]) + '</p>' + regTable(names, regWeek, true) : regTotalTable(names);
+  const title = () => regView === 'week' ? 'سجل المتابعة الأسبوعي' : 'سجل المتابعة — المجموع الكلي';
+  $('#rPrint').onclick = () => doPrint(header(title()) + '<style>.xsheet{border-collapse:collapse;width:100%;font-size:12px}.xsheet th,.xsheet td{border:1px solid #444;padding:4px;text-align:center}.xsheet th{background:#e2efda}</style>' + body() + sign());
+  $('#rMail').onclick = () => mailMe(title(), header(title()) + body().replace(/<table class="xsheet">/g, '<table border="1" cellpadding="5" style="border-collapse:collapse;text-align:center">'));
+  $('#rXls').onclick = () => { // ملف إكسل (CSV بترميز يفتح العربية)
+    const rows = [];
+    if (regView === 'week') { const R0 = regOf(regWeek), cf = regCfg(); rows.push(['م', 'اسم الطالبة'].concat(DAYS, ['الحضور', 'الغياب', 'التأخر', 'المشاركة /' + cf.p, 'المهام /' + cf.t, 'الاختبارات /' + cf.q, 'المجموع']));
+      names.forEach((n, i) => { const r = R0[n] || {}, a = r.a || [], x = regRow(r); rows.push([i + 1, n].concat(DAYS.map((d, k) => ({ '✓': 'حاضرة', '✗': 'غائبة', '⏰': 'متأخرة' }[a[k]] || '')), [x.pres, x.abs, x.late, r.p ?? '', r.t ?? '', r.q ?? '', x.p + x.t + x.q])); }); }
+    else { const T = regTotals(names); rows.push(['م', 'اسم الطالبة', 'أيام الحضور', 'أيام الغياب', 'التأخر', 'المشاركة', 'المهام', 'الاختبارات', 'المجموع', 'من', 'النسبة %']);
+      names.forEach((n, i) => { const o = T[n]; rows.push([i + 1, n, o.pres, o.abs, o.late, o.p, o.t, o.q, o.sum, o.max, o.pct]); }); }
+    const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'سجل المتابعة - ' + S.name + ' - الصف ' + GN[grade] + (regView === 'week' ? ' - الأسبوع ' + (regWeek + 1) : ' - المجموع') + '.csv'; a.click(); toast('📥 تم تحميل ملف Excel'); };
+};
+
 /* الإحصائيات وقياس الأثر */
 PAGES.stats = () => {
   const L = allLog(), c = counts();
@@ -774,7 +854,7 @@ function prepAllHTML() {
 PAGES.prep = () => {
   if (prepWeek < 0) { const cw = currentWeek(sem); prepWeek = cw >= 0 ? cw : 0; }
   const p = prepOf(prepWeek);
-  return top('📋 جدول التحضير') + '<div class="grades" style="margin-bottom:12px">' + [1, 2].map(s => '<button data-sem="' + s + '" class="' + (s === sem ? 'on' : '') + '">الفصل ' + (s === 1 ? 'الأول' : 'الثاني') + '</button>').join('') + '</div>'
+  return top('📋 جدول التحضير') + '<div style="text-align:center;margin:-4px 0 12px"><button class="btn y" onclick="go(\'register\')">📊 فتح سجل المتابعة والدرجات (حضور، غياب، مشاركة، مهام، اختبارات، مجموع)</button></div><div class="grades" style="margin-bottom:12px">' + [1, 2].map(s => '<button data-sem="' + s + '" class="' + (s === sem ? 'on' : '') + '">الفصل ' + (s === 1 ? 'الأول' : 'الثاني') + '</button>').join('') + '</div>'
     + '<div class="dcard form"><div class="row2"><div><label>الأسبوع</label><select class="fld" id="pW">' + plan(grade).map((w, i) => '<option value="' + i + '"' + (i === prepWeek ? ' selected' : '') + '>الأسبوع ' + ar(i + 1) + ' — ' + esc(w[0]) + '</option>').join('') + '</select></div><div><label>&nbsp;</label><div style="display:flex;gap:6px;flex-wrap:wrap"><button class="btn y sm" id="pSave">💾 حفظ</button><button class="btn g sm" id="pPrint">🖨️ طباعة / PDF</button><button class="btn p sm" id="pMail">📧 إرسال لإيميلي</button></div></div></div>'
     + PF.map(f => '<label>' + f[1] + '</label>' + (['goals', 'steps'].includes(f[0]) ? '<textarea class="fld" data-pf="' + f[0] + '">' + esc(p[f[0]]) + '</textarea>' : '<input class="fld" data-pf="' + f[0] + '" value="' + esc(p[f[0]]) + '">')).join('')
     + '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:8px"><button class="btn g sm" id="pAllPrint">🖨️ طباعة سجل التحضير كاملاً (١٩ أسبوعاً)</button><button class="btn p sm" id="pAllMail">📧 إرسال السجل كاملاً لإيميلي</button></div><p class="small">التحضير جاهز تلقائياً من الخطة الأسبوعية، عدّليه كما تحبين واحفظيه.</p></div>';
