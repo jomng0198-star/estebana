@@ -332,7 +332,7 @@ AFTER.plan = () => {
 PAGES.stories = () => {
   const vids = contentOf('video').filter(v => +v.data.grade === grade);
   return top('🎬 شروحات قصصية قصيرة — الصف ' + GN[grade])
-    + '<div class="grid big">' + G().stories.map((s, i) => '<div class="gcard tile" data-st="' + i + '"><span class="ic">' + s.scenes[0][0] + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.lesson || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(s.scenes.length) + ' مشاهد</span><span class="tag">🔊 بالصوت</span></div></div>').join('') + '</div>'
+    + '<div class="grid big">' + G().stories.map((s, i) => '<div class="gcard tile" data-st="' + i + '"><span class="ic">' + s.scenes[0][0] + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.lesson || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(s.scenes.length) + ' مشاهد</span><span class="tag">👏 بالتصفيق</span></div></div>').join('') + '</div>'
     + (vids.length ? '<div class="sec-title">📺 فيديوهات من المعلمة</div><div class="grid big">' + vids.map(v => '<div class="gcard"><div class="yt"><iframe src="https://www.youtube.com/embed/' + esc(ytId(v.data.url)) + '" allowfullscreen loading="lazy"></iframe></div><h3 style="margin-top:9px">' + esc(v.data.title) + '</h3></div>').join('') + '</div>' : '');
 };
 AFTER.stories = () => document.querySelectorAll('[data-st]').forEach(t => t.onclick = () => playStory(G().stories[+t.dataset.st]));
