@@ -351,7 +351,7 @@ function modal(html, onClose) {
 const stImg = (s, i) => { const sc = s.scenes[i] || []; const im = sc[2] || s.img; return im ? (/^(https?:|\.\.\/|\/)/.test(im) ? im : '../ibtidai/art/' + im) : ''; };
 function playStory(s) {
   let i = 0, timer;
-  const m = modal('<h3 style="text-align:center">' + esc(s.title) + '</h3><div class="story"><div class="em"></div><div class="tx"></div></div><div class="bar"><i></i></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn g sm" id="sPrev">→ السابق</button><button class="btn y sm" id="sPlay">↻ أعيدي</button><button class="btn g sm" id="sNext">التالي ←</button></div>', () => clearTimeout(timer));
+  const m = modal('<h3 style="text-align:center">' + esc(s.title) + '</h3><div class="story"><div class="em"></div><div class="tx"></div></div><div class="bar"><i></i></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn g sm" id="sPrev">→ السابق</button><button class="btn y sm" id="sPlay">↻ أعيدي</button><button class="btn g sm" id="sNext">التالي ←</button></div>' + (s.credit ? '<p class="scredit">📷 ' + esc(s.credit) + '</p>' : ''), () => clearTimeout(timer));
   const show = () => {
     const sc = s.scenes[i]; const em = m.el.querySelector('.em'), tx = m.el.querySelector('.tx');
     const im = stImg(s, i);
