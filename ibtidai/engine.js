@@ -344,7 +344,7 @@ function modal(html, onClose) {
 }
 function playStory(s) {
   let i = 0, timer;
-  const m = modal('<h3 style="text-align:center">' + esc(s.title) + '</h3><div class="story"><div class="em"></div><div class="tx"></div></div><div class="bar"><i></i></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn g sm" id="sPrev">→ السابق</button><button class="btn y sm" id="sPlay">🔊 أعيدي</button><button class="btn g sm" id="sNext">التالي ←</button></div>', () => clearTimeout(timer));
+  const m = modal('<h3 style="text-align:center">' + esc(s.title) + '</h3><div class="story"><div class="em"></div><div class="tx"></div></div><div class="bar"><i></i></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn g sm" id="sPrev">→ السابق</button><button class="btn y sm" id="sPlay">↻ أعيدي</button><button class="btn g sm" id="sNext">التالي ←</button></div>', () => clearTimeout(timer));
   const show = () => {
     const sc = s.scenes[i]; const em = m.el.querySelector('.em'), tx = m.el.querySelector('.tx');
     em.textContent = sc[0]; tx.textContent = sc[1]; tx.style.animation = 'none'; void tx.offsetWidth; tx.style.animation = '';
