@@ -516,13 +516,14 @@ PAGES.cert = () => {
 };
 AFTER.cert = () => {
   const cv = $('#certCv'); if (!cv) return;
-  const bgi = new Image(); bgi.onload = bgi.onerror = () => document.fonts.ready.then(() => drawCert(cv, bgi.naturalWidth ? bgi : null)); bgi.src = (window.APP && APP.bg) || 'bg.jpg';
+  const ld = src => new Promise(r => { const i = new Image(); i.onload = () => r(i); i.onerror = () => r(null); i.src = src; });
+  Promise.all([ld((window.APP && APP.bg) || 'bg.jpg'), ld('../ibtidai/art/moe-logo.png'), document.fonts.ready]).then(([bgi, logo]) => drawCert(cv, bgi, logo));
   $('#cDl').onclick = () => { const a = document.createElement('a'); a.download = 'شهادة ' + user.name + '.png'; a.href = cv.toDataURL('image/png'); a.click(); };
   $('#cPr').onclick = () => { let p = $('#printArea'); if (!p) { p = document.createElement('div'); p.id = 'printArea'; document.body.appendChild(p); } p.innerHTML = '<img src="' + cv.toDataURL() + '" style="width:100%">'; setTimeout(() => print(), 200); };
   $('#cSend').onclick = () => { track('results', 'شهادة', 'شهادة تميز — الصف ' + GN[grade], points()); cheer('مبروك الشهادة!'); toast('أُرسلت للمعلمة ✅'); };
   confetti(60);
 };
-function drawCert(cv, bgi) {
+function drawCert(cv, bgi, logo) {
   const x = cv.getContext('2d'), W = cv.width, H = cv.height, c = cfg();
   if (bgi) { const k = Math.max(W / bgi.naturalWidth, H / bgi.naturalHeight), w = bgi.naturalWidth * k, h = bgi.naturalHeight * k; x.drawImage(bgi, (W - w) / 2, (H - h) / 2, w, h); }
   else { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffdf5'); g.addColorStop(1, '#fff3d6'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
@@ -531,9 +532,11 @@ function drawCert(cv, bgi) {
   x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 40; rr(110, 95, W - 220, H - 190, 46); x.fillStyle = 'rgba(255,252,240,.88)'; x.fill(); x.restore();
   rr(110, 95, W - 220, H - 190, 46); x.strokeStyle = '#d4a017'; x.lineWidth = 12; x.stroke();
   rr(138, 123, W - 276, H - 246, 34); x.strokeStyle = S.certColor || '#7c3aed'; x.lineWidth = 3; x.stroke();
-  for (let i = 0; i < 4; i++) { const cx = i % 2 ? W - 200 : 200, cy = i < 2 ? 185 : H - 175; x.font = '64px serif'; x.textAlign = 'center'; x.fillText(['⭐', '🌟', '✨', '💫'][i], cx, cy + 22); }
   x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#3b2a65';
-  x.font = '800 40px Tajawal'; x.fillText(c.school || 'المملكة العربية السعودية', W / 2, 190);
+  // شعار وزارة التعليم (أعلى يسار الشهادة) + الترويسة
+  if (logo) { const lh = 130, lw = logo.naturalWidth / logo.naturalHeight * lh; x.drawImage(logo, 175, 135, lw, lh); }
+  x.font = '700 28px Tajawal'; x.textAlign = 'right'; x.fillText('المملكة العربية السعودية', W - 190, 165); x.fillText('وزارة التعليم', W - 190, 205); x.textAlign = 'center';
+  x.font = '800 40px Tajawal'; x.fillText(c.school || '', W / 2, 190);
   x.font = '900 104px Tajawal'; x.fillStyle = S.certColor || '#7c3aed'; x.fillText('شهادة تميّز', W / 2, 300);
   x.fillStyle = '#3b2a65'; x.font = '600 42px Tajawal'; x.fillText('تُمنح هذه الشهادة للطالبة المتميزة', W / 2, 400);
   x.font = '900 86px Tajawal'; x.fillStyle = '#c2410c'; x.fillText(user.name, W / 2, 520);
