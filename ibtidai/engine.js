@@ -516,28 +516,33 @@ PAGES.cert = () => {
 };
 AFTER.cert = () => {
   const cv = $('#certCv'); if (!cv) return;
-  document.fonts.ready.then(() => drawCert(cv));
+  const bgi = new Image(); bgi.onload = bgi.onerror = () => document.fonts.ready.then(() => drawCert(cv, bgi.naturalWidth ? bgi : null)); bgi.src = (window.APP && APP.bg) || 'bg.jpg';
   $('#cDl').onclick = () => { const a = document.createElement('a'); a.download = 'شهادة ' + user.name + '.png'; a.href = cv.toDataURL('image/png'); a.click(); };
   $('#cPr').onclick = () => { let p = $('#printArea'); if (!p) { p = document.createElement('div'); p.id = 'printArea'; document.body.appendChild(p); } p.innerHTML = '<img src="' + cv.toDataURL() + '" style="width:100%">'; setTimeout(() => print(), 200); };
   $('#cSend').onclick = () => { track('results', 'شهادة', 'شهادة تميز — الصف ' + GN[grade], points()); cheer('مبروك الشهادة!'); toast('أُرسلت للمعلمة ✅'); };
   confetti(60);
 };
-function drawCert(cv) {
+function drawCert(cv, bgi) {
   const x = cv.getContext('2d'), W = cv.width, H = cv.height, c = cfg();
-  const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffdf5'); g.addColorStop(1, '#fff3d6'); x.fillStyle = g; x.fillRect(0, 0, W, H);
-  x.strokeStyle = '#d4a017'; x.lineWidth = 18; x.strokeRect(30, 30, W - 60, H - 60); x.strokeStyle = S.certColor || '#7c3aed'; x.lineWidth = 4; x.strokeRect(62, 62, W - 124, H - 124);
-  for (let i = 0; i < 4; i++) { const cx = i % 2 ? W - 120 : 120, cy = i < 2 ? 120 : H - 120; x.font = '70px serif'; x.textAlign = 'center'; x.fillText(['⭐', '🌟', '✨', '💫'][i], cx, cy + 24); }
+  if (bgi) { const k = Math.max(W / bgi.naturalWidth, H / bgi.naturalHeight), w = bgi.naturalWidth * k, h = bgi.naturalHeight * k; x.drawImage(bgi, (W - w) / 2, (H - h) / 2, w, h); }
+  else { const g = x.createLinearGradient(0, 0, W, H); g.addColorStop(0, '#fffdf5'); g.addColorStop(1, '#fff3d6'); x.fillStyle = g; x.fillRect(0, 0, W, H); }
+  // لوحة كريمية شفافة فوق خلفية التطبيق
+  const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
+  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 40; rr(110, 95, W - 220, H - 190, 46); x.fillStyle = 'rgba(255,252,240,.88)'; x.fill(); x.restore();
+  rr(110, 95, W - 220, H - 190, 46); x.strokeStyle = '#d4a017'; x.lineWidth = 12; x.stroke();
+  rr(138, 123, W - 276, H - 246, 34); x.strokeStyle = S.certColor || '#7c3aed'; x.lineWidth = 3; x.stroke();
+  for (let i = 0; i < 4; i++) { const cx = i % 2 ? W - 200 : 200, cy = i < 2 ? 185 : H - 175; x.font = '64px serif'; x.textAlign = 'center'; x.fillText(['⭐', '🌟', '✨', '💫'][i], cx, cy + 22); }
   x.direction = 'rtl'; x.textAlign = 'center'; x.fillStyle = '#3b2a65';
-  x.font = '800 40px Tajawal'; x.fillText(c.school || 'المملكة العربية السعودية', W / 2, 160);
+  x.font = '800 40px Tajawal'; x.fillText(c.school || 'المملكة العربية السعودية', W / 2, 190);
   x.font = '900 104px Tajawal'; x.fillStyle = S.certColor || '#7c3aed'; x.fillText('شهادة تميّز', W / 2, 300);
   x.fillStyle = '#3b2a65'; x.font = '600 42px Tajawal'; x.fillText('تُمنح هذه الشهادة للطالبة المتميزة', W / 2, 400);
   x.font = '900 86px Tajawal'; x.fillStyle = '#c2410c'; x.fillText(user.name, W / 2, 520);
   x.fillStyle = '#3b2a65'; x.font = '600 40px Tajawal';
-  x.fillText('لتميّزها في ' + c.platform + ' — الصف ' + GN[grade] + ' الابتدائي', W / 2, 615);
+  x.fillText('لتميّزها في ' + (String(c.platform).includes('الصف') ? c.platform : c.platform + ' — الصف ' + GN[grade]) + ' الابتدائي', W / 2, 615);
   x.fillText('وحصولها على ' + ar(points()) + ' نقطة، متمنين لها دوام التفوق والنجاح', W / 2, 680);
   x.font = '700 34px Tajawal'; x.fillText('المعلمة', 1250, 830); x.fillText('مديرة المدرسة', 350, 830);
   x.font = '800 38px Tajawal'; x.fillStyle = '#7c2d12'; x.fillText(c.teacher || '..................', 1250, 890); x.fillText(c.principal || '..................', 350, 890);
-  x.font = '500 30px Tajawal'; x.fillStyle = '#6b5b8a'; x.fillText(new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 980);
+  x.font = '500 30px Tajawal'; x.fillStyle = '#6b5b8a'; x.fillText(new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 960);
   x.font = '120px serif'; x.fillText(S.icon, W / 2, 880);
 }
 
