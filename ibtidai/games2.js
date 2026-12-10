@@ -161,30 +161,22 @@ ADV.space = { icon: '🚀', name: 'مهمة الفضاء', desc: 'انطلقي �
     setTimeout(() => { c.setBg(ART + 'cockpit.jpg'); c.ui.innerHTML = '<div class="as-title">👩‍🚀 في قمرة القيادة</div><div class="travel">✨ وصلنا إلى الفضاء!</div>'; c.say('وصلنا إلى الفضاء! هيا نزور الكواكب'); setTimeout(map, 2600); }, 3200); });
 } };
 
-/* ٥) قفز البراميل — ضفدع يقفز على برميل الإجابة الصحيحة لعبور النهر */
-ADV.river = { icon: '🐸', name: 'قفز البراميل', desc: 'اقفزي على برميل الإجابة الصحيحة لعبور النهر', sky: 0x9fe3ff, start(c) {
-  const R = c.root; const w = at(water(0x22c1a6, 80, 60), 0, 0, -6); R.add(w); c.anim(t => waveIt(w, t));
-  R.add(at(box(40, .8, 6, 0x5aa53f), 0, .2, 8)); R.add(at(box(40, .8, 8, 0x5aa53f), 0, .2, -26)); for (let i = 0; i < 11; i++) R.add(at(i % 2 ? palm(3.5) : tree(0x2e8b57, 1.3), -20 + i * 4, .6, -25));
-  const dock = at(box(3, .3, 2, 0x8b5a2b), 0, .9, 4); R.add(dock);
-  const frog = HERO.frog(); at(frog, 0, 1.05, 4); R.add(frog); c.cam.position.set(0, 7.5, 12.5); c.cam.lookAt(0, 0, -2);
-  c.anim(t => { frog.scale.y = 1 + Math.sin(t * 4) * .04; });
-  const qs = c.questions(5); let row = 0, barrels = [];
-  const makeRow = () => { barrels.forEach(b => R.remove(b)); barrels = [];
-    if (row >= 5) { c.tween(frog.position, { z: -21, y: .9 }, 900); return c.finish('🐸 عبر الضفدع النهر بسلام! أحسنتِ'); }
-    const it = qs[row], correct = it[1][it[2]], opts = c.shuffle(it[1].slice(0, Math.min(3, it[1].length)).concat(it[1].length > 3 && !it[1].slice(0, 3).includes(correct) ? [correct] : []));
-    const z = frog.position.z - 6; c.showQ(it[0]);
-    opts.forEach((o, i) => { const b = new (T().Group)(); const body = cyl(.75, .75, 1.3, 0x9c5b2e, 20); const ring1 = at(cyl(.78, .78, .1, 0x444444), 0, .45, 0), ring2 = at(cyl(.78, .78, .1, 0x444444), 0, -.45, 0);
-      const lb = at(new (T().Mesh)(new (T().PlaneGeometry)(1.3, .65), new (T().MeshBasicMaterial)({ map: textTex(o, { w: 256, h: 128, bg: '#c1121f', color: '#fff', fs: 60 }) })), 0, 0, .78);
-      b.add(body, ring1, ring2, lb); at(b, (i - (opts.length - 1) / 2) * 2.8, .4, z); b.scale.setScalar(1.15); b.userData = { ok: o === correct, ph: i }; R.add(b); barrels.push(b); c.pick(b); });
-    c.anim(t => barrels.forEach(b => { b.position.y = .35 + Math.sin(t * 2 + b.userData.ph) * .12; b.rotation.z = Math.sin(t * 1.5 + b.userData.ph) * .06; }));
-    c.unlock(); };
-  c.onPick = b => { while (b.parent && !barrels.includes(b)) b = b.parent; if (!barrels.includes(b)) return; c.lock();
-    const from = frog.position.clone(), to = new (T().Vector3)(b.position.x, 1.25, b.position.z);
-    c.jump(frog, from, to, 700, () => {
-      if (b.userData.ok) { c.right(); row++; c.tween(c.cam.position, { z: c.cam.position.z - 6 }, 600); setTimeout(makeRow, 1100); }
-      else { c.boom(to, 0x22c1a6, 30); c.tween(frog.position, { y: -1.5 }, 500, () => { at(frog, from.x, from.y, from.z); c.wrong(); if (c.alive()) c.unlock(); }); }
-    }); };
-  c.intro('🐸 اختاري الإجابات الصحيحة لكي لا يسقط الضفدع في النهر!', makeRow);
+/* ٥) قفز البراميل — الضفدع يقفز على البراميل لعبور النهر (مشهد مرسوم) */
+ADV.river = { icon: '🐸', name: 'قفز البراميل', desc: 'أجيبي لتقفزي على البراميل وتعبري النهر', dom: true, start(c) {
+  const BR = [[.113, .52], [.283, .54], [.483, .57], [.70, .58], [.897, .56]];
+  const qs = c.questions(BR.length); let k = 0;
+  c.setBg(ART + 'frog.jpg', 'still'); c.sparkle(24);
+  c.ui.innerHTML = '<div class="as-title">🐸 قفز البراميل</div>' + BR.map((b, i) => '<div class="barrel" data-i="' + i + '">' + (i + 1).toLocaleString('ar-EG') + '</div>').join('') + '<div class="hopfrog">🐸</div>';
+  const place = () => { const W = c.stage.clientWidth, H = c.stage.clientHeight, s = Math.max(W / 1600, H / 900), ox = (W - 1600 * s) / 2, oy = (H - 900 * s) / 2;
+    c.ui.querySelectorAll('.barrel').forEach(d => { const b = BR[+d.dataset.i]; d.style.left = (ox + b[0] * 1600 * s) + 'px'; d.style.top = (oy + b[1] * 900 * s) + 'px'; d.style.width = d.style.height = Math.max(54, 150 * s) + 'px'; }); };
+  place(); window.addEventListener('resize', place);
+  const frog = c.ui.querySelector('.hopfrog');
+  const hop = i => { const d = c.ui.querySelectorAll('.barrel')[i]; frog.style.left = d.style.left; frog.style.top = (parseFloat(d.style.top) - parseFloat(d.style.height) * .55) + 'px'; frog.classList.remove('jump'); void frog.offsetWidth; frog.classList.add('jump', 'on'); };
+  const step = () => {
+    if (k >= BR.length) { window.removeEventListener('resize', place); c.ui.insertAdjacentHTML('beforeend', '<div class="travel">🎉 عبر الضفدع النهر!</div>'); c.confetti(140); return c.finish('🐸 عبر الضفدع النهر بسلام! أحسنتِ'); }
+    c.ask(qs[k], ok => { const d = c.ui.querySelectorAll('.barrel')[k]; d.classList.add(ok ? 'ok' : 'no'); if (ok) { hop(k); c.confetti(30); } k++; setTimeout(step, 1000); });
+  };
+  c.intro('🐸 ساعدي الضفدع على عبور النهر! كل إجابة صحيحة تجعله يقفز على برميل', step);
 } };
 
 window.ADVENTURES = ADV;
