@@ -116,7 +116,7 @@ ADV.treasure = { icon: '🏴‍☠️', name: 'رحلة الكنز', desc: 'سا
   const qs = c.questions(SC.length); let k = 0;
   c.setBg(ART + 'bear_ship.jpg'); c.sparkle(20);
   const next = () => {
-    if (k >= SC.length) { c.setBg(ART + 'bear_beach.jpg'); c.ui.innerHTML = '<div class="as-title">🏆 وجدنا الكنز!</div><div class="chest-big">💰</div>'; c.confetti(150); return c.finish('🏆 وجدتم الكنز! أحسنتم يا أبطال'); }
+    if (k >= SC.length) { c.setBg(ART + 'treasure_end.jpg'); c.sparkle(40); c.ui.innerHTML = '<div class="as-title">🏆 وجدنا الكنز!</div>'; c.confetti(150); return c.finish('🏆 وجدتم الكنز! أحسنتم يا أبطال'); }
     c.setBg(ART + SC[k][0]); c.ui.innerHTML = '<div class="as-title">' + SC[k][1] + ' — ' + (k + 1).toLocaleString('ar-EG') + '/' + SC.length.toLocaleString('ar-EG') + '</div>';
     setTimeout(() => c.ask(qs[k], ok => { k++; if (ok) { c.ui.insertAdjacentHTML('beforeend', '<div class="travel">👣 هيا ننطلق للمرحلة التالية…</div>'); setTimeout(next, 1300); } else setTimeout(next, 700); }), 900);
   };
@@ -130,7 +130,7 @@ ADV.keys = { icon: '🗝️', name: 'مغامرة المفاتيح', desc: 'اج
   c.ui.innerHTML = '<div class="as-title">🐿️ رحلة سنجوب المستكشف</div><div class="keybar">' + COL.map(col => '<span style="color:' + col + '">🗝️</span>').join('') + '</div>';
   const slots = c.ui.querySelectorAll('.keybar span');
   const step = () => {
-    if (k >= 5) { c.ui.insertAdjacentHTML('beforeend', '<div class="travel">🏡 انفتح باب بيت الشجرة!</div>'); c.confetti(120); return c.finish('🗝️ جمعتم المفاتيح وفتحتم بيت الشجرة! أحسنتم'); }
+    if (k >= 5) { c.setBg(ART + 'keys_end.jpg'); c.sparkle(30); c.ui.querySelector('.as-title').textContent = '🏡 انفتح باب بيت الشجرة!'; c.confetti(120); return c.finish('🗝️ جمعتم المفاتيح وفتحتم بيت الشجرة! أحسنتم'); }
     c.ask(qs[k], ok => { if (ok) { const sl = slots[got]; const f = document.createElement('div'); f.className = 'flykey'; f.textContent = '🗝️'; f.style.left = '45%'; f.style.top = '45%'; c.ui.appendChild(f);
         requestAnimationFrame(() => { const r = sl.getBoundingClientRect(), R = c.ui.getBoundingClientRect(); f.style.left = (r.left - R.left) + 'px'; f.style.top = (r.top - R.top) + 'px'; f.style.fontSize = '34px'; });
         setTimeout(() => { f.remove(); sl.classList.add('got'); }, 1000); got++; }
@@ -139,31 +139,26 @@ ADV.keys = { icon: '🗝️', name: 'مغامرة المفاتيح', desc: 'اج
   c.intro('🐿️ ساعدي السنجوب المستكشف في جمع المفاتيح الملونة لفتح بيت الشجرة!', step);
 } };
 
-/* ٤) مهمة الفضاء — إطلاق الصاروخ ثم الكواكب ثم العودة للأرض */
-ADV.space = { icon: '🚀', name: 'مهمة الفضاء', desc: 'انطلقي بالصاروخ وزوري الكواكب', sky: 0x070b24, start(c) {
-  const R = c.root; c.setSky(0x9fd6ff); const pad = new (T().Group)(); pad.add(ground(0x9aa5b1), at(box(3, .4, 3, 0x555b66), 0, .2, 0), at(box(.4, 7, .4, 0xff8c42), -2, 3.5, 0)); R.add(pad);
-  const rocket = HERO.rocket(true); at(rocket, 0, .5, 0); R.add(rocket); c.cam.position.set(0, 3.5, 12); c.cam.lookAt(0, 3, 0);
-  c.anim(t => { rocket.userData.flame.scale.y = 1 + Math.sin(t * 30) * .25; });
-  const space = new (T().Group)(); const st = stars(1200, 60); space.add(st);
-  const PL = [[0xff6b6b, 'المريخ'], [0x4dabf7, 'الكوكب الأزرق'], [0xffd43b, 'كوكب النجوم'], [0x9b5de5, 'المجرة السحرية'], [0x51cf66, 'الكوكب الأخضر']];
-  const planets = PL.map((p, i) => { const g = new (T().Group)(); const s = sph(1 + (i % 2) * .3, p[0], { roughness: .7 }); g.add(s); if (i % 2 === 0) { const r = new (T().Mesh)(new (T().TorusGeometry)(1.7, .08, 8, 40), M(0xffe8a3)); r.rotation.x = 1.2; g.add(r); }
-    const lb = new (T().Sprite)(new (T().SpriteMaterial)({ map: textTex(p[1], { w: 512, h: 128, color: '#fff', stroke: '#1b1464', fs: 70 }), transparent: true })); lb.scale.set(3.2, .8, 1); lb.position.y = -1.9; g.add(lb);
-    at(g, -6 + i * 3, (i % 2 ? 1.6 : -1.2), -3); g.userData = { i }; space.add(g); return g; });
-  let done = 0; const qs = c.questions(5);
-  const toSpace = () => { R.remove(pad); c.setSky(0x070b24); c.fade(); R.add(space); rocket.scale.setScalar(.35); at(rocket, 6.5, -2.6, 2); rocket.rotation.z = .5; c.cam.position.set(0, 0, 12); c.cam.lookAt(0, 0, 0);
-    planets.forEach(p => c.pick(p)); c.anim(t => { st.rotation.y = t * .02; planets.forEach((p, i) => p.children[0].rotation.y = t * (.3 + i * .1)); });
-    c.say('اختاري كوكباً لتبدأ المهمة'); c.unlock(); };
-  c.onPick = p => { while (p.parent && p.parent !== space) p = p.parent; if (p.userData.done) return; c.lock();
-    c.tween(rocket.position, { x: p.position.x + 1.2, y: p.position.y + .4 }, 800);
-    c.ask(qs[p.userData.i], ok => { p.userData.done = true; if (ok) { const f = at(cyl(.03, .03, 1, 0xffffff), 0, 1.4, 0); const fl = at(box(.5, .3, .02, 0xffd166), .25, 1.75, 0); p.add(f, fl); c.boom(p.position, 0xffd166); } else p.children[0].material = M(0x555555);
-      done++; if (done >= planets.length) { // العودة للأرض
-        setTimeout(() => { R.remove(space); c.setSky(0x9fd6ff); c.fade(); const cl = new (T().Group)(); for (let i = 0; i < 14; i++) cl.add(at(sph(1 + Math.random(), 0xffffff), (Math.random() - .5) * 18, (Math.random() - .5) * 8, -4 - Math.random() * 6)); R.add(cl);
-          rocket.scale.setScalar(.8); rocket.rotation.z = Math.PI * .5; at(rocket, -9, 0, 0); c.tween(rocket.position, { x: 9 }, 2600); c.finish('🌍 عادت المركبة إلى الأرض بنجاح! مهمة رائعة'); }, 900);
-      } else c.unlock(); }); };
-  const ov = document.createElement('div'); ov.id = 'advStage'; ov.innerHTML = '<div class="as-bg"><div class="as-img in" style="background-image:url(' + ART + 'rocket.jpg)"></div></div><div class="as-ui"><div class="as-title">🚀 مهمة الفضاء</div></div>'; document.querySelector('#game').insertBefore(ov, document.querySelector('#gQ'));
+/* ٤) مهمة الفضاء — الإطلاق ثم قمرة القيادة ثم خريطة الكواكب (مشاهد مرسومة) */
+ADV.space = { icon: '🚀', name: 'مهمة الفضاء', desc: 'انطلقي بالصاروخ وزوري الكواكب', dom: true, start(c) {
+  // مواقع الكواكب داخل الرسمة (نسبة من ١٦٠٠×٩٠٠)
+  const PL = [[.096, .77, 'القمر الذهبي'], [.178, .364, 'الكوكب الأحمر'], [.403, .194, 'كوكب الحلقات'], [.52, .603, 'الكوكب الجليدي'], [.693, .31, 'الكوكب الأخضر'], [.903, .484, 'الكوكب البنفسجي']];
+  const qs = c.questions(PL.length); let done = 0;
+  c.setBg(ART + 'rocket.jpg');
+  c.ui.innerHTML = '<div class="as-title">🚀 مهمة الفضاء</div>';
+  const place = () => { const W = c.stage.clientWidth, H = c.stage.clientHeight, k = Math.max(W / 1600, H / 900), ox = (W - 1600 * k) / 2, oy = (H - 900 * k) / 2;
+    c.ui.querySelectorAll('.planet').forEach(b => { const p = PL[+b.dataset.i]; b.style.left = (ox + p[0] * 1600 * k) + 'px'; b.style.top = (oy + p[1] * 900 * k) + 'px'; b.style.width = b.style.height = Math.max(64, 150 * k) + 'px'; }); };
+  const map = () => { c.setBg(ART + 'planets.jpg', 'still'); c.sparkle(30);
+    c.ui.innerHTML = '<div class="as-title low">🪐 اختاري كوكباً لزيارته</div>' + PL.map((p, i) => '<button class="planet" data-i="' + i + '" title="' + p[2] + '"><span>' + p[2] + '</span></button>').join('');
+    place(); window.addEventListener('resize', place);
+    c.ui.querySelectorAll('.planet').forEach(b => b.onclick = () => { if (c.locked || b.disabled) return; c.lock();
+      c.ask(qs[+b.dataset.i], ok => { b.disabled = true; b.classList.add(ok ? 'ok' : 'no'); if (ok) c.confetti(40);
+        done++; if (done >= PL.length) { window.removeEventListener('resize', place);
+          setTimeout(() => { c.setBg(ART + 'cockpit.jpg'); c.ui.innerHTML = '<div class="travel">🌍 عدنا إلى الأرض بنجاح!</div>'; c.confetti(150); c.finish('🌍 أنهت الرائدات المهمة وعدن إلى الأرض! أحسنتن'); }, 900);
+        } else c.unlock(); }); }); };
   c.intro('🚀 مهمتنا اليوم: زيارة الكواكب! استعدي للإطلاق… ٣، ٢، ١', () => { c.say('ثلاثة، اثنان، واحد، انطلاق!');
-    const im = ov.querySelector('.as-img'); im.classList.remove('in'); void im.offsetWidth; im.classList.add('launch', 'in');
-    setTimeout(() => { ov.remove(); toSpace(); }, 3200); });
+    const im = c.stage.querySelector('.as-img:last-child'); im.classList.remove('in'); void im.offsetWidth; im.classList.add('launch', 'in');
+    setTimeout(() => { c.setBg(ART + 'cockpit.jpg'); c.ui.innerHTML = '<div class="as-title">👩‍🚀 في قمرة القيادة</div><div class="travel">✨ وصلنا إلى الفضاء!</div>'; c.say('وصلنا إلى الفضاء! هيا نزور الكواكب'); setTimeout(map, 2600); }, 3200); });
 } };
 
 /* ٥) قفز البراميل — ضفدع يقفز على برميل الإجابة الصحيحة لعبور النهر */
