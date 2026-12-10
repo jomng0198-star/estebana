@@ -40,7 +40,9 @@ function cfg() {
   return Object.assign({ platform: S.title + (LOCK ? ' — الصف ' + GN[LOCK] : ''), email: '', school: A.school || '', teacher: A.teacher || '', principal: A.principal || '', ticker: A.ticker || [] }, c ? c.data : {});
 }
 /* الخطة: ١٩ أسبوعاً لكل فصل دراسي (العام ١٤٤٨هـ: الفصل الأول يبدأ ٢٣ أغسطس ٢٠٢٦ وفيه إجازة الخريف) */
-const SEMS = { 1: { start: '2026-08-23', breakAfter: 13 }, 2: { start: '2027-01-17' } };
+const SEMS = { 1: { start: '2026-08-23', breakAfter: 13 }, 2: { start: '2027-01-17',
+  /* بداية كل أسبوع (الأحد) في الفصل الثاني ١٤٤٨هـ — بعد استبعاد إجازتي عيد الفطر (٢٦ فبراير–١٣ مارس) وعيد الأضحى (٧–٢٢ مايو) */
+  dates: ['2027-01-17','2027-01-24','2027-01-31','2027-02-07','2027-02-14','2027-02-21','2027-03-14','2027-03-21','2027-03-28','2027-04-04','2027-04-11','2027-04-18','2027-04-25','2027-05-02','2027-05-23','2027-05-30','2027-06-06','2027-06-13','2027-06-20'] } };
 let sem = Date.now() < Date.parse('2027-01-10') ? 1 : 2;
 function buildWeeks(topics) {
   const T = (topics || []).filter(t => !/^مراجعة/.test(t[0]));
@@ -55,7 +57,8 @@ const WK = s => { const G0 = S.grades[grade] || {}; return G0.weeks && G0.weeks[
 const fmtD = x => x.toLocaleDateString('ar-SA-u-nu-arab-ca-gregory', { day: 'numeric', month: 'short' });
 function weekDate(s, i) {
   const W = WK(s); if (W && W[i] && W[i][2]) { const d = new Date(W[i][2] + 'T00:00:00'), e = new Date(+d + 4 * 864e5); return fmtD(d) + ' – ' + fmtD(e); }
-  const c = SEMS[s]; if (!c || s !== 1) return '';
+  const c = SEMS[s]; if (c && c.dates) { if (!c.dates[i]) return ''; const d = new Date(c.dates[i] + 'T00:00:00'), e = new Date(+d + 4 * 864e5); return fmtD(d) + ' – ' + fmtD(e); }
+  if (!c || s !== 1) return '';
   const slot = i + (c.breakAfter && i >= c.breakAfter ? 1 : 0);
   const d = new Date(Date.parse(c.start) + slot * 7 * 864e5), e = new Date(+d + 4 * 864e5);
   const f = x => x.toLocaleDateString('ar-SA-u-nu-arab-ca-gregory', { day: 'numeric', month: 'short' });
@@ -63,7 +66,8 @@ function weekDate(s, i) {
 }
 function currentWeek(s) {
   const W = WK(s); if (W && W[0] && W[0][2]) { let r = -1; const now = Date.now(); W.forEach((w, i) => { if (w[2] && Date.parse(w[2] + 'T00:00:00') <= now && now < Date.parse(w[2] + 'T00:00:00') + 7 * 864e5) r = i; }); return r; }
-  const c = SEMS[s]; if (s !== 1) return -1; const k = Math.floor((Date.now() - Date.parse(c.start)) / (7 * 864e5));
+  const c = SEMS[s]; if (c && c.dates) { let r = -1; const now = Date.now(); c.dates.forEach((x, i) => { const a = Date.parse(x + 'T00:00:00'); if (a <= now && now < a + 7 * 864e5) r = i; }); return r; }
+  if (s !== 1) return -1; const k = Math.floor((Date.now() - Date.parse(c.start)) / (7 * 864e5));
   if (k < 0) return -1; const i = c.breakAfter && k > c.breakAfter ? k - 1 : k; return i < 19 ? i : -1;
 }
 function plan(g, s) {
@@ -325,9 +329,9 @@ function countUp() { document.querySelectorAll('[data-n]').forEach(el => { const
 PAGES.plan = () => {
   const cw = currentWeek(sem);
   return top('🗓️ الخطة الأسبوعية — الصف ' + GN[grade]) + '<div class="grades" style="margin-bottom:12px">' + [1, 2].map(s => '<button data-sem="' + s + '" class="' + (s === sem ? 'on' : '') + '">الفصل الدراسي ' + (s === 1 ? 'الأول' : 'الثاني') + '</button>').join('') + '</div>'
-  + '<div class="dcard" style="overflow:auto"><table class="tb"><tr><th>الأسبوع</th>' + (sem === 1 ? '<th>التاريخ</th>' : '') + '<th>الدرس / الموضوع</th><th>المهارة المستهدفة</th><th>تم؟</th></tr>'
-  + plan(grade).map((w, i) => { const k = 'week_' + grade + '_' + sem + '_' + i; return '<tr' + (i === cw ? ' style="background:rgba(255,216,77,.16)"' : '') + '><td><b>' + ar(i + 1) + '</b>' + (i === cw ? ' 📍' : '') + '</td>' + (sem === 1 ? '<td style="white-space:nowrap;font-size:13px">' + weekDate(1, i) + '</td>' : '') + '<td><b>' + esc(w[0]) + '</b></td><td>' + esc(w[1] || '') + '</td><td><input type="checkbox" data-wk="' + k + '" ' + (ls.get(k, 0) ? 'checked' : '') + '></td></tr>'; }).join('')
-  + '</table><p class="small">١٩ أسبوعاً للفصل · ' + (sem === 1 ? 'التواريخ حسب تقويم ١٤٤٨هـ مع مراعاة إجازة الخريف · 📍 الأسبوع الحالي' : 'تواريخ الفصل الثاني تُضاف بعد اعتماد التقويم') + ' · قابلة للتعديل من لوحة المعلمة</p></div>';
+  + '<div class="dcard" style="overflow:auto"><table class="tb"><tr><th>الأسبوع</th>' + (weekDate(sem, 0) ? '<th>التاريخ</th>' : '') + '<th>الدرس / الموضوع</th><th>المهارة المستهدفة</th><th>تم؟</th></tr>'
+  + plan(grade).map((w, i) => { const k = 'week_' + grade + '_' + sem + '_' + i; return '<tr' + (i === cw ? ' style="background:rgba(255,216,77,.16)"' : '') + '><td><b>' + ar(i + 1) + '</b>' + (i === cw ? ' 📍' : '') + '</td>' + (weekDate(sem, 0) ? '<td style="white-space:nowrap;font-size:13px">' + weekDate(sem, i) + '</td>' : '') + '<td><b>' + esc(w[0]) + '</b></td><td>' + esc(w[1] || '') + '</td><td><input type="checkbox" data-wk="' + k + '" ' + (ls.get(k, 0) ? 'checked' : '') + '></td></tr>'; }).join('')
+  + '</table><p class="small">١٩ أسبوعاً للفصل · ' + (sem === 1 ? 'التواريخ حسب تقويم ١٤٤٨هـ مع مراعاة إجازة الخريف · 📍 الأسبوع الحالي' : 'التواريخ حسب تقويم ١٤٤٨هـ مع مراعاة إجازتي عيد الفطر وعيد الأضحى · 📍 الأسبوع الحالي') + ' · قابلة للتعديل من لوحة المعلمة</p></div>';
 };
 AFTER.plan = () => {
   document.querySelectorAll('[data-sem]').forEach(b => b.onclick = () => { sem = +b.dataset.sem; render(); });
@@ -521,7 +525,7 @@ PAGES.files = () => {
 AFTER.files = () => document.querySelectorAll('[data-print]').forEach(b => b.onclick = () => printSheet(b.dataset.print));
 function printSheet(what) {
   const c = cfg(); let html = '<div style="font-family:Tajawal;direction:rtl"><h2 style="text-align:center">' + esc(c.platform) + ' — الصف ' + GN[grade] + '</h2><p style="text-align:center">' + esc(c.school) + '</p><p>الاسم: ............................ التاريخ: ............</p><hr>';
-  if (what === 'plan') html += '<h3>الخطة الأسبوعية — الفصل الدراسي ' + (sem === 1 ? 'الأول' : 'الثاني') + '</h3><table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>الأسبوع</th>' + (sem === 1 ? '<th>التاريخ</th>' : '') + '<th>الدرس</th><th>المهارة</th></tr>' + plan(grade).map((w, i) => '<tr><td>' + (i + 1) + '</td>' + (sem === 1 ? '<td>' + weekDate(1, i) + '</td>' : '') + '<td>' + esc(w[0]) + '</td><td>' + esc(w[1] || '') + '</td></tr>').join('') + '</table>';
+  if (what === 'plan') html += '<h3>الخطة الأسبوعية — الفصل الدراسي ' + (sem === 1 ? 'الأول' : 'الثاني') + '</h3><table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>الأسبوع</th>' + (weekDate(sem, 0) ? '<th>التاريخ</th>' : '') + '<th>الدرس</th><th>المهارة</th></tr>' + plan(grade).map((w, i) => '<tr><td>' + (i + 1) + '</td>' + (weekDate(sem, 0) ? '<td>' + weekDate(sem, i) + '</td>' : '') + '<td>' + esc(w[0]) + '</td><td>' + esc(w[1] || '') + '</td></tr>').join('') + '</table>';
   else html += G().questions.map((q, i) => '<p><b>' + (i + 1) + ') ' + esc(q[0]) + '</b><br>' + shuffle(q[1]).map(o => '◯ ' + esc(o)).join('&nbsp;&nbsp;&nbsp;&nbsp;') + '</p>').join('');
   html += '<p style="margin-top:30px">المعلمة: ' + esc(c.teacher) + '</p></div>';
   let p = $('#printArea'); if (!p) { p = document.createElement('div'); p.id = 'printArea'; document.body.appendChild(p); }
