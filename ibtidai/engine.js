@@ -223,7 +223,7 @@ function flushQueue() { const url = gasUrl(); if (!url) return; const q = ls.get
 
 /* ---------- القائمة ---------- */
 const NAV = () => [
-  ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['prepTop', '📋', 'سجل التحضير'], ['stories', '🎬', 'شروحات قصصية'],
+  ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['prepTop', '📋', 'سجل التحضير'], ['stories', '🎬', 'شروحات قصصية'], ['voice', '🎙️', 'التسجيل الصوتي'],
   ['special', S.special.icon, S.special.title], ['sheets', '📝', 'أوراق عمل تفاعلية'], ['exercises', '🧩', 'تمارين تفاعلية'],
   ['quiz', '❓', 'أسئلة'], ['homework', '📤', 'حل الواجبات'], ['files', '📁', 'الملفات'], ['game', '🎮', 'لعبة ثلاثية الأبعاد'],
   ['cert', '🏅', 'الشهادة'], ['stats', '📊', 'الإحصائيات وقياس الأثر']
@@ -277,7 +277,7 @@ const ICONS = {
   visit: `${[0, 72, 144, 216, 288].map(a => `<ellipse cx="32" cy="22" rx="6" ry="9" fill="${W}" transform="rotate(${a} 32 32)"/>`).join('')}<circle cx="32" cy="32" r="6" fill="${Y}"/>`,
   total: `<path d="M12 46l12-12 8 7 18-19" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 20h11v11" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
 };
-const IC3D = ['home', 'plan', 'prep', 'stories', 'special', 'sheets', 'exercises', 'quiz', 'homework', 'files', 'game', 'cert', 'stats', 'grades', 'teacher', 'tchr', 'stud', 'visit', 'total'];
+const IC3D = ['home', 'plan', 'prep', 'stories', 'voice', 'special', 'sheets', 'exercises', 'quiz', 'homework', 'files', 'game', 'cert', 'stats', 'grades', 'teacher', 'tchr', 'stud', 'visit', 'total'];
 const icKey = k => k === 'prepTop' ? 'prep' : k;
 const ic3d = k => IC3D.includes(icKey(k)) ? '../ibtidai/icons/' + icKey(k) + '.png' : '';
 function flatIcon(key, emoji, i) {
@@ -304,7 +304,7 @@ PAGES.home = () => {
     + countersHTML()
     + '<div class="sec-title">✨ أقسام المنصة</div><div class="grid">' + tiles.map(t => '<div class="gcard tile" data-go="' + t[0] + '"><span class="ic" data-k="' + t[0] + '">' + t[1] + '</span><h3>' + t[2] + '</h3><p>' + (DESC[t[0]] || '') + '</p></div>').join('') + '</div>';
 };
-const DESC = { plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصور والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
+const DESC = { voice: 'سجّلي قراءتك واستمعي لها وأرسليها للمعلمة', plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصور والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
   homework: 'حلّي الواجب وأرسلي PDF للمعلمة', files: 'ملفات وأوراق جاهزة للطباعة', game: 'مستويات ممتعة بالنقاط', cert: 'شهادتك باسمك', stats: 'أعداد الدخول وقياس الأثر' };
 AFTER.home = () => { DESC.special = S.special.desc; document.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go)); countUp(); };
 
@@ -584,6 +584,97 @@ function drawCert(cv, bgi, logos) {
     if (nm) { x.font = '700 38px Tajawal'; x.fillStyle = '#3b2a65'; x.fillText(nm, sx, 880); } });
   x.font = '500 28px Tajawal'; x.fillStyle = '#6b5b8a'; x.fillText(new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 950);
 }
+
+/* ---------- 🎙️ التسجيل الصوتي: القراءة والاستماع ---------- */
+const VDB = () => new Promise(res => { try { const r = indexedDB.open('voice-' + KEY, 1); r.onupgradeneeded = () => r.result.createObjectStore('rec', { keyPath: 'id' }); r.onsuccess = () => res(r.result); r.onerror = () => res(null); } catch (e) { res(null); } });
+const vTx = (mode, fn) => VDB().then(db => db ? new Promise(res => { const t = db.transaction('rec', mode), st = t.objectStore('rec'); const q = fn(st); t.oncomplete = () => res(q && q.result); t.onerror = () => res(null); }) : null);
+const vPut = r => vTx('readwrite', st => st.put(r));
+const vDel = id => vTx('readwrite', st => st.delete(id));
+const vAll = () => vTx('readonly', st => st.getAll()).then(a => (a || []).filter(r => r.grade === grade).sort((x, y) => y.at - x.at));
+const b64 = blob => new Promise(r => { const fr = new FileReader(); fr.onload = () => r(String(fr.result).split(',')[1]); fr.readAsDataURL(blob); });
+const mmss = s => ar(Math.floor(s / 60)) + ':' + ar(String(Math.floor(s % 60)).padStart(2, '0'));
+// النصوص: من المادة (voice) أو من الشروحات القصصية
+function voiceTexts() {
+  const g = G(); if (g.voice && g.voice.length) return g.voice;
+  return (g.stories || []).map(s => ({ t: s.title, k: 'قراءة', x: s.scenes.map(c => c[1]).join(' ') }));
+}
+function driveId(u) { const m = String(u || '').match(/[-\w]{25,}/); return m ? m[0] : ''; }
+function sendFileJ(d) { // إرسال ملف وانتظار رابط درايف
+  const url = gasUrl(); if (!url) return Promise.resolve(null);
+  d = Object.assign({ app: APPNAME, cfgId: SCOPE + ':config', name: user ? user.name : '', role: user ? user.role : '', grade, at: Date.now(), time: new Date().toLocaleString('ar-SA') }, d);
+  return fetch(url, { method: 'POST', headers: { 'Content-Type': 'text/plain;charset=utf-8' }, body: JSON.stringify(d) }).then(r => r.json()).catch(() => null);
+}
+// المسجّل
+function recorder(title, text, onDone) {
+  const m = modal('<h3>🎙️ ' + esc(title) + '</h3>' + (text ? '<div class="vtext">' + esc(text) + '</div>' : '')
+    + '<div class="vrec"><div class="vmeter"><i id="vLv"></i></div><div class="vtime" id="vT">٠:٠٠</div>'
+    + '<button class="vbtn" id="vGo" title="ابدئي التسجيل">🎙️</button><div class="small" id="vSt">اضغطي الميكروفون وابدئي القراءة بصوت واضح</div>'
+    + '<audio id="vA" controls style="display:none;width:100%;margin-top:10px"></audio>'
+    + '<div id="vAct" style="display:none;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:10px"><button class="btn sm" id="vRe">🔁 إعادة</button><button class="btn y sm" id="vOk">💾 حفظ</button></div></div>', () => stop(true));
+  const $m = s => m.el.querySelector(s);
+  let rec = null, stream = null, chunks = [], t0 = 0, tick = null, blob = null, ac = null, raf = 0;
+  const stop = quiet => { try { if (rec && rec.state !== 'inactive') rec.stop(); } catch (e) {} if (stream) stream.getTracks().forEach(t => t.stop()); clearInterval(tick); cancelAnimationFrame(raf); try { if (ac && ac.state !== 'closed') ac.close().catch(() => {}); ac = null; } catch (e) {} if (!quiet) $m('#vGo').classList.remove('on'); };
+  $m('#vGo').onclick = async () => {
+    if (rec && rec.state === 'recording') { stop(); return; }
+    if (!navigator.mediaDevices || !window.MediaRecorder) { toast('المتصفح لا يدعم التسجيل، جربي متصفح كروم أو سفاري الحديث'); return; }
+    try { stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); }
+    catch (e) { $m('#vSt').textContent = '⚠️ اسمحي للمتصفح باستخدام الميكروفون ثم حاولي مرة أخرى'; return; }
+    const mime = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg'].find(x => MediaRecorder.isTypeSupported && MediaRecorder.isTypeSupported(x)) || '';
+    rec = new MediaRecorder(stream, mime ? { mimeType: mime } : {}); chunks = [];
+    rec.ondataavailable = e => e.data.size && chunks.push(e.data);
+    rec.onstop = () => { blob = new Blob(chunks, { type: rec.mimeType || 'audio/webm' }); const a = $m('#vA'); a.src = URL.createObjectURL(blob); a.style.display = 'block'; $m('#vAct').style.display = 'flex'; $m('#vSt').textContent = '✅ استمعي لتسجيلك، ثم احفظيه أو أعيديه'; };
+    rec.start(); t0 = Date.now(); $m('#vGo').classList.add('on'); $m('#vGo').textContent = '⏹️'; $m('#vSt').textContent = '🔴 جاري التسجيل… اضغطي للإيقاف'; $m('#vA').style.display = 'none'; $m('#vAct').style.display = 'none';
+    tick = setInterval(() => { const s = (Date.now() - t0) / 1000; $m('#vT').textContent = mmss(s); if (s >= 180) { stop(); toast('الحد الأقصى ٣ دقائق'); } }, 250);
+    try { ac = new (window.AudioContext || window.webkitAudioContext)(); const an = ac.createAnalyser(); an.fftSize = 256; ac.createMediaStreamSource(stream).connect(an); const buf = new Uint8Array(an.frequencyBinCount);
+      const loop = () => { an.getByteTimeDomainData(buf); let mx = 0; for (const v of buf) mx = Math.max(mx, Math.abs(v - 128)); $m('#vLv').style.width = Math.min(100, mx * 1.6) + '%'; raf = requestAnimationFrame(loop); }; loop(); } catch (e) {}
+    rec.addEventListener('stop', () => { $m('#vGo').textContent = '🎙️'; $m('#vGo').classList.remove('on'); });
+  };
+  $m('#vRe').onclick = () => { blob = null; $m('#vA').style.display = 'none'; $m('#vAct').style.display = 'none'; $m('#vT').textContent = '٠:٠٠'; $m('#vGo').click(); };
+  $m('#vOk').onclick = async () => { if (!blob) return; $m('#vOk').disabled = true; await onDone(blob, (Date.now() - t0) / 1000); m.close(); };
+}
+async function sendVoice(r) {
+  if (!gasUrl()) { toast('⚠️ لم تُربط المنصة بقوقل بعد — التسجيل محفوظ في جهازك'); return false; }
+  if (r.blob.size > 12 * 1024 * 1024) { toast('التسجيل كبير جداً'); return false; }
+  toast('⏳ جاري الإرسال للمعلمة…');
+  const ext = /mp4/.test(r.mime) ? 'm4a' : /ogg/.test(r.mime) ? 'ogg' : 'webm';
+  const ok = await send({ col: 'voice', type: 'تسجيل صوتي', detail: r.title, score: mmss(r.dur || 0), file: { name: r.title + '.' + ext, mime: r.mime, data: await b64(r.blob) } });
+  localLog({ col: 'voice', type: 'تسجيل صوتي', detail: r.title });
+  r.sent = 1; await vPut(r); addPoints(10); cheer('وصل تسجيلك للمعلمة!'); return ok;
+}
+PAGES.voice = () => {
+  const T = voiceTexts(), isT = user.role === 'teacher';
+  const models = contentOf('voicemodel').filter(x => +x.data.grade === grade);
+  const studs = isT ? allLog().filter(r => r.type === 'تسجيل صوتي').slice(-60).reverse() : [];
+  return top('🎙️ التسجيل الصوتي — القراءة والاستماع')
+    + '<p style="margin:-6px 0 14px;text-shadow:0 2px 8px #000">اقرئي النص بصوتك وسجّليه، استمعي لنفسك، ثم احفظيه أو أرسليه للمعلمة. ' + (isT ? 'وأنتِ تقدرين تسجلين قراءة نموذجية لكل نص تسمعها الطالبات.' : '') + '</p>'
+    + (models.length ? '<div class="sec-title">🎧 استمعي لقراءة المعلمة</div><div class="grid">' + models.map(x => '<div class="gcard tile" data-vm="' + esc(x.id) + '"><span class="ic" style="font-size:34px">🎧</span><h3>' + esc(x.data.title) + '</h3><p>قراءة نموذجية</p></div>').join('') + '</div>' : '')
+    + '<div class="sec-title">📖 اختاري نصاً واقرئيه</div><div class="grid">'
+    + T.map((x, i) => '<div class="gcard tile" data-vt="' + i + '"><span class="ic" style="font-size:34px">' + (x.k === 'شعر' ? '🪶' : x.k === 'قرآن' ? '📗' : '📖') + '</span><h3>' + esc(x.t) + '</h3><p>' + esc((x.x || '').slice(0, 60)) + '…</p>'
+      + '<div class="tags"><span class="tag">🎙️ سجّلي قراءتك</span>' + (isT ? '<span class="tag" data-vmodel="' + i + '">⭐ قراءة نموذجية</span>' : '') + '</div></div>').join('')
+    + '<div class="gcard tile" data-vt="free"><span class="ic" style="font-size:34px">🎤</span><h3>تسجيل حر</h3><p>اقرئي أي نص من الكتاب أو سمّعي ما حفظتِ</p></div></div>'
+    + '<div class="sec-title">🗂️ تسجيلاتي المحفوظة</div><div id="vMine" class="dcard"><p class="small">⏳ جاري التحميل…</p></div>'
+    + (isT ? '<div class="sec-title">📥 تسجيلات الطالبات</div><div class="dcard" style="overflow:auto">' + (studs.length ? '<table class="tb"><tr><th>الطالبة</th><th>النص</th><th>المدة</th><th>الوقت</th><th>الاستماع</th></tr>' + studs.map(r => '<tr><td>' + esc(r.name) + '</td><td>' + esc(r.detail) + '</td><td>' + esc(r.score || '') + '</td><td>' + new Date(r.at).toLocaleString('ar-SA') + '</td><td>' + (r.link ? '<button class="btn sm" data-vl="' + esc(r.link) + '">▶️ استماع</button>' : '<span class="small">يصل في بريدك</span>') + '</td></tr>').join('') + '</table>' : '<p class="small">لا توجد تسجيلات بعد. تصلك تسجيلات الطالبات هنا وفي بريدك بعد ربط المنصة بقوقل.</p>') + '</div>' : '');
+};
+function playDrive(title, link) { const id = driveId(link); modal('<h3>🎧 ' + esc(title) + '</h3>' + (id ? '<iframe src="https://drive.google.com/file/d/' + id + '/preview" style="width:100%;height:120px;border:0;border-radius:14px;background:#fff"></iframe>' : '') + '<p style="text-align:center;margin-top:8px"><a class="btn sm" href="' + esc(link) + '" target="_blank" rel="noopener">فتح في قوقل درايف</a></p>'); }
+AFTER.voice = () => {
+  const T = voiceTexts(), isT = user.role === 'teacher';
+  const mine = async () => { const L = await vAll(); const box = $('#vMine'); if (!box) return;
+    box.innerHTML = L.length ? L.map(r => '<div class="vitem"><div><b>' + esc(r.title) + '</b> <span class="small">' + (r.kind === 'model' ? '⭐ نموذجية — ' : '') + mmss(r.dur || 0) + ' — ' + new Date(r.at).toLocaleDateString('ar-SA') + (r.sent ? ' — ✅ أُرسل' : '') + '</span></div><audio controls preload="none" data-vid="' + r.id + '"></audio><div style="display:flex;gap:6px">' + (r.kind !== 'model' && !r.sent ? '<button class="btn y sm" data-vs="' + r.id + '">📤 إرسال</button>' : '') + '<button class="btn sm" data-vd="' + r.id + '">🗑️</button></div></div>').join('') : '<p class="small">لا توجد تسجيلات محفوظة بعد. اختاري نصاً من الأعلى وابدئي 🎙️</p>';
+    box.querySelectorAll('audio[data-vid]').forEach(a => { const r = L.find(x => x.id === a.dataset.vid); if (r) a.src = URL.createObjectURL(r.blob); });
+    box.querySelectorAll('[data-vs]').forEach(b => b.onclick = async () => { const r = L.find(x => x.id === b.dataset.vs); if (r) { b.disabled = true; await sendVoice(r); mine(); } });
+    box.querySelectorAll('[data-vd]').forEach(b => b.onclick = async () => { if (confirm('حذف التسجيل؟')) { await vDel(b.dataset.vd); mine(); } }); };
+  mine();
+  const save = (title, kind) => async (blob, dur) => { const r = { id: 'v' + Date.now(), title, kind, grade, name: user.name, at: Date.now(), mime: blob.type, blob, dur }; await vPut(r);
+    track('voice', kind === 'model' ? 'قراءة نموذجية' : 'تسجيل محفوظ', title); addPoints(5); confetti(40); applause(1.2); toast('💾 حُفظ التسجيل في التطبيق'); mine();
+    if (kind === 'model') { const j = await sendFileJ({ col: 'voice', type: 'قراءة نموذجية', detail: title, file: { name: title + '.webm', mime: blob.type, data: await b64(blob) } });
+      if (j && j.link) { saveContent('vm-' + Date.now(), 'voicemodel', { title, link: j.link, grade }); toast('✅ أصبحت القراءة النموذجية متاحة للطالبات'); go('voice'); } else toast('القراءة محفوظة في جهازك — تظهر للطالبات بعد ربط المنصة بقوقل'); }
+    else if (gasUrl() && confirm('هل ترسلين التسجيل للمعلمة الآن؟')) { await sendVoice(r); mine(); } };
+  document.querySelectorAll('[data-vt]').forEach(c => c.onclick = e => { if (e.target.closest('[data-vmodel]')) return; const k = c.dataset.vt;
+    if (k === 'free') recorder('تسجيل حر', '', save('تسجيل حر — ' + new Date().toLocaleDateString('ar-SA'), 'free')); else recorder(T[+k].t, T[+k].x, save(T[+k].t, 'read')); });
+  document.querySelectorAll('[data-vmodel]').forEach(b => b.onclick = () => { const x = T[+b.dataset.vmodel]; recorder('قراءة نموذجية: ' + x.t, x.x, save(x.t, 'model')); });
+  document.querySelectorAll('[data-vm]').forEach(c => c.onclick = () => { const x = contentOf('voicemodel').find(y => y.id === c.dataset.vm); if (x) { playDrive(x.data.title, x.data.link); track('voice', 'استماع', x.data.title); } });
+  document.querySelectorAll('[data-vl]').forEach(b => b.onclick = () => playDrive('تسجيل طالبة', b.dataset.vl));
+};
 
 /* الإحصائيات وقياس الأثر */
 PAGES.stats = () => {

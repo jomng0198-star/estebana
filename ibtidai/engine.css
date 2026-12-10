@@ -334,3 +334,15 @@ textarea.fld{min-height:90px;resize:vertical}
 @keyframes heroNo{20%{transform:rotate(-6deg)}40%{transform:rotate(6deg)}60%{transform:rotate(-4deg)}80%{transform:rotate(3deg)}100%{transform:none}}
 .hero.hwalk img{animation:heroWalk .35s ease-in-out infinite}
 @keyframes heroWalk{0%,100%{transform:translateY(0) rotate(-2deg)}50%{transform:translateY(-10px) rotate(2deg)}}
+/* التسجيل الصوتي */
+.vtext{background:#fffdf3;color:#3b2a1a;border-radius:16px;padding:14px 16px;margin:10px 0;font:700 clamp(18px,2.2vw,24px)/1.9 Tajawal,sans-serif;max-height:38vh;overflow:auto;white-space:pre-wrap;box-shadow:inset 0 0 0 3px #f3d58a}
+.vrec{text-align:center}
+.vbtn{width:86px;height:86px;border-radius:50%;border:0;font-size:38px;cursor:pointer;background:radial-gradient(circle at 35% 30%,#ff8fb3,#e11d74);box-shadow:0 8px 0 #8a0f45,0 10px 24px #0006;margin:6px auto;display:block;transition:transform .15s}
+.vbtn:active{transform:translateY(4px);box-shadow:0 4px 0 #8a0f45}
+.vbtn.on{animation:vPulse 1.1s infinite;background:radial-gradient(circle at 35% 30%,#ff6b6b,#b91c1c)}
+@keyframes vPulse{0%,100%{box-shadow:0 8px 0 #7f1d1d,0 0 0 0 #ff4d4d88}50%{box-shadow:0 8px 0 #7f1d1d,0 0 0 18px #ff4d4d00}}
+.vtime{font:900 28px Tajawal,sans-serif;margin:4px 0}
+.vmeter{height:10px;background:#ffffff22;border-radius:6px;overflow:hidden;margin:8px auto;max-width:320px}.vmeter i{display:block;height:100%;width:0;background:linear-gradient(90deg,#51cf66,#ffd84d,#ff6b6b);transition:width .08s}
+.vitem{display:grid;grid-template-columns:1fr minmax(200px,320px) auto;gap:10px;align-items:center;padding:10px 4px;border-bottom:1px solid #ffffff1f}
+.vitem audio{width:100%;height:36px}
+@media(max-width:700px){.vitem{grid-template-columns:1fr}}
