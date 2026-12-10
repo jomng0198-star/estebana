@@ -9,7 +9,7 @@ window.SUBJECT = {
   ticker: ['Practice English every day! 🌟', 'تعلّمي ٣ كلمات إنجليزية جديدة كل يوم', 'اجمعي ٥٠ نقطة واحصلي على شهادة التميّز', 'Good job! Keep going!'],
   special: {
     title: 'Alphabet Stories — قصص الحروف', icon: '🔠', one: 'Letter', grades: [1, 2, 3],
-    desc: 'قصة قصيرة جداً لكل حرف إنجليزي بالصوت — A to Z',
+    desc: 'قصة قصيرة جداً لكل حرف إنجليزي بالصور — A to Z',
     items: [
       { t: 'A a', w: 'Apple', e: '🍎', s: ['A is for apple.', 'I eat a red apple.'] }, { t: 'B b', w: 'Ball', e: '⚽', s: ['B is for ball.', 'I play with my ball.'] },
       { t: 'C c', w: 'Cat', e: '🐱', s: ['C is for cat.', 'The cat says meow.'] }, { t: 'D d', w: 'Dog', e: '🐶', s: ['D is for dog.', 'The dog can run.'] },

@@ -223,7 +223,7 @@ const NAV = () => [
   ['cert', '🏅', 'الشهادة'], ['stats', '📊', 'الإحصائيات وقياس الأثر']
 ].concat([['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']]);
 function buildNav() {
-  $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + n[1] + '</i><span class="t">' + n[2] + '</span></button>').join('');
+  $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + (ic3d(n[0]) ? '<img class="nimg" src="' + ic3d(n[0]) + '" alt="">' : n[1]) + '</i><span class="t">' + n[2] + '</span></button>').join('');
   document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
   $('#brandName').textContent = cfg().platform; $('#brandLogo').textContent = S.icon; rights();
 }
@@ -271,10 +271,13 @@ const ICONS = {
   visit: `${[0, 72, 144, 216, 288].map(a => `<ellipse cx="32" cy="22" rx="6" ry="9" fill="${W}" transform="rotate(${a} 32 32)"/>`).join('')}<circle cx="32" cy="32" r="6" fill="${Y}"/>`,
   total: `<path d="M12 46l12-12 8 7 18-19" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 20h11v11" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
 };
+const IC3D = ['home', 'plan', 'prep', 'stories', 'special', 'sheets', 'exercises', 'quiz', 'homework', 'files', 'game', 'cert', 'stats', 'grades', 'teacher', 'tchr', 'stud', 'visit', 'total'];
+const icKey = k => k === 'prepTop' ? 'prep' : k;
+const ic3d = k => IC3D.includes(icKey(k)) ? '../ibtidai/icons/' + icKey(k) + '.png' : '';
 function flatIcon(key, emoji, i) {
-  const pal = S.palette || ['#e8573f', '#f4b33c', '#5aa77a', '#16807d']; const bg = pal[i % pal.length];
-  const art = ICONS[key] ? '<svg viewBox="0 0 64 64">' + ICONS[key] + '</svg>' : '<em>' + emoji + '</em>';
-  return '<span class="fic2" style="--bg:' + bg + ';--d:' + (i % 6) * .3 + 's">' + art + '</span>';
+  const src = ic3d(key);
+  const art = src ? '<img src="' + src + '" alt="" draggable="false">' : '<em>' + emoji + '</em>';
+  return '<span class="fic2 i3d" style="--d:' + (i % 6) * .3 + 's">' + art + '</span>';
 }
 function bgIcons(root) {
   root.querySelectorAll('.tile .ic, .counter .ic').forEach((el, i) => { el.outerHTML = flatIcon(el.dataset.k, el.textContent, i); });
@@ -290,12 +293,12 @@ PAGES.home = () => {
     + '<div class="dcard welcome"><div><div class="prog">ابدئي رحلتك للصف ' + GN[grade] + ' · ' + ar(n) + '/' + ar(4) + ' مكتملة · نقاطك: <b id="ptsNow">' + ar(points()) + '</b> ⭐</div><ul class="steps">'
     + steps.map(s => '<li class="' + (p[s[0]] ? 'done' : '') + '"><span>' + (p[s[0]] ? '✓' : '') + '</span>' + s[1] + '</li>').join('') + '</ul></div>'
     + '<div class="burst"><svg viewBox="0 0 180 150">' + Array.from({ length: 36 }, (_, i) => { const a = i * 10 * Math.PI / 180, r = i % 2 ? 70 : 52; return '<line x1="90" y1="75" x2="' + (90 + Math.cos(a) * r) + '" y2="' + (75 + Math.sin(a) * r) + '" stroke="rgba(255,255,255,' + (i % 2 ? .5 : .25) + ')" stroke-width="1"/>'; }).join('') + '</svg><div class="logo">' + S.icon + '</div></div></div>'
-    + '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:16px"><div class="dcard tile" data-go="prepTop" style="display:flex;gap:14px;align-items:center"><span class="ic" data-k="plan">📋</span><div><h3>سجل التحضير — ١٩ أسبوعاً</h3><p>تحضير جاهز لكل درس، طباعة PDF وإرسال لإيميل المعلمة</p></div></div>'
-    + '<div class="dcard tile" data-go="grades" style="display:flex;gap:14px;align-items:center"><span class="ic" data-k="cert">💯</span><div><h3>درجات الواجبات</h3><p>رصد الدرجات وكشف قابل للطباعة</p></div></div></div>'
+    + '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:16px"><div class="dcard tile" data-go="prepTop" style="display:flex;gap:14px;align-items:center"><span class="ic" data-k="prep">📋</span><div><h3>سجل التحضير — ١٩ أسبوعاً</h3><p>تحضير جاهز لكل درس، طباعة PDF وإرسال لإيميل المعلمة</p></div></div>'
+    + '<div class="dcard tile" data-go="grades" style="display:flex;gap:14px;align-items:center"><span class="ic" data-k="grades">💯</span><div><h3>درجات الواجبات</h3><p>رصد الدرجات وكشف قابل للطباعة</p></div></div></div>'
     + countersHTML()
     + '<div class="sec-title">✨ أقسام المنصة</div><div class="grid">' + tiles.map(t => '<div class="gcard tile" data-go="' + t[0] + '"><span class="ic" data-k="' + t[0] + '">' + t[1] + '</span><h3>' + t[2] + '</h3><p>' + (DESC[t[0]] || '') + '</p></div>').join('') + '</div>';
 };
-const DESC = { plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصوت والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
+const DESC = { plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصور والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
   homework: 'حلّي الواجب وأرسلي PDF للمعلمة', files: 'ملفات وأوراق جاهزة للطباعة', game: 'مستويات ممتعة بالنقاط', cert: 'شهادتك باسمك', stats: 'أعداد الدخول وقياس الأثر' };
 AFTER.home = () => { DESC.special = S.special.desc; document.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go)); countUp(); };
 
