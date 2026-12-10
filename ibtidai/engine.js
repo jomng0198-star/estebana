@@ -50,7 +50,11 @@ function buildWeeks(topics) {
   while (L.length + end.length < 19) L.push(['نشاط إثرائي ومشروع', 'تطبيق المهارات في مواقف حياتية']);
   return L.slice(0, 19 - end.length).concat(end);
 }
+// خطة مخصصة بتواريخ فعلية: S.grades[g].weeks = { 1: [[الدرس، الوصف، 'YYYY-MM-DD'], ...] }
+const WK = s => { const G0 = S.grades[grade] || {}; return G0.weeks && G0.weeks[s]; };
+const fmtD = x => x.toLocaleDateString('ar-SA-u-nu-arab-ca-gregory', { day: 'numeric', month: 'short' });
 function weekDate(s, i) {
+  const W = WK(s); if (W && W[i] && W[i][2]) { const d = new Date(W[i][2] + 'T00:00:00'), e = new Date(+d + 4 * 864e5); return fmtD(d) + ' – ' + fmtD(e); }
   const c = SEMS[s]; if (!c || s !== 1) return '';
   const slot = i + (c.breakAfter && i >= c.breakAfter ? 1 : 0);
   const d = new Date(Date.parse(c.start) + slot * 7 * 864e5), e = new Date(+d + 4 * 864e5);
@@ -58,13 +62,15 @@ function weekDate(s, i) {
   return f(d) + ' – ' + f(e);
 }
 function currentWeek(s) {
+  const W = WK(s); if (W && W[0] && W[0][2]) { let r = -1; const now = Date.now(); W.forEach((w, i) => { if (w[2] && Date.parse(w[2] + 'T00:00:00') <= now && now < Date.parse(w[2] + 'T00:00:00') + 7 * 864e5) r = i; }); return r; }
   const c = SEMS[s]; if (s !== 1) return -1; const k = Math.floor((Date.now() - Date.parse(c.start)) / (7 * 864e5));
   if (k < 0) return -1; const i = c.breakAfter && k > c.breakAfter ? k - 1 : k; return i < 19 ? i : -1;
 }
 function plan(g, s) {
   s = s || sem; const c = contentAll().find(x => x.id === 'plan-' + g + '-' + s);
   if (c && c.data.weeks && c.data.weeks.length) return c.data.weeks;
-  const G0 = S.grades[g]; return buildWeeks(s === 2 ? (G0.plan2 || G0.plan) : G0.plan);
+  const G0 = S.grades[g]; if (G0.weeks && G0.weeks[s]) return G0.weeks[s].map(w => [w[0], w[1]]);
+  return buildWeeks(s === 2 ? (G0.plan2 || G0.plan) : G0.plan);
 }
 
 /* ---------- الربط مع قوقل ---------- */
@@ -221,7 +227,7 @@ const NAV = () => [
   ['special', S.special.icon, S.special.title], ['sheets', '📝', 'أوراق عمل تفاعلية'], ['exercises', '🧩', 'تمارين تفاعلية'],
   ['quiz', '❓', 'أسئلة'], ['homework', '📤', 'حل الواجبات'], ['files', '📁', 'الملفات'], ['game', '🎮', 'لعبة ثلاثية الأبعاد'],
   ['cert', '🏅', 'الشهادة'], ['stats', '📊', 'الإحصائيات وقياس الأثر']
-].concat([['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']]);
+].concat([['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']]).filter(n => !(n[0] === 'special' && LOCK && S.special.grades && !S.special.grades.includes(LOCK)));
 function buildNav() {
   $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + (ic3d(n[0]) ? '<img class="nimg" src="' + ic3d(n[0]) + '" alt="">' : n[1]) + '</i><span class="t">' + n[2] + '</span></button>').join('');
   document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
@@ -512,7 +518,7 @@ AFTER.files = () => document.querySelectorAll('[data-print]').forEach(b => b.onc
 function printSheet(what) {
   const c = cfg(); let html = '<div style="font-family:Tajawal;direction:rtl"><h2 style="text-align:center">' + esc(c.platform) + ' — الصف ' + GN[grade] + '</h2><p style="text-align:center">' + esc(c.school) + '</p><p>الاسم: ............................ التاريخ: ............</p><hr>';
   if (what === 'plan') html += '<h3>الخطة الأسبوعية — الفصل الدراسي ' + (sem === 1 ? 'الأول' : 'الثاني') + '</h3><table border="1" cellpadding="6" style="width:100%;border-collapse:collapse;font-size:13px"><tr><th>الأسبوع</th>' + (sem === 1 ? '<th>التاريخ</th>' : '') + '<th>الدرس</th><th>المهارة</th></tr>' + plan(grade).map((w, i) => '<tr><td>' + (i + 1) + '</td>' + (sem === 1 ? '<td>' + weekDate(1, i) + '</td>' : '') + '<td>' + esc(w[0]) + '</td><td>' + esc(w[1] || '') + '</td></tr>').join('') + '</table>';
-  else html += G().questions.map((q, i) => '<p><b>' + (i + 1) + ') ' + esc(q[0]) + '</b><br>' + q[1].map(o => '◯ ' + esc(o)).join('&nbsp;&nbsp;&nbsp;&nbsp;') + '</p>').join('');
+  else html += G().questions.map((q, i) => '<p><b>' + (i + 1) + ') ' + esc(q[0]) + '</b><br>' + shuffle(q[1]).map(o => '◯ ' + esc(o)).join('&nbsp;&nbsp;&nbsp;&nbsp;') + '</p>').join('');
   html += '<p style="margin-top:30px">المعلمة: ' + esc(c.teacher) + '</p></div>';
   let p = $('#printArea'); if (!p) { p = document.createElement('div'); p.id = 'printArea'; document.body.appendChild(p); }
   p.innerHTML = html; setTimeout(() => print(), 200);
@@ -566,7 +572,7 @@ function drawCert(cv, bgi, logos) {
       else { x.fillStyle = '#3b2a65'; x.textAlign = 'right'; x.font = '700 38px Tajawal'; x.fillText(p.t, r, y); }
       r -= w + gap; });
     x.textAlign = 'center'; };
-  row(430, [{ t: 'يسر إدارة مدرسة' }, { pill: c.school || '', w: 360 }, { t: 'أن تتقدم بوافر الشكر والتقدير' }]);
+  row(430, [{ t: 'يسر إدارة مدرسة' }, { pill: (c.school || '').replace(/^\s*(مدرسة|مدارس)\s+/, ''), w: 360 }, { t: 'أن تتقدم بوافر الشكر والتقدير' }]);
   row(525, [{ t: 'للطالبة' }, { pill: user.name || '', w: 420 }, { t: 'بالصف' }, { pill: GN[grade] + ' الابتدائي', w: 260 }]);
   x.fillStyle = '#3b2a65'; x.font = '600 36px Tajawal';
   x.fillText('وذلك لتميّزها في منصة ' + S.name + ' وحصولها على ' + ar(points()) + ' نقطة', W / 2, 625);
