@@ -338,7 +338,7 @@ AFTER.plan = () => {
 PAGES.stories = () => {
   const vids = contentOf('video').filter(v => +v.data.grade === grade);
   return top('🎬 شروحات قصصية قصيرة — الصف ' + GN[grade])
-    + '<div class="grid big">' + G().stories.map((s, i) => '<div class="gcard tile" data-st="' + i + '"><span class="ic">' + s.scenes[0][0] + '</span><h3>' + esc(s.title) + '</h3><p>' + esc(s.lesson || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(s.scenes.length) + ' مشاهد</span><span class="tag">👏 بالتصفيق</span></div></div>').join('') + '</div>'
+    + '<div class="grid big">' + G().stories.map((s, i) => '<div class="gcard tile" data-st="' + i + '">' + (stImg(s, 0) ? '<div class="stthumb" style="background-image:url(\'' + stImg(s, 0) + '\')"><b>' + s.scenes[0][0] + '</b></div>' : '<span class="ic">' + s.scenes[0][0] + '</span>') + '<h3>' + esc(s.title) + '</h3><p>' + esc(s.lesson || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(s.scenes.length) + ' مشاهد</span><span class="tag">👏 بالتصفيق</span></div></div>').join('') + '</div>'
     + (vids.length ? '<div class="sec-title">📺 فيديوهات من المعلمة</div><div class="grid big">' + vids.map(v => '<div class="gcard"><div class="yt"><iframe src="https://www.youtube.com/embed/' + esc(ytId(v.data.url)) + '" allowfullscreen loading="lazy"></iframe></div><h3 style="margin-top:9px">' + esc(v.data.title) + '</h3></div>').join('') + '</div>' : '');
 };
 AFTER.stories = () => document.querySelectorAll('[data-st]').forEach(t => t.onclick = () => playStory(G().stories[+t.dataset.st]));
@@ -348,12 +348,16 @@ function modal(html, onClose) {
   document.body.appendChild(d); const close = () => { d.remove(); try { speechSynthesis.cancel(); } catch (e) {} onClose && onClose(); };
   d.querySelector('.x').onclick = close; d.onclick = e => { if (e.target === d) close(); }; return { el: d, close };
 }
+const stImg = (s, i) => { const sc = s.scenes[i] || []; const im = sc[2] || s.img; return im ? (/^(https?:|\.\.\/|\/)/.test(im) ? im : '../ibtidai/art/' + im) : ''; };
 function playStory(s) {
   let i = 0, timer;
   const m = modal('<h3 style="text-align:center">' + esc(s.title) + '</h3><div class="story"><div class="em"></div><div class="tx"></div></div><div class="bar"><i></i></div><div style="display:flex;gap:8px;justify-content:center;margin-top:14px"><button class="btn g sm" id="sPrev">→ السابق</button><button class="btn y sm" id="sPlay">↻ أعيدي</button><button class="btn g sm" id="sNext">التالي ←</button></div>', () => clearTimeout(timer));
   const show = () => {
     const sc = s.scenes[i]; const em = m.el.querySelector('.em'), tx = m.el.querySelector('.tx');
-    em.textContent = sc[0]; tx.textContent = sc[1]; tx.style.animation = 'none'; void tx.offsetWidth; tx.style.animation = '';
+    const im = stImg(s, i);
+    if (im) { em.innerHTML = '<div class="simg" style="background-image:url(\'' + im + '\');--ox:' + (20 + (i * 37) % 60) + '%;--oy:' + (30 + (i * 23) % 40) + '%"></div><span class="sbadge">' + sc[0] + '</span>'; em.classList.add('hasimg'); }
+    else { em.textContent = sc[0]; em.classList.remove('hasimg'); }
+    tx.textContent = sc[1]; tx.style.animation = 'none'; void tx.offsetWidth; tx.style.animation = '';
     m.el.querySelector('.bar i').style.width = ((i + 1) / s.scenes.length * 100) + '%'; say(sc[1]);
     clearTimeout(timer); timer = setTimeout(() => { if (i < s.scenes.length - 1) { i++; show(); } else finish(); }, Math.max(3600, sc[1].length * 110));
   };
