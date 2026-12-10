@@ -524,39 +524,47 @@ AFTER.cert = () => {
   confetti(60);
 };
 function drawCert(cv, bgi, logos) {
-  const x = cv.getContext('2d'), W = cv.width, H = cv.height, c = cfg(), CC = S.certColor || '#7c3aed';
-  if (bgi) { const k = Math.max(W / bgi.naturalWidth, H / bgi.naturalHeight), w = bgi.naturalWidth * k, h = bgi.naturalHeight * k; x.drawImage(bgi, (W - w) / 2, (H - h) / 2, w, h); }
-  else { x.fillStyle = '#fff8e8'; x.fillRect(0, 0, W, H); }
+  const x = cv.getContext('2d'), W = cv.width, H = cv.height, c = cfg(), CC = '#5b3f8c';
+  x.fillStyle = '#ffffff'; x.fillRect(0, 0, W, H);
+  // أشكال هندسية ملونة على الجانبين (نمط الشهادة)
+  const COLS = ['#f4a7c6', '#e8559a', '#8e5bb5', '#5b3f8c', '#27a69a', '#7fd1c7', '#ffc94d', '#f7a531', '#b9a3e0'];
+  let sd = 7; const rnd = () => (sd = (sd * 9301 + 49297) % 233280) / 233280;
+  const tri = (pts, col, al) => { x.globalAlpha = al; x.fillStyle = col; x.beginPath(); x.moveTo(pts[0], pts[1]); for (let i = 2; i < pts.length; i += 2) x.lineTo(pts[i], pts[i + 1]); x.closePath(); x.fill(); x.globalAlpha = 1; };
+  [0, 1].forEach(side => { const X = v => side ? W - v : v;
+    for (let y = -60; y < H + 60; y += 95) {
+      const w1 = 110 + rnd() * 120, w2 = 50 + rnd() * 90;
+      tri([X(0), y, X(w1), y + 60 + rnd() * 80, X(0), y + 200 + rnd() * 60], COLS[(rnd() * COLS.length) | 0], .92);
+      tri([X(w2 * .4), y + 40, X(w2 + 80), y + 150, X(10), y + 230], COLS[(rnd() * COLS.length) | 0], .55);
+      if (rnd() > .55) { const cx = 200 + rnd() * 50, cy = y + rnd() * 90; tri([X(cx), cy, X(cx + 40 + rnd() * 30), cy + 30, X(cx + 10), cy + 70], COLS[(rnd() * COLS.length) | 0], .8); }
+    } });
   const rr = (X, Y, w, h, r) => { x.beginPath(); x.moveTo(X + r, Y); x.arcTo(X + w, Y, X + w, Y + h, r); x.arcTo(X + w, Y + h, X, Y + h, r); x.arcTo(X, Y + h, X, Y, r); x.arcTo(X, Y, X + w, Y, r); x.closePath(); };
-  x.save(); x.shadowColor = 'rgba(0,0,0,.35)'; x.shadowBlur = 40; rr(110, 80, W - 220, H - 160, 46); x.fillStyle = 'rgba(255,253,246,.92)'; x.fill(); x.restore();
-  rr(110, 80, W - 220, H - 160, 46); x.strokeStyle = '#d4a017'; x.lineWidth = 10; x.stroke();
-  rr(136, 106, W - 272, H - 212, 34); x.strokeStyle = CC; x.lineWidth = 3; x.stroke();
-  // الشعارات: وزارة التعليم (يمين) — رؤية ٢٠٣٠ (وسط) — مدرستي (يسار)
-  const LH = 125, pos = [W - 340, W / 2, 340];
-  (logos || []).forEach((lg, i) => { if (!lg) return; const lw = lg.naturalWidth / lg.naturalHeight * LH; x.drawImage(lg, pos[i] - lw / 2, 135, lw, LH); });
+  // الشعارات أعلى الوسط: وزارة التعليم — رؤية ٢٠٣٠ — مدرستي
+  const LH = 110, ls = (logos || []).filter(Boolean), lws = ls.map(l => l.naturalWidth / l.naturalHeight * LH), gapL = 50;
+  let lx = W / 2 + (lws.reduce((p, q) => p + q, 0) + gapL * (ls.length - 1)) / 2;
+  ls.forEach((lg, i) => { lx -= lws[i]; x.drawImage(lg, lx, 60, lws[i], LH); lx -= gapL; });
   x.direction = 'rtl'; x.textAlign = 'center'; x.textBaseline = 'alphabetic';
-  x.font = '900 96px Tajawal'; x.fillStyle = CC; x.fillText('شهادة شكر وتقدير', W / 2, 355);
+  x.font = '900 110px Tajawal'; x.fillStyle = CC; x.save(); x.shadowColor = 'rgba(91,63,140,.25)'; x.shadowOffsetY = 5; x.fillText('شهادة شكر وتقدير', W / 2, 320); x.restore();
   // سطر فيه نص وخانات (تظهر فارغة إذا لم تُضف البيانات)
   const row = (y, parts) => {
     x.font = '700 38px Tajawal';
     const ws = parts.map(p => p.pill != null ? p.w : x.measureText(p.t).width), gap = 18, tot = ws.reduce((a, b) => a + b, 0) + gap * (parts.length - 1);
     let r = W / 2 + tot / 2;
     parts.forEach((p, i) => { const w = ws[i];
-      if (p.pill != null) { rr(r - w, y - 40, w, 56, 28); x.fillStyle = CC; x.globalAlpha = .85; x.fill(); x.globalAlpha = 1;
+      if (p.pill != null) { rr(r - w, y - 40, w, 56, 28); x.fillStyle = '#6aab92'; x.fill();
         if (p.pill) { x.fillStyle = '#fff'; x.textAlign = 'center'; let fs = 36; do { x.font = '800 ' + fs + 'px Tajawal'; fs -= 2; } while (x.measureText(p.pill).width > w - 30 && fs > 20); x.fillText(p.pill, r - w / 2, y); } }
       else { x.fillStyle = '#3b2a65'; x.textAlign = 'right'; x.font = '700 38px Tajawal'; x.fillText(p.t, r, y); }
       r -= w + gap; });
     x.textAlign = 'center'; };
-  row(445, [{ t: 'يسر إدارة مدرسة' }, { pill: c.school || '', w: 420 }, { t: 'أن تتقدم بوافر الشكر والتقدير' }]);
-  row(535, [{ t: 'للطالبة' }, { pill: user.name || '', w: 460 }, { t: 'بالصف' }, { pill: GN[grade] + ' الابتدائي', w: 260 }]);
+  row(430, [{ t: 'يسر إدارة مدرسة' }, { pill: c.school || '', w: 360 }, { t: 'أن تتقدم بوافر الشكر والتقدير' }]);
+  row(525, [{ t: 'للطالبة' }, { pill: user.name || '', w: 420 }, { t: 'بالصف' }, { pill: GN[grade] + ' الابتدائي', w: 260 }]);
   x.fillStyle = '#3b2a65'; x.font = '600 36px Tajawal';
   x.fillText('وذلك لتميّزها في منصة ' + S.name + ' وحصولها على ' + ar(points()) + ' نقطة', W / 2, 625);
   x.fillText('مع تمنياتنا لها بدوام التوفيق والنجاح', W / 2, 680);
   // التوقيعات
-  [[W - 400, 'المعلمة', c.teacher], [400, 'مديرة المدرسة', c.principal]].forEach(([sx, lb, nm]) => {
+  [[W - 460, 'المعلمة', c.teacher], [460, 'مديرة المدرسة', c.principal]].forEach(([sx, lb, nm]) => {
     x.fillStyle = '#3b2a65'; x.font = '800 36px Tajawal'; x.fillText(lb, sx, 800);
-    x.strokeStyle = CC; x.lineWidth = 4; x.beginPath(); x.moveTo(sx - 140, 822); x.lineTo(sx + 140, 822); x.stroke();
-    if (nm) { x.font = '700 36px Tajawal'; x.fillStyle = '#7c2d12'; x.fillText(nm, sx, 880); } });
+    x.strokeStyle = '#7a5aa8'; x.lineWidth = 5; x.beginPath(); x.moveTo(sx - 140, 822); x.lineTo(sx + 140, 822); x.stroke();
+    if (nm) { x.font = '700 38px Tajawal'; x.fillStyle = '#3b2a65'; x.fillText(nm, sx, 880); } });
   x.font = '500 28px Tajawal'; x.fillStyle = '#6b5b8a'; x.fillText(new Date().toLocaleDateString('ar-SA', { year: 'numeric', month: 'long', day: 'numeric' }), W / 2, 950);
 }
 
