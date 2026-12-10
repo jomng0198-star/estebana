@@ -125,7 +125,7 @@ ADV.treasure = { icon: '🏴‍☠️', drift: ['🫧','🪙','☁️'], name: '
 
 /* ٣) مغامرة المفاتيح — السنجوب المستكشف يجمع ٥ مفاتيح (مشهد مرسوم) */
 ADV.keys = { icon: '🗝️', drift: ['🍃','🦋','🌸'], name: 'مغامرة المفاتيح', desc: 'اجمعي المفاتيح الملونة مع السنجوب المستكشف', dom: true, start(c) {
-  c.setBg(ART + 'squirrel.jpg'); c.sparkle(34);
+  c.setBg(ART + 'squirrel_bg.jpg'); c.sparkle(34); setTimeout(() => c.hero(ART + 'squirrel_sprite.png', [364, 128, 719, 675]), 60);
   const COL = ['#ff4d6d', '#38b000', '#ffbe0b', '#3a86ff', '#9b5de5'], qs = c.questions(5); let k = 0, got = 0;
   c.ui.innerHTML = '<div class="as-title">🐿️ رحلة سنجوب المستكشف</div><div class="keybar">' + COL.map(col => '<span style="color:' + col + '">🗝️</span>').join('') + '</div>';
   const slots = c.ui.querySelectorAll('.keybar span');
@@ -133,7 +133,7 @@ ADV.keys = { icon: '🗝️', drift: ['🍃','🦋','🌸'], name: 'مغامرة
     if (k >= 5) { c.setBg(ART + 'keys_end.jpg'); c.sparkle(30); c.ui.querySelector('.as-title').textContent = '🏡 انفتح باب بيت الشجرة!'; c.confetti(120); return c.finish('🗝️ جمعتم المفاتيح وفتحتم بيت الشجرة! أحسنتم'); }
     c.ask(qs[k], ok => { if (ok) { const sl = slots[got]; const f = document.createElement('div'); f.className = 'flykey'; f.textContent = '🗝️'; f.style.left = '45%'; f.style.top = '45%'; c.ui.appendChild(f);
         requestAnimationFrame(() => { const r = sl.getBoundingClientRect(), R = c.ui.getBoundingClientRect(); f.style.left = (r.left - R.left) + 'px'; f.style.top = (r.top - R.top) + 'px'; f.style.fontSize = '34px'; });
-        setTimeout(() => { f.remove(); sl.classList.add('got'); }, 1000); got++; }
+        setTimeout(() => { f.remove(); sl.classList.add('got'); }, 1000); got++; c.heroWalk && c.heroWalk(got * 26, 900); }
       k++; setTimeout(step, 1100); });
   };
   c.intro('🐿️ ساعدي السنجوب المستكشف في جمع المفاتيح الملونة لفتح بيت الشجرة!', step);
@@ -154,7 +154,7 @@ ADV.space = { icon: '🚀', drift: ['⭐','🌟','☄️'], name: 'مهمة ال
     c.ui.querySelectorAll('.planet').forEach(b => b.onclick = () => { if (c.locked || b.disabled) return; c.lock();
       c.ask(qs[+b.dataset.i], ok => { b.disabled = true; b.classList.add(ok ? 'ok' : 'no'); if (ok) c.confetti(40);
         done++; if (done >= PL.length) { window.removeEventListener('resize', place);
-          setTimeout(() => { c.setBg(ART + 'cockpit.jpg'); c.ui.innerHTML = '<div class="travel">🌍 عدنا إلى الأرض بنجاح!</div>'; c.confetti(150); c.finish('🌍 أنهت الرائدات المهمة وعدن إلى الأرض! أحسنتن'); }, 900);
+          setTimeout(() => { c.setBg(ART + 'earth.jpg'); c.ui.innerHTML = '<div class="as-title">🌍 عدنا إلى الأرض بنجاح!</div>'; c.confetti(150); c.finish('🌍 أنهت الرائدات المهمة وعدن إلى الأرض! أحسنتن'); }, 900);
         } else c.unlock(); }); }); };
   c.intro('🚀 مهمتنا اليوم: زيارة الكواكب! استعدي للإطلاق… ٣، ٢، ١', () => { c.say('ثلاثة، اثنان، واحد، انطلاق!');
     const im = c.stage.querySelector('.as-img:last-child'); im.classList.remove('in'); void im.offsetWidth; im.classList.add('launch', 'in');
