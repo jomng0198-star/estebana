@@ -311,3 +311,15 @@ textarea.fld{min-height:90px;resize:vertical}
 .fic2.i3d img{width:100%;height:100%;object-fit:contain;filter:drop-shadow(0 8px 10px rgba(0,0,0,.35));animation:icWiggle 3.6s ease-in-out infinite;animation-delay:var(--d)}
 .tile:hover .fic2.i3d img{animation:icSpin .6s ease}
 .nav i img.nimg{width:24px;height:24px;object-fit:contain;vertical-align:middle;filter:drop-shadow(0 2px 3px rgba(0,0,0,.35))}
+
+/* حركة الألعاب والمراحل */
+#advStage.bumpok .as-bg{animation:hopScene .55s cubic-bezier(.3,1.6,.5,1)}
+#advStage.bumpno .as-bg{animation:shakeScene .45s ease}
+@keyframes hopScene{40%{transform:translateY(-18px) scale(1.02)}100%{transform:none}}
+@keyframes shakeScene{20%{transform:translateX(-14px)}40%{transform:translateX(12px)}60%{transform:translateX(-8px)}80%{transform:translateX(5px)}100%{transform:none}}
+.drift{position:absolute;top:-8%;opacity:.85;animation:driftDown linear infinite;filter:drop-shadow(0 3px 4px #0006);pointer-events:none}
+@keyframes driftDown{0%{transform:translate(0,0) rotate(0)}50%{transform:translate(40px,55vh) rotate(160deg)}100%{transform:translate(-20px,115vh) rotate(320deg)}}
+.lvlgo{position:absolute;inset:0;z-index:30;display:grid;place-items:center;background:radial-gradient(circle,#0000 30%,#000a);pointer-events:none;animation:fadeOut 1.6s forwards}
+.lvlgo b{font:900 clamp(44px,8vw,96px) Tajawal,sans-serif;color:#ffd84d;text-shadow:0 6px 0 #6b3f1a,0 0 40px #ffb300;animation:lvlPop 1s cubic-bezier(.2,1.6,.4,1)}
+@keyframes lvlPop{0%{transform:scale(.2) rotate(-10deg);opacity:0}100%{transform:none;opacity:1}}
+@keyframes fadeOut{0%,70%{opacity:1}100%{opacity:0}}

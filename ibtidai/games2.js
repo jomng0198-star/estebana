@@ -96,7 +96,7 @@ const ADV = {};
 const ART = '../ibtidai/art/';
 
 /* ١) جزيرة الصناديق — ثعلب الغابة و١٢ صندوقاً خشبياً (مشهد مرسوم) */
-ADV.crates = { icon: '📦', name: 'جزيرة الصناديق', desc: 'اختاري صندوقاً وأجيبي لتكسبي الفاكهة', dom: true, start(c) {
+ADV.crates = { icon: '📦', drift: ['🍃','🦋','🍂'], name: 'جزيرة الصناديق', desc: 'اختاري صندوقاً وأجيبي لتكسبي الفاكهة', dom: true, start(c) {
   c.setBg(ART + 'fox.jpg'); c.sparkle(26);
   const qs = c.questions(12); let opened = 0;
   c.ui.innerHTML = '<div class="as-title">🦊 لعبة الصناديق</div><div class="crates">' + Array.from({ length: 12 }, (_, i) => '<button class="crate" data-i="' + i + '">' + (i + 1).toLocaleString('ar-EG') + '</button>').join('') + '</div>';
@@ -111,7 +111,7 @@ ADV.crates = { icon: '📦', name: 'جزيرة الصناديق', desc: 'اخت�
 } };
 
 /* ٢) رحلة الكنز — الدب القرصان من السفينة إلى الغابة ثم الثلج حتى الكنز (مشاهد مرسومة) */
-ADV.treasure = { icon: '🏴‍☠️', name: 'رحلة الكنز', desc: 'ساعدي الدب القرصان في الوصول إلى الكنز', dom: true, start(c) {
+ADV.treasure = { icon: '🏴‍☠️', drift: ['🫧','🪙','☁️'], name: 'رحلة الكنز', desc: 'ساعدي الدب القرصان في الوصول إلى الكنز', dom: true, start(c) {
   const SC = [['bear_ship.jpg', '⛵ على متن السفينة'], ['bear_jungle.jpg', '🌴 في الغابة الاستوائية'], ['bear_snow.jpg', '❄️ في الجبال الثلجية'], ['bear_beach.jpg', '🏖️ على شاطئ الجزيرة'], ['bear_jungle.jpg', '🦜 عبر الغابة من جديد'], ['bear_beach.jpg', '🏝️ قرب مكان الكنز']];
   const qs = c.questions(SC.length); let k = 0;
   c.setBg(ART + 'bear_ship.jpg'); c.sparkle(20);
@@ -124,7 +124,7 @@ ADV.treasure = { icon: '🏴‍☠️', name: 'رحلة الكنز', desc: 'سا
 } };
 
 /* ٣) مغامرة المفاتيح — السنجوب المستكشف يجمع ٥ مفاتيح (مشهد مرسوم) */
-ADV.keys = { icon: '🗝️', name: 'مغامرة المفاتيح', desc: 'اجمعي المفاتيح الملونة مع السنجوب المستكشف', dom: true, start(c) {
+ADV.keys = { icon: '🗝️', drift: ['🍃','🦋','🌸'], name: 'مغامرة المفاتيح', desc: 'اجمعي المفاتيح الملونة مع السنجوب المستكشف', dom: true, start(c) {
   c.setBg(ART + 'squirrel.jpg'); c.sparkle(34);
   const COL = ['#ff4d6d', '#38b000', '#ffbe0b', '#3a86ff', '#9b5de5'], qs = c.questions(5); let k = 0, got = 0;
   c.ui.innerHTML = '<div class="as-title">🐿️ رحلة سنجوب المستكشف</div><div class="keybar">' + COL.map(col => '<span style="color:' + col + '">🗝️</span>').join('') + '</div>';
@@ -140,7 +140,7 @@ ADV.keys = { icon: '🗝️', name: 'مغامرة المفاتيح', desc: 'اج
 } };
 
 /* ٤) مهمة الفضاء — الإطلاق ثم قمرة القيادة ثم خريطة الكواكب (مشاهد مرسومة) */
-ADV.space = { icon: '🚀', name: 'مهمة الفضاء', desc: 'انطلقي بالصاروخ وزوري الكواكب', dom: true, start(c) {
+ADV.space = { icon: '🚀', drift: ['⭐','🌟','☄️'], name: 'مهمة الفضاء', desc: 'انطلقي بالصاروخ وزوري الكواكب', dom: true, start(c) {
   // مواقع الكواكب داخل الرسمة (نسبة من ١٦٠٠×٩٠٠)
   const PL = [[.096, .77, 'القمر الذهبي'], [.178, .364, 'الكوكب الأحمر'], [.403, .194, 'كوكب الحلقات'], [.52, .603, 'الكوكب الجليدي'], [.693, .31, 'الكوكب الأخضر'], [.903, .484, 'الكوكب البنفسجي']];
   const qs = c.questions(PL.length); let done = 0;
@@ -162,7 +162,7 @@ ADV.space = { icon: '🚀', name: 'مهمة الفضاء', desc: 'انطلقي �
 } };
 
 /* ٥) قفز البراميل — الضفدع يقفز على البراميل لعبور النهر (مشهد مرسوم) */
-ADV.river = { icon: '🐸', name: 'قفز البراميل', desc: 'أجيبي لتقفزي على البراميل وتعبري النهر', dom: true, start(c) {
+ADV.river = { icon: '🐸', drift: ['🫧','🦋','🍃'], name: 'قفز البراميل', desc: 'أجيبي لتقفزي على البراميل وتعبري النهر', dom: true, start(c) {
   const BR = [[.113, .52], [.283, .54], [.483, .57], [.70, .58], [.897, .56]];
   const qs = c.questions(BR.length); let k = 0;
   c.setBg(ART + 'frog.jpg', 'still'); c.sparkle(24);

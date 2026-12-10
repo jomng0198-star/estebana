@@ -773,16 +773,17 @@ function buildGame(el) {
 
   let mode = 'blocks', lvl = 1, score = 0, hearts = 3, qi = 0, qs = [], busy = false, tt = 0, cur = null;
   const LV = 5, PER = 5;
-  const hud = () => { $('#gL').textContent = adv ? '🎮 ' + adv.name : '🏁 المستوى ' + ar(lvl) + '/' + ar(LV); $('#gS').textContent = '⭐ ' + ar(score); $('#gH').textContent = '❤️'.repeat(hearts) || '💔'; };
+  const hud = () => { $('#gL').textContent = adv ? '🎮 ' + adv.name + ' — المرحلة ' + ar(adv.level || 1) + '/' + ar(3) : '🏁 المستوى ' + ar(lvl) + '/' + ar(LV); $('#gS').textContent = '⭐ ' + ar(score); $('#gH').textContent = '❤️'.repeat(hearts) || '💔'; };
   function clear() { objs.forEach(o => sc.remove(o)); objs.length = 0; $('#crush').innerHTML = ''; $('#crush').style.display = 'none'; advClear(); }
   /* ---- محرك ألعاب المغامرات ---- */
   let adv = null;
   function advClear() { if (!adv) return; sc.remove(adv.root); adv = null; $('#wq').innerHTML = ''; const st = $('#advStage'); if (st) st.remove(); sc.background = new THREE.Color(sky); sc.fog.color = new THREE.Color(sky); clouds.forEach(c => c.visible = true); }
-  function advStart(key) {
-    clear(); const G0 = window.ADVENTURES[key]; ground.visible = deco.visible = pitch.visible = false; clouds.forEach(c => c.visible = key !== 'space');
+  const ALV = 3;
+  function advStart(key, level) {
+    level = level || 1; clear(); const G0 = window.ADVENTURES[key]; ground.visible = deco.visible = pitch.visible = false; clouds.forEach(c => c.visible = key !== 'space');
     const root = new THREE.Group(); sc.add(root); const anims = [], picks = [], tweens = [];
     const pool = G().questions.concat(G().sheets.fill);
-    const c = adv = { root, anims, picks, tweens, cam, locked: true, name: G0.name,
+    const c = adv = { root, anims, picks, tweens, cam, locked: true, name: G0.name, level,
       questions: n => { let a = []; while (a.length < n) a = a.concat(shuffle(pool)); return a.slice(0, n); },
       shuffle, say, confetti, setSky: col => { sc.background = new THREE.Color(col); sc.fog.color = new THREE.Color(col); },
       anim: (fn) => anims.push(fn), pick: o => picks.push(o), lock: () => c.locked = true, unlock: () => c.locked = false, alive: () => hearts > 0,
@@ -793,14 +794,17 @@ function buildGame(el) {
       showQ: t => { $('#gQ').style.display = ''; $('#gQ').textContent = '❓ ' + t; },
       right: () => { score += 10; addPoints(2); cheer(); hud(); },
       wrong: () => { hearts--; beep(false); hud(); say('حاولي مرة أخرى'); if (hearts <= 0) setTimeout(() => over(false), 600); },
-      intro: (text, cb) => { msg('<div style="font-size:60px">' + G0.icon + '</div><h2>' + G0.name + '</h2><p style="font-size:17px;line-height:1.8">' + esc(text) + '</p><br><button class="btn y" id="gGo">ابدئي ▶</button>'); say(text.replace(/[^\u0600-\u06FF\s،!؟]/g, ''));
+      intro: (text, cb) => { if (level > 1) { c.locked = false; setTimeout(() => cb && cb(), 1500); return; } msg('<div style="font-size:60px">' + G0.icon + '</div><h2>' + G0.name + '</h2><p style="font-size:17px;line-height:1.8">' + esc(text) + '</p><br><button class="btn y" id="gGo">ابدئي ▶</button>'); say(text.replace(/[^\u0600-\u06FF\s،!؟]/g, ''));
         $('#gGo').onclick = () => { $('#gM').innerHTML = ''; c.locked = false; cb && cb(); }; },
-      ask: (it, cb) => { $('#gQ').style.display = 'none'; const correct = it[1][it[2]], opts = shuffle(it[1].slice());
+      ask: (it, cb) => { $('#gQ').style.display = 'none'; c.pan && c.pan(); const correct = it[1][it[2]], opts = shuffle(it[1].slice());
         $('#wq').innerHTML = '<div class="wsign"><div class="wq-q">' + esc(it[0]) + '</div><div class="wq-o">' + opts.map((o, i) => '<button class="wplank" data-i="' + i + '">' + ar(i + 1) + ') ' + esc(o) + '</button>').join('') + '</div></div>';
         $('#wq').querySelectorAll('.wplank').forEach(b => b.onclick = () => { const ok = opts[+b.dataset.i] === correct; $('#wq').querySelectorAll('.wplank').forEach(x => { x.disabled = true; if (opts[+x.dataset.i] === correct) x.classList.add('ok'); }); if (!ok) b.classList.add('no');
-          if (ok) c.right(); else c.wrong();
+          if (ok) { c.right(); c.bump && c.bump(true); } else { c.wrong(); c.bump && c.bump(false); }
           setTimeout(() => { $('#wq').innerHTML = ''; if (hearts > 0) cb(ok); }, ok ? 1100 : 1500); }); },
-      finish: text => { c.locked = true; $('#gQ').style.display = 'none'; const st = hearts === 3 ? 3 : hearts === 2 ? 2 : 1; done('game'); track('game', 'لعبة', G0.name + ' — الصف ' + GN[grade], score, { stars: st });
+      finish: text => { c.locked = true; $('#gQ').style.display = 'none';
+        if (level < ALV) { addPoints(5); setTimeout(() => { confetti(100); applause(2.2);
+          msg('<div style="font-size:60px">🎉</div><h2>أنهيتِ المرحلة ' + ar(level) + '!</h2><div class="stars">' + '⭐'.repeat(level) + '☆'.repeat(ALV - level) + '</div><p>نقاطك: ' + ar(score) + '</p><br><button class="btn y" id="gNext">المرحلة ' + ar(level + 1) + ' 🔓 ▶</button>');
+          $('#gNext').onclick = () => { $('#gM').innerHTML = ''; const f = document.createElement('div'); f.className = 'lvlgo'; f.innerHTML = '<b>المرحلة ' + ar(level + 1) + '</b>'; el.appendChild(f); setTimeout(() => f.remove(), 1600); advStart(key, level + 1); hud(); }; }, 1800); return; } const st = hearts === 3 ? 3 : hearts === 2 ? 2 : 1; done('game'); track('game', 'لعبة', G0.name + ' — الصف ' + GN[grade], score, { stars: st });
         setTimeout(() => { confetti(120); applause(3); say(text.replace(/[^\u0600-\u06FF\s،!؟]/g, ''));
           msg('<div style="font-size:64px">🏆</div><h2>' + esc(text) + '</h2><div class="stars">' + '⭐'.repeat(st) + '☆'.repeat(3 - st) + '</div><p>نقاطك: ' + ar(score) + '</p><br><div style="display:flex;gap:8px;justify-content:center;flex-wrap:wrap"><button class="btn y" id="gAgain">🔁 العبي من جديد</button><button class="btn p" id="gOther">🎮 لعبة أخرى</button></div>');
           $('#gAgain').onclick = () => start(key); $('#gOther').onclick = menu; }, 2200); },
@@ -809,6 +813,9 @@ function buildGame(el) {
     if (G0.dom) { const st = document.createElement('div'); st.id = 'advStage'; st.innerHTML = '<div class="as-bg"></div><div class="as-fx"></div><div class="as-ui"></div>'; el.insertBefore(st, $('#gQ'));
       c.stage = st; c.ui = st.querySelector('.as-ui');
       c.setBg = (src, fx) => { const bg = st.querySelector('.as-bg'); const n = document.createElement('div'); n.className = 'as-img ' + (fx || ''); n.style.backgroundImage = 'url(' + src + ')'; bg.appendChild(n); requestAnimationFrame(() => n.classList.add('in')); setTimeout(() => { while (bg.children.length > 1) bg.firstChild.remove(); }, 1200); };
+      c.pan = () => { const im = st.querySelector('.as-img:last-child'); if (!im || im.classList.contains('still')) return; const z = 1.12 + Math.random() * .12, ox = 20 + Math.random() * 60, oy = 25 + Math.random() * 50; im.style.animation = 'none'; im.style.transformOrigin = ox + '% ' + oy + '%'; im.style.transition = 'transform 1.6s cubic-bezier(.4,0,.2,1)'; im.style.transform = 'scale(' + z + ')'; };
+      c.bump = ok => { st.classList.remove('bumpok', 'bumpno'); void st.offsetWidth; st.classList.add(ok ? 'bumpok' : 'bumpno'); };
+      { const fx = st.querySelector('.as-fx'), E = G0.drift || ['✨']; for (let i = 0; i < 10; i++) { const d = document.createElement('b'); d.className = 'drift'; d.textContent = E[i % E.length]; d.style.left = Math.random() * 100 + '%'; d.style.animationDuration = 9 + Math.random() * 8 + 's'; d.style.animationDelay = -Math.random() * 12 + 's'; d.style.fontSize = 18 + Math.random() * 18 + 'px'; fx.appendChild(d); } }
       c.sparkle = n => { const fx = st.querySelector('.as-fx'); for (let i = 0; i < (n || 30); i++) { const d = document.createElement('i'); d.style.left = Math.random() * 100 + '%'; d.style.top = Math.random() * 100 + '%'; d.style.animationDelay = Math.random() * 3 + 's'; fx.appendChild(d); } }; }
     G0.start(c);
   }
