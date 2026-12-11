@@ -22,6 +22,7 @@ input,textarea{font:inherit;font-size:16px}
 .wrap{position:relative;z-index:1}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
+<style>.photo,.L3 .photo{height:auto!important;width:100%;aspect-ratio:900/1102;background-size:100% 100%!important}.photo::after{background:linear-gradient(180deg,transparent 94%,var(--card))!important}.L3 .hbody{margin:12px!important}.hflag{top:14px!important;bottom:auto!important}</style>
 </head>
 <body>
 <svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="saflag" viewBox="0 0 640 480">
@@ -89,7 +90,7 @@ input,textarea{font:inherit;font-size:16px}
 <!-- ===== الرئيسية ===== -->
 <style>
 .hero{position:relative;overflow:hidden;border-radius:var(--r);border:1px solid var(--line);background:var(--card)}
-.photo{position:relative;height:300px;background-size:cover;background-position:center 30%}.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--card))}.L3 .photo{height:340px}.hflag{position:absolute;bottom:22px;inset-inline-start:16px;width:66px;height:50px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:2}
+.photo{position:relative;height:300px;background-size:cover;background-position:center top}.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--card))}.L3 .photo{height:340px}.hflag{position:absolute;bottom:22px;inset-inline-start:16px;width:66px;height:50px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:2}
 .flagw{transform-origin:0 50%;animation:wave 3.2s ease-in-out infinite}
 @keyframes wave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-4deg) scaleX(.95)}}
 .hbody{padding:16px}
@@ -124,7 +125,7 @@ input,textarea{font:inherit;font-size:16px}
 </style>
 <section class="view on L2" id="v-home">
   <div class="hero">
-    <div class="photo" style="background-image:url(../kings.jpg)"><svg class="hflag flagw" viewBox="0 0 640 480"><use href="#saflag"/></svg></div>
+    <div class="photo" style="background-image:url(../img/h9.jpg)"><svg class="hflag flagw" viewBox="0 0 640 480"><use href="#saflag"/></svg></div>
     <button class="kings k3" id="kingsBox" aria-label="إضافة صورة الملوك"><span class="kph">اضغط لإضافة<br>صورة الملوك</span></button>
     <div class="hbody">
       <span class="tag">مبادرة مدرسية تفاعلية</span>
@@ -292,7 +293,7 @@ input,textarea{font:inherit;font-size:16px}
 
 <script>
 {
-const T={"id": "v08", "name": "النسخة 8 — سماوي", "v": {"bg": "#eaf3f1", "card": "#ffffff", "card2": "#ffffffee", "ink": "#14302a", "title": "#0b5d3a", "acc": "#c69a3a", "acc2": "#0b6e8a", "pri": "#0d7a4c", "mut": "#657a76", "accink": "#1a1406", "accsh": "#c69a3a55", "priink": "#ffffff", "line": "#ccd8d5", "line2": "#aebcb9", "chip": "#dbe5e3", "topbg": "#eaf3f1e6", "inbg": "#ffffff", "tagbg": "#c69a3a26", "tagink": "#8b6c29", "ok": "#22a35a", "okbg": "#e3f5ea", "okink": "#14302a", "okt": "#15803d", "no": "#e5484d", "nobg": "#e5484d26", "cbg": "#ffffff", "cink": "#2a2a22", "cacc": "#876927", "cband": "#0b4f3a", "cbandink": "#ffffff", "pole": "#c69a3a", "sh": "0 8px 22px rgba(30,40,30,.10)", "r": "24px", "rb": "20px", "patop": ".14", "ft": "\"Tajawal\"", "fb": "\"Tajawal\""}, "pat": 2, "ftName": "Tajawal", "fbName": "Tajawal", "photo": "../kings.jpg", "pal": "سماوي", "font": "Tajawal"};
+const T={"id": "v08", "name": "النسخة 8 — سماوي", "v": {"bg": "#eaf3f1", "card": "#ffffff", "card2": "#ffffffee", "ink": "#14302a", "title": "#0b5d3a", "acc": "#c69a3a", "acc2": "#0b6e8a", "pri": "#0d7a4c", "mut": "#657a76", "accink": "#1a1406", "accsh": "#c69a3a55", "priink": "#ffffff", "line": "#ccd8d5", "line2": "#aebcb9", "chip": "#dbe5e3", "topbg": "#eaf3f1e6", "inbg": "#ffffff", "tagbg": "#c69a3a26", "tagink": "#8b6c29", "ok": "#22a35a", "okbg": "#e3f5ea", "okink": "#14302a", "okt": "#15803d", "no": "#e5484d", "nobg": "#e5484d26", "cbg": "#ffffff", "cink": "#2a2a22", "cacc": "#876927", "cband": "#0b4f3a", "cbandink": "#ffffff", "pole": "#c69a3a", "sh": "0 8px 22px rgba(30,40,30,.10)", "r": "24px", "rb": "20px", "patop": ".14", "ft": "\"Tajawal\"", "fb": "\"Tajawal\""}, "pat": 2, "ftName": "Tajawal", "fbName": "Tajawal", "photo": "h9.jpg", "pal": "سماوي", "font": "Tajawal"};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const KEY='yamal_'+T.id+'_';
