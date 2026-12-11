@@ -1,0 +1,482 @@
+<!DOCTYPE html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<title>يامال العز — النسخة 16 — خزامى</title>
+<meta name="claude:search" content="تطبيق مبادرة مدرسية تفاعلية بعنوان يامال العز بثيم سعودي ومقاس جوال. يمر الطالب بأربع محطات أسئلة عن الوفاء والانتماء ثم يحصل على شهادة فخر واعتزاز باسمه. يتضمن العلم السعودي ونشيدا صوتيا ورسائل شكر لحماة الوطن.">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: فخر وطني دافئ — IDEA: بطاقة مبادرة مدرسية رسمية — PICTURE: مشهد سعودي مرسوم مع علم يرفرف وإطار صورة الملوك
+   COLOUR/TYPE: من إعدادات النسخة — LAYOUT: عمود جوال واحد بعرض 480 بكسل كحد أقصى */
+:root{--bg:#151018;--card:#28202e;--card2:#28202eee;--ink:#f3eef6;--title:#ffffff;--acc:#d8b46a;--acc2:#e9cf96;--pri:#2c8c5c;--mut:#a19ca5;--accink:#1a1406;--accsh:#d8b46a55;--priink:#ffffff;--line:#3a343e;--line2:#58525c;--chip:#2b252f;--topbg:#151018e6;--inbg:#352d3b;--tagbg:#d8b46a26;--tagink:#d8b46a;--ok:#22a35a;--okbg:#1f8a5533;--okink:#f3eef6;--okt:#3ccf7a;--no:#e5484d;--nobg:#e5484d26;--cbg:#fcf9f3;--cink:#2a2a22;--cacc:#937a48;--cband:#2a1f33;--cbandink:#ffffff;--pole:#d8b46a;--sh:0 10px 28px rgba(0,0,0,.28);--r:18px;--rb:14px;--patop:.10;--ft:"Tajawal";--fb:"Tajawal"}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{margin:0}
+body{background:var(--bg);color:var(--ink);font:16px/1.6 var(--fb),system-ui,sans-serif;overflow-x:clip;min-height:100vh}
+.app{max-width:480px;margin:0 auto;min-height:100vh;position:relative;background:var(--bg);padding-bottom:calc(84px + env(safe-area-inset-bottom));box-shadow:0 0 60px rgba(0,0,0,.25)}
+h1,h2,h3,.ft{font-family:var(--ft),var(--fb),sans-serif;font-weight:800;margin:0;line-height:1.15}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none}
+input,textarea{font:inherit;font-size:16px}
+.pat{position:fixed;inset:0;max-width:480px;margin:0 auto;pointer-events:none;opacity:var(--patop);z-index:0}
+.wrap{position:relative;z-index:1}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs><symbol id="saflag" viewBox="0 0 640 480">
+  <defs>
+    <clipPath id="saclip">
+      <path fill-opacity=".7" d="M-85.3 0h682.6v512H-85.3z"/>
+    </clipPath>
+  </defs>
+  <g fill-rule="evenodd" clip-path="url(#saclip)" transform="translate(80)scale(.9375)">
+    <path fill="#165d31" d="M-128 0h768v512h-768z"/>
+    <path fill="#fff" d="M65.5 145.1c-.8 12-2 33 8.3 35.2 12.3 1.2 5.5-20.8 10-24.8.8-2 2.3-2 2.4.5v18.7c0 6 4 7.8 7 9 3.2-.2 5.4 0 6.6 3l1.6 32.3s7.4 2.2 7.8-18.1c.3-12-2.4-21.9-.8-24.2 0-2.3 3-2.4 5-1.3 3.2 2.2 4.6 5 9.6 4 7.6-2.2 12.2-5.9 12.3-11.7a47 47 0 0 0-3.5-16.6c.4-1-1.4-3.7-1-4.7 1.3 2.2 3.4 2 3.8 0-1.3-4.2-3.3-8.3-6.5-10-2.7-2.4-6.7-2-8 3-.8 5.7 2 12.4 6.1 18 .9 2.1 2.1 5.7 1.6 8.9q-3.4 1.8-6.3-1.2s-6-4.5-6-5.6c1.6-10.2.3-11.4-.6-14.3-.6-3.9-2.5-5.2-4-7.8-1.5-1.6-3.5-1.6-4.5 0-2.7 4.6-1.4 14.5.5 19 1.4 4.1 3.5 6.7 2.5 6.7-.8 2.3-2.5 1.7-3.8-1a67 67 0 0 1-2.1-17.4c-.5-4.6-1.1-14.4-4.2-17-1.8-2.4-4.5-1.2-5.5 1a82 82 0 0 0 .3 13.4c2 7.4 2.7 14 3.7 21.5.3 10.1-5.8 4.4-5.5-.7a45 45 0 0 0-.3-19.4c-1-2.6-2.1-3.2-4.6-2.8-1.9 0-6.8 5.3-8.2 14.3 0 0-1.2 4.6-1.7 8.7-.7 4.6-3.7 8-5.9-.6-1.8-6.3-3-21.6-6-18z"/>
+    <path fill="#fff" d="m99 194.2-32 15.4c.3-7.3 15.1-20.4 25.3-20.5 6.5.1 4.9 2.5 6.6 5.1z"/>
+    <path fill="#fff" d="M93.3 204.2c-16.8 43.5 39.5 49.6 45.8 1.8.6-2 3-3.9 3.4-.7-1.3 43.3-43.6 46.2-50.8 32.6a42 42 0 0 1-2.5-14.6c-1-8.5-5.5-5.2-6.2 3.2-.7 4.7-.5 6-.5 10.5 2.2 34.2 56.7 19.5 65.6-8.7 4.7-15.6-.8-27.1 1.7-27.1 5.4 5.8 13 .8 14.7-1.2.7-1 2.5-1.7 3.7-.4 4.2 3 11.6 1.6 13.2-3.7q1.4-8 1.8-16.2c-3.5 1-6 1.7-6.3 3.2l-.7 4.6c-.3 1.5-3.2 1.5-3.4-.4-1.3-6-6.7-6.7-10 2.5-2.1 1.8-6.1 2.2-6.5-.5.5-6.2-2-7-7-4.1l-4.8-36.2c2 0 4 1.5 5.9-.9-2-6.5-6.5-19.7-9-20.7-1.1-1.4-2.1-.5-3.7-.1-2.6.8-5 3-4.2 7.4 3 18.8 5 33.1 8.1 52 .5 2.1-1.3 5-3.7 4.7-4-2.7-5-8.2-12-8-5 0-10.6 5.5-11.3 10.7-.9 4.2-1.2 8.7 0 12.3 3.5 4.2 7.7 3.8 11.4 2.9 3-1.3 5.5-4.3 6.6-3.6.7.9.1 10.9-14.3 18.5-8.7 4-15.7 4.8-19.4-2.3-2.3-4.5.2-21.4-5.6-17.5"/>
+    <path fill="#fff" d="M165 160c3.3-1.2 19.3-19.6 19.3-19.6l-2.4-2q-1.3-1.1 0-2.2c4-2.4 2.7-7.4.7-9.8a10 10 0 0 0-8.7.1c-2.8 2.7-3.4 7-1.2 9.6 2.1 1 4.2 3.2 2.8 4.4-6.6 7-24.5 19.1-22.4 19.5.4.6 11.5.6 11.8 0zm-97 65c-6 9.6-6.5 23.9-3.2 28.2 1.8 2 4.7 2.9 6.8 2.2 3.8-1.6 5.5-9.3 4.6-12q-1.8-3-3.6-.7c-2.6 5.4-3.7 1.7-4-1.3a70 70 0 0 1 .8-15.2c.7-4.2 0-3-1.4-1.2m257.1-15.3c-5.8-12.6-13.9-25-16.4-29.7a558 558 0 0 0-24.8-36c-6.2-7.4 10.2 3.1-2-11.7l-8.9-7.5c-2-1.4-6.8-4-7.6.2-.4 3.8-.2 5.8.4 8.9.5 2 3.5 5.5 5 7.5a565 565 0 0 1 53.8 86.5c2.6-1.3 2-16.1.5-18.2"/>
+    <path fill="#fff" d="M299.6 251.5c-1.2 1.3 2.8 6.8 8 6.8 8.6-1 16.2-5.8 23.2-18.6a33 33 0 0 0 5.3-14.2 317 317 0 0 0-5.8-72.4c-.3-2 0-4.4.2-5 .6-.7 2.5 0 3.5-1.7 1.5-1.5-4-14-7-18.7-1-2.2-1.5-3.6-3.3.2a27 27 0 0 0-3 13.6c4.1 28.5 5.4 53.4 8 81.9.3 2.8-.1 6.8-2 8.4a80 80 0 0 1-27.1 19.7m116.5-.1c-6.2 3.6-6.2 7.7-1.2 7.8 8.6-1 18.8-1.7 25.8-12.3a41 41 0 0 0 4.2-16 303 303 0 0 0-4.7-71.4c-.2-2-1.1-6.7-.8-7.3.6-1.4 3.4.1 4.4-1.5 1.4-1.5-7.3-12.7-10.4-17.5-1-2.2-1.4-3.6-3.3.2a22 22 0 0 0-1.8 13.6c4.6 31 8 54.2 8.7 81.6-.4 2.6-.5 4-1.7 7.3-2.7 3.4-5.7 7.8-8.5 9.9-2.8 2-8.8 4-10.7 5.6"/>
+    <path fill="#fff" d="M420.7 223.7q.1-10.9-.1-19a34 34 0 0 0-3-13.5c-1.8-4.1-.7-7.4-1.6-11.8-.8-4.4-.6-11-1.8-16.1-.4-2-1.4-8.5-1.1-9.2.5-1.4 2.4 0 3.4-1.6 1.4-1.5-5-18-8.2-22.7-1.1-2.1-3.3-1.4-5.8 2-2.5 2.3-1.6 7.4-.6 12.3 6.1 32.3 10.8 61.6 9.8 92.3-.4 2.6 9-7.8 9-12.7m-45.7-40c-3.9-.2-12-7.7-14.4-12a8 8 0 0 1 .4-6.5c1.5-1 3.7-2 5.4-1 0 0 1.7 2.4 1.4 2.7 2 1 3 .5 3.2-.4.1-1.5-.6-2.4-.6-4 .9-4.6 6-5.3 8-2.4 1.4 1.8 2 5.5 2.1 8 0 1.3-2-.2-3.3 0-1.1.4-1.4 1.8-1.5 3-.2 3.3-.6 8.6-.7 12.5zm-71.8 48c1-9.8-.4-27.3-.5-33.1A477 477 0 0 0 299 154c-1.2-8.4 3.4.9 2.8-4-1.5-8.3-6.1-14-11.6-21.5-1.7-2.5-1.7-3-4.4.6-3 6.7-.4 11.4.4 16.7 3.9 17.2 6.2 33 7.3 48.7a393 393 0 0 1 .4 49c3 .1 7.6-4.7 9.3-11.8"/>
+    <path fill="#fff" d="M434 216c-6.9-11.6-17.2-24-20-28.7a658 658 0 0 0-29.2-37.8c-8.5-9 4-1.5-1.6-8.5-4.7-5.1-6-6.8-10.1-9.9-2-1.3-3.2-3.8-4 .5a83 83 0 0 0-.2 11.2c0 1.7 1.8 5 3.4 7 20.7 25.5 43.4 51.5 61.6 84.2 2.6-1.3 1.7-16 0-18z"/>
+    <path fill="#165d31" d="M122.6 194.7c-.5.9-1.6 2-1.2 3.1q1 1.4 2.6 1.3c1.1 0 2.7.3 3-.3q1-1.2.6-3.3c-1.2-3-4.4-1.8-5-.8"/>
+    <path fill="#fff" d="M354.2 362.5c9.2.4 15.2.5 23.3 1.4l9.6-1c10.6-1 11 15.1 11 15.1 0 9.5-3.7 10-8.4 11-2.7.4-4-1.6-5.5-3.6a14 14 0 0 1-7 .4l-11.5-.5c-4-.3-6.2.5-10.3.1-.8 1.3-2 3.1-4.4 2.6-2-.3-4.5-6-3.8-10.5 1.5-3.2 1-2.1 1-3.5-37.6-1-75.5-2.7-112.3-2.2-28.8.1-57.2 1.3-85.7 2.5-15.2-.2-26.8-2.6-34.8-14.3.8 0 38.8 2.1 49.9 1.4 20.5-.2 39.3-1.9 60.2-2.5 41.2.7 82.1.7 123.3 3.6-4-2.7-4-9 2-10.6.5-.4.8 3.1 1.7 3 4.9-.3 2.7 6.3 1.7 7.6M188.6 135.3c-6.2 17.8 3.6 37.4 10.4 35.5 5 2 8-7.4 10-17.6 1.5-2.9 2.5-3.2 3.2-1.7-.2 13.6 1 16.7 4.5 20.8 7.8 6 14.3.8 14.8.3l6-6.1q2.2-2.2 5.1-.3c1.9 1.7 1.6 4.6 5.6 6.6 3.4 1.4 10.5.4 12.2-2.5 2.2-3.9 2.8-5.2 3.8-6.6 1.6-2.1 4.3-1.2 4.3-.5-.3 1.2-1.9 2.3-.8 4.5 2 1.4 2.4.5 3.5.2 4-2 7-10.6 7-10.6.1-3.2-1.7-3-2.9-2.2l-3.1 2.1c-2 .3-5.7 1.6-7.6-1.3-1.9-3.4-1.9-8.3-3.3-11.8 0-.2-2.6-5.5-.2-5.8 1.2.2 3.7.9 4.1-1.2 1.2-2.1-2.6-8-5.3-11-2.3-2.5-5.5-2.8-8.6-.2-2.2 2-1.9 4.2-2.3 6.3a10 10 0 0 0 2 8.7c2.2 4.2 6.1 9.7 4.8 17.5 0 0-2.3 3.6-6.3 3.1-1.7-.3-4.4-1-5.8-11.8-1.1-8 .2-19.4-3.2-24.7-1.3-3.3-2.2-6.4-5.2-.9-.8 2.2-4.3 5.5-1.8 12.2a36 36 0 0 1 2 19c-1.5 2.2-1.8 2.9-3.7 5-2.6 3-5.5 2.2-7.7 1.1-2-1.3-3.6-2-4.6-6.5.2-7 .6-18.5-.7-20.9-1.9-3.8-5-2.4-6.3-1.2a48 48 0 0 0-11.5 23.5c-1.8 5.8-3.7 4.1-5 1.8-3.2-3-3.5-26.7-7.4-22.8"/>
+    <path fill="#fff" d="M207.4 174.1c2.9-2 1.6-3.4 5.8.8a72 72 0 0 1 9.2 31.3c-.2 2.6 1.6 4.2 2.5 3.6.4-6 15.1-14.4 28.6-15.6 2-.5 1-4.4 1.3-6.4-.8-7.5 4.2-14.3 11.2-14.8 9.6 1.4 12.8 6.5 13 14.2-1.1 15-16.7 17.5-25.4 18.7-1.3.5-1.9 1.1 0 1.8l36.6.2 1.9 1c.2 1-.6.2-2 2.6a30 30 0 0 0-3.7 11.5c-10.9 3.6-22.2 5-33.6 6.5-4 2-6 4.7-5.2 7.7 1.4 3.3 10.2 6.7 10.2 6.8 1.7 1 3.6 3.5-.5 8.6-17.8-.8-31.7-8.4-36.5-19.1-1.4-1.1-3 0-4 1.4-7 9-13.8 17-25.7 21.4-7 1.8-14.3-1.1-17.7-5.7-2.3-2.7-2.2-5.6-3-6.2-3.9 1.7-36.9 15.7-32.7 9.1 8-8.5 22-14.9 34.2-23.3.9-2.9 2.5-12.5 7.3-15.6.3 0-.7 5.6-.6 8 0 2-.2 2.7.2 2.2.9-.5 15.7-12.2 17-15.8 1.4-2 .3-7.2.3-7.4-2.8-7.2-6.7-7.8-8.1-11.4-1.3-4.7-.7-10.1 2-11.7q3.7-3.1 7.9.5c3 2.7 5.6 8 6.4 11.9-.5 1.5-4-1-5-.3a16 16 0 0 1 3.7 7.8c2 8.2 1.4 11.4-.6 16.7-6.6 13.9-15 18-22.4 23.2-.2 0-.3 3.5 2.4 5.4 1 1 4.9 1.5 9.4 0a55 55 0 0 0 22.3-23.3 51 51 0 0 0-2.4-22.2c-2.9-6.7-6.3-16.2-6.3-16.4-.1-4.2.2-5.6 2-7.7m-95.8-38.6c4.2 2 12.2 1.1 11.8-5.7l-.2-3.1c-.8-2-3.2-1.5-3.7.5-.2.7.3 1.8-.3 2.1-.4.4-1.7.2-1.7-1.7q-.1-1-.7-1.6-.2-.2-.9-.2c-.6 0-.6.1-.9.6l-.3 1.6q-.1.9-.8 1c-.6 0-.5 0-1-.2q-.4-.3-.5-1l-.3-1.6q-.3-.4-1-.6c-2.3 0-2.5 2.7-2.3 3.7-.2.2-.3 4.9 2.8 6.2"/>
+    <path fill="#fff" d="M235.1 187.7c4.2 2 14.3.9 11.8-5.6l-.2-3.2c-.9-2-3.2-1.5-3.7.6-.2.6.3 1.7-.4 2-.3.4-1.7.2-1.6-1.6q-.1-1-.7-1.7-.3-.2-1-.2c-.5 0-.5.2-.8.7q-.3.7-.3 1.6-.2.8-.9 1c-.5 0-.4 0-.8-.3q-.5-.3-.6-.9l-.3-1.6q-.3-.5-1-.6c-2.3 0-2.5 2.6-2.4 3.6-.1.2-.2 5 3 6.2zm72-21.6c4.2 2 12.1 1.1 11.8-5.6l-.2-3.2c-.9-2-3.2-1.5-3.7.5-.2.7.3 1.8-.4 2.2-.3.3-1.7.1-1.6-1.8q-.1-1-.7-1.6-.3-.2-1-.2t-.8.7l-.3 1.5q-.1 1-.9 1c-.8 0-.4 0-.8-.2q-.5-.3-.6-.9 0-1-.3-1.7-.4-.4-1-.5c-2.3 0-2.5 2.6-2.4 3.6-.1.2-.2 4.9 3 6.2zm37.3 54.3c-7.3 8.3-4.1 22-2.4 25 2.4 4.8 4.3 7.9 9 10.3 4.3 3.1 7.7 1.2 9.5-1 4.3-4.5 4.4-16 6.4-18.2 1.4-4.2 5-3.5 6.7-1.6a17 17 0 0 0 6.2 5.3c4 3.5 8.8 4.2 13.6 1 3.2-1.9 5.3-4.2 7.2-8.9 2-5.6 1-31.6.5-47l-4.2-21.5c0-.2-.5-10.2-1-12.5 0-1-.3-1.3.7-1.2 1.1 1 1.2 1 2 1.3 1 .2 2-1.7 1.3-3.3l-10-18.6c-.8-.8-1.9-1.6-3.2.2a7 7 0 0 0-2.4 5.5l1.3 13.3 4 22.6c1.3 16 1.6 29.2 2.9 45.3-.2 6.8-2.3 12.7-4.3 13.6 0 0-3 1.7-5-.2-1.5-.6-7.4-9.9-7.4-9.9-3-2.7-5-2-7.1 0-6 5.8-8.6 16.4-12.7 23.8-1 1.7-4 3-7.2-.1-8.2-11.3-3.4-27.3-4.4-23.2M309 126.7c3.8 1.5 6.4 9.2 5.6 13-.8 4.5-2.8 9.5-4.2 8.9-1.6-.6 1-4.6-.5-8.8-.8-2.8-6-7.8-5.4-9.2-1-3.1 2.2-4.5 4.5-4z"/>
+    <path fill="#fff" d="M356.6 225c.7-9.2-.6-14.8-.8-20.2s-6.1-46.6-7.3-50.6c-1.5-7.8 5.7-1 4.9-5.6-2.5-5.6-8.6-13.9-10.5-18.8-1.2-2-.7-4-3.3-.5a42 42 0 0 0-2.3 19.2c6.2 32.3 12.5 59.1 11.5 89.8 3 0 6.3-6.7 7.8-13.3m64.4-85.3c3.5 1.7 5.5 11.3 5.1 14-.7 5-2.5 10.4-3.8 9.7-1.5-.6.3-7.4-.4-9.5-.8-3-5.5-8.4-5-10-1-3.4 2-4.8 4.1-4.2m-255.7 67.9c3.3 1.3 5.3 8.3 5 10.3-.8 3.7-2.5 7.7-3.8 7.1-1.3-.4.3-5.4-.3-7-.3-3.7-4.9-5.7-4.8-7.3-.8-3 2-3.5 4-3.1z"/>
+    <path fill="#165d31" d="M244.9 218.2c4.2.2 6.3 3.6 2.4 5-4 1.3-7.7 2.4-7.8 8 1.5 8-2 5.2-4 4.2-2.4-1.8-9.2-6-10.2-15-.1-2.1 1.6-4 4.3-4 4 1.1 10 1.2 15.3 1.8"/>
+    <path fill="#fff" d="M77.4 124.4c4.8 1.4 5.1 8.6 4.8 10.7-.7 3.8-2.4 7.9-3.6 7.4-1.4-.5 0-5.7-.7-7.3-.7-2.2-4.8-6.4-4.4-7.6-.9-2.5 2-3.7 3.9-3.2m95.9 33.6c-3.8 2-5.2 8-2.9 11.6 2.2 3 5.6 1.9 6 1.9 3.7.4 5.9-6.9 5.9-6.9s.1-2-4.2 1.9c-1.9.3-2-.4-2.5-1.4a9 9 0 0 1 .5-5.7c.7-1.8-.7-2.6-2.8-1.4m28-36.4c-2 1.3-5.7 5.2-5.8 9.6-.1 2.5-.6 2.5 1 4 1.3 1.8 2.4 1.7 4.8.4a5 5 0 0 0 2.3-3.4c.6-2.8-3 1.4-3.4-1.8-.8-3 1.5-4.2 3.7-7 0-2 0-3.3-2.7-1.8zm22.4 4a60 60 0 0 0-1.6 11.1c-.6 2.8 3 4 4.5.4 2.4-6.5 2.4-9.3 2.6-12-.7-4.3-3.6-4.2-5.5.5m142 72.3c.4-.5 20-14.4 20-14.4 2-.7 1.5 7.2.6 7.1a78 78 0 0 1-20.7 14.3c-1 .7-1.9-5.3 0-7zm17.7-.2c3.5 1.7 4.9 11.8 4.5 14.5 0 5.4-3.3 9.6-4.7 9-1.4-.7.2-6.7-.5-8.8-.8-3-3.7-8.5-3.2-10.1-1-3.4 1.8-5.2 4-4.6zm-116 43.4a26 26 0 0 1 5.6-4.9c2-1 3.8.8 3.7.7.3 2-1.2 3.7-.7 6.3.4 1 .7 2.2 2.6 1.8 3.1-2.5 6-2.7 9-2.8 2.5.1 2.6 4.2 1 4.2-5.7 1.2-8.2 2.8-12.3 4.3-2 1.2-3.6-.3-3.6-.4s-1.1-1.1-.4-3.7q.3-3.2-2.4-3c-1.2.8-2.4 1.2-3-.3q-.6-1.4.5-2.2m136.6 5.4c.8 1 1.4 2-.1 3.8l-3.7 3.2c-.6 1-1 2.8 1 3.3 3.6 1 12-4.5 12-4.6 1.4-1 1-3 .8-3-.8-.9-2.6-.3-3.8-.5-.6 0-2.5-.2-1.6-2a11 11 0 0 0 1.6-2.9q.9-1.7-2-2.7c-2.1-.4-3-.2-5.3 0q-1.6.2-1.9 2.3c.1 2.3 1.5 2.2 3 3z"/>
+    <path fill="#165d31" d="M268.1 189.7c-.5 1-2.3 1-4 0s-2.7-2.6-2.1-3.5 2.3-.9 4 0 2.6 2.6 2.1 3.5m-89-53.6c-1 .3-2.4-.6-3-2s-.3-2.6.7-2.9 2.3.7 3 2 .3 2.7-.8 3zM355.2 375c9.4.4 18.2 0 27.5.5 1.7 1.5.5 5-.6 4.8l-7.8-.3c-.1-3-7.7-2.5-7.5.1-4.1.5-7.8-.1-12-.3-1.2-1.5-1-4.2.4-4.8"/>
+  </g>
+</symbol>
+</defs></svg>
+<div class="app" id="app">
+<svg class="pat" id="pat" aria-hidden="true"></svg>
+<div class="wrap">
+
+<style>
+.top{position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:8px;padding:calc(10px + env(safe-area-inset-top)) 14px 10px;background:var(--topbg);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+.brand{display:flex;align-items:center;gap:8px;margin-inline-end:auto}
+.brand svg{width:34px;height:25px;border-radius:3px;box-shadow:0 1px 3px rgba(0,0,0,.3)}
+.brand b{font-family:var(--ft);font-weight:800;font-size:18px;color:var(--title)}
+.chip{display:inline-flex;align-items:center;gap:5px;height:34px;padding:0 11px;border-radius:999px;background:var(--chip);border:1px solid var(--line);font-size:13px;white-space:nowrap}
+.chip.ic{width:34px;padding:0;justify-content:center}
+.chip svg{width:16px;height:16px}
+</style>
+<header class="top">
+  <div class="brand"><svg viewBox="0 0 640 480"><use href="#saflag"/></svg><b>يامال العز</b></div>
+  <span class="chip" id="pts">٠ نقطة</span>
+  <button class="chip ic" id="mus" aria-label="تشغيل الصوت"><svg viewBox="0 0 24 24" fill="currentColor" id="musIco"><path d="M8 5v14l11-7z"/></svg></button>
+  <button class="chip ic" data-go="school" aria-label="بيانات المدرسة"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 10l9-6 9 6M5 10v9h14v-9M10 19v-5h4v5"/></svg></button>
+</header>
+<audio id="aud" src="../song.mp3" loop preload="auto"></audio>
+
+<style>
+.view{display:none;padding:16px 14px 8px;animation:fade .35s ease}
+.view.on{display:block}
+@keyframes fade{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.card{background:var(--card);border:1px solid var(--line);border-radius:var(--r);padding:16px;box-shadow:var(--sh)}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;width:100%;min-height:52px;border-radius:var(--rb);background:var(--acc);color:var(--accink);font-weight:800;font-size:17px;box-shadow:0 6px 18px var(--accsh);transition:transform .15s}
+.btn:active{transform:scale(.97)}
+.btn.sec{background:transparent;color:var(--ink);border:1.5px solid var(--line2);box-shadow:none;font-weight:700}
+.btn:disabled{opacity:.45}
+.row{display:flex;gap:10px}.row>*{flex:1}
+.tag{display:inline-block;padding:5px 12px;border-radius:999px;background:var(--tagbg);color:var(--tagink);font-size:13px;font-weight:700}
+.mut{color:var(--mut);font-size:14px}
+.foot{text-align:center;color:var(--mut);font-size:13px;padding:18px 0 6px}
+</style>
+
+<!-- ===== الرئيسية ===== -->
+<style>
+.hero{position:relative;overflow:hidden;border-radius:var(--r);border:1px solid var(--line);background:var(--card)}
+.photo{position:relative;height:300px;background-size:cover;background-position:center 30%}.photo::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 45%,var(--card))}.L3 .photo{height:340px}.hflag{position:absolute;bottom:22px;inset-inline-start:16px;width:66px;height:50px;border-radius:4px;box-shadow:0 4px 14px rgba(0,0,0,.4);z-index:2}
+.flagw{transform-origin:0 50%;animation:wave 3.2s ease-in-out infinite}
+@keyframes wave{0%,100%{transform:skewY(0) scaleX(1)}50%{transform:skewY(-4deg) scaleX(.95)}}
+.hbody{padding:16px}
+.L2 .hbody{padding-top:4px}
+.L3 .hero{border:0}
+.L3 .hbody{position:relative;margin:-70px 12px 12px;background:var(--card2);border:1px solid var(--line);border-radius:calc(var(--r) - 4px);backdrop-filter:blur(8px)}
+.htitle{font-size:clamp(52px,16vw,72px);color:var(--title);margin:8px 0 6px;letter-spacing:0}
+.htitle span{display:block;color:var(--acc2)}
+.lead{font-size:16px;margin:0 0 12px}
+.quote{border-inline-start:3px solid var(--acc);padding:6px 12px;font-size:14px;color:var(--mut);min-height:40px;margin-bottom:14px;transition:opacity .4s}
+.stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
+.stg{min-height:46px;border-radius:var(--rb);border:1.5px solid var(--line2);font-weight:700;background:var(--chip)}
+.stg.on{background:var(--pri);color:var(--priink);border-color:var(--pri)}
+.kings{position:absolute;overflow:hidden;border:3px solid var(--acc);background:var(--card2);display:flex;align-items:center;justify-content:center;text-align:center;font-size:11px;color:var(--mut);box-shadow:0 6px 18px rgba(0,0,0,.35);padding:0}
+.kings img{width:100%;height:100%;object-fit:cover;display:block}
+.k0{width:96px;height:96px;border-radius:50%;top:14px;inset-inline-end:14px}
+.k1{width:92px;height:116px;border-radius:46px 46px 10px 10px;top:12px;inset-inline-end:14px}
+.k2{width:120px;height:86px;border-radius:12px;top:14px;inset-inline-end:14px}
+.k3{width:100px;height:100px;border-radius:22px;transform:rotate(45deg) scale(.82);top:12px;inset-inline-end:16px}
+.k3 img,.k3 .kph{transform:rotate(-45deg) scale(1.4)}
+.kph{padding:6px;line-height:1.35}
+.sec-t{font-size:22px;color:var(--title);margin:22px 0 10px}
+.stations{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.st{position:relative;text-align:start;min-height:132px;padding:14px;border-radius:var(--r);background:var(--card);border:1px solid var(--line);display:flex;flex-direction:column;gap:4px;box-shadow:var(--sh)}
+.st svg{width:30px;height:30px;color:var(--acc);margin-bottom:auto}
+.st b{font-size:16px;font-family:var(--ft)}
+.st small{color:var(--mut);font-size:12.5px;line-height:1.4}
+.st.done{border-color:var(--pri)}
+.st.done::after{content:"✓";position:absolute;top:10px;inset-inline-start:12px;width:24px;height:24px;border-radius:50%;background:var(--pri);color:var(--priink);font-size:14px;display:grid;place-items:center}
+.prog{height:8px;border-radius:9px;background:var(--chip);overflow:hidden;margin:10px 0 14px}
+.prog i{display:block;height:100%;background:linear-gradient(90deg,var(--acc),var(--acc2));width:0;transition:width .5s}
+</style>
+<section class="view on L1" id="v-home">
+  <div class="hero">
+    <div class="photo" style="background-image:url(../img/h4.jpg)"><svg class="hflag flagw" viewBox="0 0 640 480"><use href="#saflag"/></svg></div>
+    <button class="kings k3" id="kingsBox" aria-label="إضافة صورة الملوك"><span class="kph">اضغط لإضافة<br>صورة الملوك</span></button>
+    <div class="hbody">
+      <span class="tag">مبادرة مدرسية تفاعلية</span>
+      <h1 class="htitle">يامال<span>العز</span></h1>
+      <p class="lead">وطن يسكن القلوب، وعزّ تحرسه سواعد المخلصين. لجنودنا كل الفخر والمحبة، وكل الوفاء.</p>
+      <div class="quote" id="quote">اللهم احفظ المملكة وأدم عليها الأمن والاستقرار.</div>
+      <div class="stages" id="stages"></div>
+      <button class="btn" id="startBtn">بدء رحلة العز ←</button>
+    </div>
+  </div>
+  <h2 class="sec-t" id="stTitle">محطات الرحلة</h2>
+  <div class="stations" id="stations"></div>
+  <div class="card" style="margin-top:12px">
+    <div class="mut">المحطات المكتملة: <b id="doneN">٠</b> من ٤</div>
+    <div class="prog"><i id="progBar"></i></div>
+    <button class="btn" data-go="cert">الانتقال إلى شهادة الإنجاز</button>
+  </div>
+  <p class="foot">دام عزك يا وطن 🤍</p>
+</section>
+
+<!-- ===== المحطة ===== -->
+<style>
+.qhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:6px}
+.qq{font-size:20px;font-family:var(--ft);margin:14px 0;color:var(--title);line-height:1.4}
+.opt{display:block;width:100%;text-align:start;min-height:52px;padding:12px 14px;margin-bottom:10px;border-radius:var(--rb);border:1.5px solid var(--line2);background:var(--chip);font-weight:600;transition:background .2s,border-color .2s}
+.opt.ok{background:var(--okbg);border-color:var(--ok);color:var(--okink)}
+.opt.no{background:var(--nobg);border-color:var(--no)}
+.fb{min-height:24px;font-weight:700;margin:4px 0 10px}
+.match{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.match .opt{margin:0;text-align:center;font-size:14px;padding:10px 8px;min-height:50px}
+.match .sel{border-color:var(--acc);box-shadow:0 0 0 3px var(--accsh)}
+.match .ok{pointer-events:none}
+.back{display:inline-flex;align-items:center;gap:6px;color:var(--mut);font-size:14px;min-height:44px;margin-bottom:6px}
+.confetti{position:fixed;inset:0;pointer-events:none;z-index:50}
+</style>
+<section class="view" id="v-station">
+  <button class="back" data-go="home">→ العودة للمحطات</button>
+  <div class="card" id="stBox"></div>
+  <p class="foot">دام عزك يا وطن</p>
+</section>
+
+<!-- ===== بيانات المدرسة ===== -->
+<style>
+.fld{display:block;margin-bottom:12px}
+.fld span{display:block;font-size:14px;font-weight:700;margin-bottom:6px}
+.fld input,.fld textarea{width:100%;min-height:50px;padding:12px 14px;border-radius:var(--rb);border:1.5px solid var(--line2);background:var(--inbg);color:var(--ink);outline:0}
+.fld input:focus,.fld textarea:focus{border-color:var(--acc);box-shadow:0 0 0 3px var(--accsh)}
+.toast{position:fixed;bottom:calc(96px + env(safe-area-inset-bottom));left:50%;transform:translateX(-50%) translateY(20px);background:var(--acc);color:var(--accink);padding:12px 20px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;z-index:60;pointer-events:none;white-space:nowrap}
+.toast.on{opacity:1;transform:translateX(-50%)}
+</style>
+<section class="view" id="v-school">
+  <h2 class="sec-t" style="margin-top:4px">تخصيص بيانات المدرسة</h2>
+  <div class="card">
+    <p class="mut" style="margin-top:0">تظهر البيانات في الشهادة وبطاقة الشكر، وتُحفظ على هذا الجهاز فقط ولا تُرسل إلى أي جهة.</p>
+    <label class="fld"><span>اسم المدرسة</span><input id="fSchool" placeholder="اسم المدرسة"></label>
+    <label class="fld"><span>اسم المعلم / المعلمة</span><input id="fTeacher" placeholder="اسم المعلم / المعلمة"></label>
+    <label class="fld"><span>اسم مدير / مديرة المدرسة</span><input id="fPrin" placeholder="اختياري"></label>
+    <div class="row"><button class="btn" id="saveSchool">حفظ البيانات</button><button class="btn sec" id="clearSchool">مسح بيانات الجلسة</button></div>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <b>صورة الملوك</b>
+    <p class="mut" style="margin:4px 0 10px">اختاري صورة خادم الحرمين الشريفين وسمو ولي العهد من جهازك لتظهر في الواجهة والشهادة.</p>
+    <div class="row"><button class="btn sec" id="pickKings">اختيار صورة</button><button class="btn sec" id="rmKings">إزالة الصورة</button></div>
+    <input type="file" id="kingsFile" accept="image/*" hidden>
+  </div>
+  <div class="card" style="margin-top:12px">
+    <b>الصوت</b>
+    <p class="mut" style="margin:4px 0 10px">يعمل الصوت من ملف song.mp3 بجانب ملف التطبيق. لتجربة صوت آخر الآن:</p>
+    <button class="btn sec" id="pickSong">اختيار ملف صوتي</button>
+    <input type="file" id="songFile" accept="audio/*" hidden>
+  </div>
+  <p class="foot">عند استخدام جهاز مشترك يفضّل مسح البيانات بعد الانتهاء.</p>
+</section>
+
+<!-- ===== الشهادة ===== -->
+<style>
+.cert{position:relative;background:var(--cbg);color:var(--cink);border-radius:6px;padding:14px;box-shadow:0 14px 40px rgba(0,0,0,.35);text-align:center;overflow:hidden}
+.cert .frame{border:2px solid var(--cacc);outline:1px solid var(--cacc);outline-offset:-8px;padding:18px 14px 16px;border-radius:4px;position:relative}
+.cs1 .frame{border-width:6px;border-style:double}
+.cs2 .frame{border-radius:28px 4px 28px 4px}
+.chead{display:flex;align-items:center;justify-content:space-between;background:var(--cband);color:var(--cbandink);border-radius:8px;padding:10px 12px;margin-bottom:12px}
+.chead b{font-family:var(--ft);font-size:24px;line-height:1}
+.chead svg{width:54px;height:40px;border-radius:3px}
+.cemb{position:absolute;inset:0;margin:auto;width:70%;opacity:.07;pointer-events:none;mix-blend-mode:multiply}.ck{position:relative;width:74px;height:74px;border-radius:50%;margin:0 auto 6px;overflow:hidden;border:2px solid var(--cacc);display:none}
+.ck img{width:100%;height:100%;object-fit:cover}
+.cert h3{font-size:30px;color:var(--cband);margin:6px 0}
+.cname{font-family:var(--ft);font-size:30px;color:var(--cacc);margin:6px 0;min-height:40px}
+.cert p{margin:4px 0;font-size:14px}
+.cmeta{display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-top:12px;font-size:12.5px;text-align:start}
+.cmeta div{border-top:1px dashed var(--cacc);padding-top:6px}
+.cmeta i{font-style:normal;opacity:.7;display:block;font-size:11.5px}
+.lock{padding:22px;text-align:center}
+.imgov{position:fixed;inset:0;background:rgba(0,0,0,.85);z-index:70;display:none;flex-direction:column;align-items:center;justify-content:center;padding:20px;gap:12px;color:#fff;text-align:center}
+.imgov.on{display:flex}
+.imgov img{max-width:100%;max-height:72vh;border-radius:6px}
+@media print{body *{visibility:hidden}.cert,.cert *{visibility:visible}.cert{position:fixed;inset:0;box-shadow:none}}
+</style>
+<section class="view" id="v-cert">
+  <h2 class="sec-t" style="margin-top:4px">شهادة الإنجاز</h2>
+  <div class="card" id="certForm">
+    <p class="mut" style="margin-top:0" id="certMsg"></p>
+    <label class="fld"><span>اسم المشارك / المشاركة</span><input id="fName" placeholder="الاسم الكامل"></label>
+    <button class="btn" id="makeCert">إنشاء الشهادة</button>
+  </div>
+  <div id="certWrap" style="display:none;margin-top:14px">
+    <div class="cert cs0" id="cert">
+      <div class="frame">
+        <div class="chead"><b>يامال<br>العز</b><svg viewBox="0 0 640 480"><use href="#saflag"/></svg></div>
+        <img class="cemb" src="../img/emblem.jpg" alt=""><div class="ck" id="cKings"></div>
+        <div style="font-size:13px;opacity:.75">يامال العز • مبادرة وطنية</div>
+        <h3>شهادة فخر واعتزاز</h3>
+        <p>تُمنح هذه الشهادة إلى</p>
+        <div class="cname" id="cName"></div>
+        <p>تقديرًا للمشاركة وإتمام محطات مبادرة «يامال العز» وتعزيز قيم الوفاء والانتماء للوطن.</p>
+        <div class="cmeta">
+          <div><i>المرحلة</i><span id="cStage"></span></div>
+          <div><i>النقاط</i><span id="cPts"></span></div>
+          <div><i>المدرسة</i><span id="cSchool">—</span></div>
+          <div><i>إعداد</i><span id="cTeacher">—</span></div>
+          <div><i>مدير/ة المدرسة</i><span id="cPrin">—</span></div>
+          <div><i>التاريخ</i><span id="cDate"></span></div>
+        </div>
+      </div>
+    </div>
+    <div class="row" style="margin-top:12px"><button class="btn" id="saveImg">حفظ الشهادة صورة</button><button class="btn sec" id="printBtn">طباعة / PDF</button></div>
+  </div>
+  <p class="foot">دام عزك يا وطن</p>
+</section>
+<div class="imgov" id="imgov"><img id="ovImg" alt="الشهادة"><div>اضغطي مطولًا على الصورة لحفظها</div><button class="btn" style="max-width:240px" id="ovClose">إغلاق</button></div>
+
+<!-- ===== الشكر ===== -->
+<style>
+.presets{display:flex;flex-wrap:wrap;gap:8px;margin:10px 0}
+.presets button{padding:8px 12px;border-radius:999px;border:1px solid var(--line2);background:var(--chip);font-size:13.5px;min-height:40px}
+.msgs{display:grid;gap:10px;margin-top:12px}
+.msg{background:var(--card);border:1px solid var(--line);border-inline-start:4px solid var(--acc);border-radius:calc(var(--r) - 4px);padding:12px 14px}
+.msg small{display:block;color:var(--mut);margin-top:4px}
+</style>
+<section class="view" id="v-thanks">
+  <h2 class="sec-t" style="margin-top:4px">رسائل شكر لحماة الوطن</h2>
+  <div class="card">
+    <p class="mut" style="margin:0">اكتب رسالة من القلب لجنودنا البواسل، أو اختر عبارة جاهزة.</p>
+    <div class="presets" id="presets"></div>
+    <label class="fld"><span>رسالتك</span><textarea id="fMsg" rows="3" placeholder="شكرًا لكم يا حماة الوطن…"></textarea></label>
+    <button class="btn" id="addMsg">إرسال إلى لوحة الشكر</button>
+  </div>
+  <div class="msgs" id="msgs"></div>
+  <p class="foot">دام عزك يا وطن</p>
+</section>
+
+<style>
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--topbg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);min-height:52px;border-radius:14px}
+.nav button svg{width:22px;height:22px}
+.nav button.on{color:var(--acc);background:var(--chip)}
+</style>
+<nav class="nav">
+  <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>الرحلة</button>
+  <button data-go="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg>الشهادة</button>
+  <button data-go="thanks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>الشكر</button>
+</nav>
+<div class="toast" id="toast"></div>
+<canvas class="confetti" id="cf"></canvas>
+</div></div>
+
+<script>
+{
+const T={"id": "v16", "name": "النسخة 16 — خزامى", "v": {"bg": "#151018", "card": "#28202e", "card2": "#28202eee", "ink": "#f3eef6", "title": "#ffffff", "acc": "#d8b46a", "acc2": "#e9cf96", "pri": "#2c8c5c", "mut": "#a19ca5", "accink": "#1a1406", "accsh": "#d8b46a55", "priink": "#ffffff", "line": "#3a343e", "line2": "#58525c", "chip": "#2b252f", "topbg": "#151018e6", "inbg": "#352d3b", "tagbg": "#d8b46a26", "tagink": "#d8b46a", "ok": "#22a35a", "okbg": "#1f8a5533", "okink": "#f3eef6", "okt": "#3ccf7a", "no": "#e5484d", "nobg": "#e5484d26", "cbg": "#fcf9f3", "cink": "#2a2a22", "cacc": "#937a48", "cband": "#2a1f33", "cbandink": "#ffffff", "pole": "#d8b46a", "sh": "0 10px 28px rgba(0,0,0,.28)", "r": "18px", "rb": "14px", "patop": ".10", "ft": "\"Tajawal\"", "fb": "\"Tajawal\""}, "pat": 0, "ftName": "Tajawal", "fbName": "Tajawal", "photo": "h4.jpg", "pal": "خزامى", "font": "Tajawal"};
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
+const KEY='yamal_'+T.id+'_';
+const ls={get(k,d){try{const v=localStorage.getItem(KEY+k);return v==null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem(KEY+k,JSON.stringify(v));return true}catch(e){return false}},del(k){try{localStorage.removeItem(KEY+k)}catch(e){}}};
+const kingsGet=()=>{try{return localStorage.getItem('yamal_kings')}catch(e){return null}};
+
+/* ---------- المحتوى ---------- */
+const STAGES=['ابتدائي','متوسط','ثانوي'];
+const Q1={
+ 'ابتدائي':[
+  ['لماذا نشعر بالامتنان لحماة الوطن؟',['لجهودهم في حفظ أمن الوطن','لجمال المعالم السياحية','لتنوع الأنشطة المدرسية'],0],
+  ['كيف نعتني بنظافة الحي؟',['بقراءة القصص','بالمحافظة على نظافة المرافق','بممارسة الرياضة المنزلية'],1],
+  ['ما الهدية المعنوية التي تعبّر عن تقدير جنود الوطن؟',['رسم أشكال هندسية','ترتيب الكتب الدراسية','كلمات الشكر والدعاء'],2],
+  ['ماذا نفعل عند سماع السلام الملكي؟',['نقف باحترام','نكمل اللعب','نتحدث مع أصدقائنا'],0],
+  ['ما لون علم المملكة العربية السعودية؟',['الأزرق','الأخضر','الأحمر'],1]],
+ 'متوسط':[
+  ['ما الذي يعبّر عن الانتماء الحقيقي للوطن؟',['المحافظة على مقدّراته والعمل لرفعته','الاكتفاء بالكلام دون عمل','الاهتمام بالمصلحة الشخصية فقط'],0],
+  ['كيف يسهم الطالب في أمن وطنه؟',['بنشر الأخبار دون تحقق','بالتحقق من الأخبار قبل تداولها','بتجاهل التعليمات'],1],
+  ['ماذا ترمز النخلة في الشعار الوطني؟',['السفر والترحال','الصحراء والجفاف','النماء والخير'],2],
+  ['ماذا يرمز السيفان في الشعار الوطني؟',['القوة والعدل','التجارة','الزراعة'],0],
+  ['أفضل طريقة لشكر رجال الأمن هي:',['انتظار المناسبات فقط','الالتزام بالأنظمة واحترام جهودهم','السخرية من التعليمات'],1]],
+ 'ثانوي':[
+  ['لماذا لا يُنكَّس علم المملكة العربية السعودية؟',['لاحتوائه على الشهادتين','لأن لونه أخضر','لأنه علم حديث'],0],
+  ['ما المسؤولية الرقمية للمواطن تجاه وطنه؟',['تصوير المواقع الأمنية ونشرها','عدم تداول ما يمسّ أمن الوطن أو رجاله','إعادة نشر كل ما يصل إليه'],1],
+  ['ما القيمة التي يجسّدها المرابطون على الحدود؟',['حب الظهور','الراحة والرفاهية','التضحية والفداء'],2],
+  ['من مرتكزات رؤية المملكة 2030 في بناء الإنسان:',['تمكين الشباب وتنمية قدراتهم','الاعتماد على مصدر دخل واحد','تقليل فرص التعليم'],0],
+  ['كيف يتحول الامتنان للجنود إلى فعل؟',['بالحديث عنهم فقط','بالتطوع والالتزام بالأنظمة ودعم أسرهم','بانتظار غيرنا'],1]]
+};
+const PAIRS=[['الوفاء','أشكر من يخدم الوطن'],['الأمانة','أعيد ما ليس لي'],['التعاون','أساعد الآخرين'],['الانضباط','ألتزم بتعليمات المدرسة'],['المحافظة','أعتني بالمرافق المشتركة']];
+const Q3=[['نعبّر عن امتناننا بكلمة ____ .',['ترحيب','شكر','وداع'],1],['نحافظ على ____ العامة ليستفيد منها الجميع.',['المرافق','الحقائب','الواجبات'],0],['من صفات الوطن الآمن الشعور بـ ____ .',['الحماس','الفضول','الطمأنينة'],2]];
+const Q4=[['رأيت زميلك يكتب على جدار المدرسة، ماذا تفعل؟',['أشاركه الكتابة','أنصحه بلطف وأبلغ المعلم','أتجاهل الأمر'],1],['وصلتك رسالة فيها صور لمواقع عسكرية، ما التصرف المسؤول؟',['لا أنشرها وأحذفها','أرسلها لأصدقائي','أنشرها في الحالة'],0],['أعلنت المدرسة عن حملة رسائل شكر للجنود، ماذا تفعل؟',['أنتظر غيري','لا أهتم','أكتب رسالة صادقة وأشارك'],2]];
+const ICO={
+ star:'<svg viewBox="0 0 24 24" fill="currentColor"><path d="M12 2l2 7.5L22 12l-8 2.5L12 22l-2-7.5L2 12l8-2.5z"/></svg>',
+ swap:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 8h14l-4-4M20 16H6l4 4"/></svg>',
+ pen:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 20l4-1 11-11-3-3L5 16zM14 6l3 3"/></svg>',
+ dia:'<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l9 9-9 9-9-9z"/></svg>'};
+const ST=[
+ {id:'s1',t:'بصمة وطن',d:'خمسة أسئلة عن الوفاء والمسؤولية',i:'star',type:'mcq'},
+ {id:'s2',t:'قيم تتحول إلى أفعال',d:'ربط القيمة بالسلوك الذي يجسّدها',i:'swap',type:'match'},
+ {id:'s3',t:'كلمات من القلب',d:'ثلاث رسائل تعزز الانتماء',i:'pen',type:'blank'},
+ {id:'s4',t:'قرار يصنع فرقًا',d:'اختيار السلوك المسؤول',i:'dia',type:'mcq4'}];
+const QUOTES=['اللهم احفظ المملكة وأدم عليها الأمن والاستقرار.','راية تعانق السماء، ووطن نفخر بالانتماء إليه.','لجنودنا البواسل: أنتم الدرع والعز والفخر.','همّة حتى القمّة.'];
+const PRESETS=['شكرًا لكم يا حماة الوطن','أنتم فخرنا وعزّنا','الله يحفظكم ويردكم سالمين','نامت عيوننا لأن عيونكم ساهرة','دام عزك يا وطن'];
+
+/* ---------- الحالة ---------- */
+let S=ls.get('state',{stage:'ابتدائي',done:{},pts:{}});
+const totalPts=()=>Object.values(S.pts).reduce((a,b)=>a+b,0);
+const save=()=>ls.set('state',S);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+
+/* ---------- مؤثرات صوتية ---------- */
+let AC;const beep=(ok)=>{try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();const o=AC.createOscillator(),g=AC.createGain();o.type='sine';const n=AC.currentTime;(ok?[660,880]:[300,220]).forEach((f,i)=>o.frequency.setValueAtTime(f,n+i*.09));g.gain.setValueAtTime(.12,n);g.gain.exponentialRampToValueAtTime(.001,n+.3);o.connect(g).connect(AC.destination);o.start(n);o.stop(n+.32)}catch(e){}};
+const aud=$('#aud');let playing=false;
+const setMus=p=>{playing=p;$('#musIco').innerHTML=p?'<path d="M7 5h3v14H7zM14 5h3v14h-3z"/>':'<path d="M8 5v14l11-7z"/>'};
+let autoTried=false;const autoPlay=()=>{if(autoTried||playing)return;autoTried=true;aud.play().then(()=>setMus(true)).catch(()=>{})};document.addEventListener('pointerdown',e=>{if(!e.target.closest('#mus'))autoPlay()},{once:false});
+$('#mus').onclick=()=>{if(playing){aud.pause();setMus(false)}else{aud.play().then(()=>setMus(true)).catch(()=>toast('أضيفي ملف song.mp3 بجانب التطبيق'))}};
+$('#pickSong').onclick=()=>$('#songFile').click();
+$('#songFile').onchange=e=>{const f=e.target.files[0];if(!f)return;aud.src=URL.createObjectURL(f);aud.play().then(()=>setMus(true)).catch(()=>{});toast('تم تشغيل الملف الصوتي')};
+
+/* ---------- confetti ---------- */
+const cf=$('#cf'),cx=cf.getContext('2d');
+const burst=()=>{if(matchMedia('(prefers-reduced-motion:reduce)').matches)return;cf.width=innerWidth;cf.height=innerHeight;const P=Array.from({length:90},()=>({x:innerWidth/2,y:innerHeight/3,vx:(Math.random()-.5)*12,vy:Math.random()*-10-2,s:Math.random()*6+4,c:[T.v.acc,T.v.pri,'#ffffff',T.v.acc2][Math.random()*4|0],r:Math.random()*6}));let f=0;const step=()=>{cx.clearRect(0,0,cf.width,cf.height);P.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.35;p.r+=.2;cx.save();cx.translate(p.x,p.y);cx.rotate(p.r);cx.fillStyle=p.c;cx.fillRect(-p.s/2,-p.s/4,p.s,p.s/2);cx.restore()});if(++f<90)requestAnimationFrame(step);else cx.clearRect(0,0,cf.width,cf.height)};step()};
+
+/* ---------- المشهد والنقش ---------- */
+const V=T.v;
+const flag=(x,y,w)=>`<rect x="${x-3}" y="${y-4}" width="4" height="${w*1.9}" rx="2" fill="${V.pole}"/><circle cx="${x-1}" cy="${y-6}" r="4" fill="${V.acc}"/><g class="flagw" style="transform-origin:${x}px ${y}px"><svg x="${x}" y="${y}" width="${w}" height="${w*.75}" viewBox="0 0 640 480"><use href="#saflag"/></svg></g>`;
+const palm=(x,y,s,c)=>`<g transform="translate(${x} ${y}) scale(${s})" fill="${c}"><path d="M-3 0 Q2 -40 0 -80 L5 -80 Q7 -40 4 0Z"/>${[-70,-35,0,35,70,110,-110].map(a=>`<path transform="translate(2 -82) rotate(${a})" d="M0 0 Q20 -18 44 -6 Q22 -10 0 4Z"/>`).join('')}</g>`;
+const SC=[
+ ()=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${V.sky1}"/><stop offset="1" stop-color="${V.sky2}"/></linearGradient></defs><rect width="400" height="250" fill="url(#sk)"/><circle cx="110" cy="150" r="46" fill="${V.sun}" opacity=".9"/><path d="M0 170 Q100 130 200 165 T400 150 V250 H0Z" fill="${V.d1}"/><path d="M0 200 Q120 170 240 200 T400 190 V250 H0Z" fill="${V.d2}"/>${flag(170,70,110)}`,
+ ()=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${V.sky1}"/><stop offset="1" stop-color="${V.sky2}"/></linearGradient></defs><rect width="400" height="250" fill="url(#sk)"/><circle cx="300" cy="140" r="40" fill="${V.sun}" opacity=".85"/><path d="M0 185 Q140 160 260 185 T400 175 V250 H0Z" fill="${V.d1}"/>${palm(40,200,1.05,V.d2)}${palm(80,210,.8,V.d2)}${palm(360,205,.9,V.d2)}<path d="M0 215 Q160 195 400 215 V250 H0Z" fill="${V.d2}"/>${flag(150,60,120)}`,
+ ()=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${V.sky1}"/><stop offset="1" stop-color="${V.sky2}"/></linearGradient></defs><rect width="400" height="250" fill="url(#sk)"/>${[[10,150,30],[44,120,26],[74,165,40],[118,95,22],[144,140,34],[182,60,20],[206,130,36],[246,155,30],[280,110,24],[308,170,44],[356,135,30]].map(([x,y,w],i)=>i==5?`<path d="M${x} 210 L${x} ${y+40} Q${x+w/2} ${y-30} ${x+w} ${y+40} L${x+w} 210Z" fill="${V.d1}"/><ellipse cx="${x+w/2}" cy="${y+18}" rx="${w*.32}" ry="${w*.7}" fill="${V.sky2}"/>`:`<rect x="${x}" y="${y}" width="${w}" height="${210-y}" fill="${V.d1}" rx="2"/>`).join('')}<rect y="205" width="400" height="45" fill="${V.d2}"/>${flag(230,24,96)}`,
+ ()=>`<rect width="400" height="250" fill="${V.sky1}"/>${Array.from({length:40},(_,i)=>`<circle cx="${(i*97)%400}" cy="${(i*53)%140}" r="${i%3?1:1.8}" fill="#fff" opacity=".7"/>`).join('')}<path d="M330 50 a24 24 0 1 0 0 48 a19 19 0 1 1 0-48z" fill="${V.sun}"/><path d="M0 200 L70 120 L120 170 L190 90 L260 175 L320 125 L400 190 V250 H0Z" fill="${V.d1}"/><path d="M0 220 Q200 190 400 220 V250 H0Z" fill="${V.d2}"/>${flag(70,40,110)}`,
+ ()=>`<rect width="400" height="250" fill="${V.sky1}"/><g opacity=".35" stroke="${V.sun}" fill="none" stroke-width="1.5">${Array.from({length:30},(_,i)=>{const x=(i%6)*80-20+(Math.floor(i/6)%2)*40,y=Math.floor(i/6)*60-10;return `<path transform="translate(${x} ${y})" d="M30 0 L38 22 L60 30 L38 38 L30 60 L22 38 L0 30 L22 22Z"/><rect transform="translate(${x+30} ${y+30}) rotate(45)" x="-14" y="-14" width="28" height="28"/>`}).join('')}</g><rect y="200" width="400" height="50" fill="${V.d2}"/><path d="M0 200 h400" stroke="${V.acc}" stroke-width="3"/>${flag(130,52,140)}`,
+ ()=>`<defs><linearGradient id="sk" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="${V.sky1}"/><stop offset="1" stop-color="${V.sky2}"/></linearGradient></defs><rect width="400" height="250" fill="url(#sk)"/><circle cx="90" cy="120" r="38" fill="${V.sun}"/><path d="M0 175 Q200 145 400 170 V250 H0Z" fill="${V.d1}"/><g>${Array.from({length:14},(_,i)=>`<path d="M${i*30} 250 l15 -26 l15 26z" fill="${i%2?V.acc:V.pri}"/><path d="M${i*30+15} 224 l15 26 l-30 0z" fill="${V.d2}" opacity=".9"/>`).join('')}</g><rect y="214" width="400" height="10" fill="${V.d2}"/>${flag(180,48,120)}`
+];
+
+const PT=[
+ '',
+ `<defs><pattern id="pp" width="56" height="56" patternUnits="userSpaceOnUse"><path d="M28 4 L34 22 L52 28 L34 34 L28 52 L22 34 L4 28 L22 22Z" fill="none" stroke="${V.acc}" stroke-width="1"/></pattern></defs><rect width="100%" height="100%" fill="url(#pp)"/>`,
+ `<defs><pattern id="pp" width="40" height="40" patternUnits="userSpaceOnUse"><path d="M0 20 L20 0 L40 20 L20 40Z" fill="none" stroke="${V.acc}" stroke-width="1"/><circle cx="20" cy="20" r="2" fill="${V.acc}"/></pattern></defs><rect width="100%" height="100%" fill="url(#pp)"/>`,
+ `<defs><pattern id="pp" width="36" height="24" patternUnits="userSpaceOnUse"><path d="M0 24 L18 6 L36 24" fill="none" stroke="${V.acc}" stroke-width="1.2"/></pattern></defs><rect width="100%" height="100%" fill="url(#pp)"/>`,
+ `<defs><pattern id="pp" width="30" height="30" patternUnits="userSpaceOnUse"><circle cx="15" cy="15" r="1.6" fill="${V.acc}"/></pattern></defs><rect width="100%" height="100%" fill="url(#pp)"/>`];
+$('#pat').innerHTML=PT[T.pat]||'';
+let qi=0;setInterval(()=>{const q=$('#quote');q.style.opacity=0;setTimeout(()=>{qi=(qi+1)%QUOTES.length;q.textContent=QUOTES[qi];q.style.opacity=1},400)},4500);
+
+/* ---------- صورة الملوك ---------- */
+const kb=$('#kingsBox');
+const showKings=()=>{const d=kingsGet();if(d){kb.innerHTML=`<img src="${d}" alt="صورة الملوك">`;$('#cKings').innerHTML=`<img src="${d}" alt="">`;$('#cKings').style.display='block';return}
+ const im=new Image();im.onload=()=>{kb.innerHTML='';kb.appendChild(im);im.alt='صورة الملوك';$('#cKings').innerHTML=`<img src="../kings.jpg" alt="">`;$('#cKings').style.display='block'};im.src='../kings.jpg';
+ kb.innerHTML='<span class="kph">اضغط لإضافة<br>صورة الملوك</span>';$('#cKings').style.display='none'};
+showKings();
+kb.onclick=()=>$('#kingsFile').click();$('#pickKings').onclick=()=>$('#kingsFile').click();
+$('#rmKings').onclick=()=>{try{localStorage.removeItem('yamal_kings')}catch(e){}showKings();toast('تمت إزالة الصورة')};
+$('#kingsFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=600,k=Math.min(1,m/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('yamal_kings',d)}catch(err){}kb.innerHTML=`<img src="${d}" alt="صورة الملوك">`;$('#cKings').innerHTML=`<img src="${d}" alt="">`;$('#cKings').style.display='block';toast('تمت إضافة الصورة')};im.src=r.result};r.readAsDataURL(f)};
+
+/* ---------- التنقل ---------- */
+const go=v=>{$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='home')renderHome();if(v==='cert')renderCert();if(v==='school')loadSchool();if(v==='thanks')renderMsgs();scrollTo({top:0,behavior:'smooth'})};
+document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
+
+/* ---------- الرئيسية ---------- */
+const renderHome=()=>{
+ $('#stages').innerHTML=STAGES.map(s=>`<button class="stg ${s===S.stage?'on':''}" data-s="${s}">${s}</button>`).join('');
+ $('#stations').innerHTML=ST.map((s,i)=>`<button class="st ${S.done[s.id]?'done':''}" data-i="${i}">${ICO[s.i]}<b>${s.t}</b><small>${s.d}</small></button>`).join('');
+ const n=Object.keys(S.done).length;$('#doneN').textContent=ar(n);$('#progBar').style.width=n*25+'%';
+ $('#pts').textContent=ar(totalPts())+' نقطة';
+ $('#stTitle').textContent='محطات الرحلة • '+S.stage;
+};
+$('#stages').onclick=e=>{const b=e.target.closest('[data-s]');if(!b)return;S.stage=b.dataset.s;save();renderHome()};
+$('#stations').onclick=e=>{const b=e.target.closest('[data-i]');if(b)openSt(+b.dataset.i)};
+$('#startBtn').onclick=()=>{const i=ST.findIndex(s=>!S.done[s.id]);if(i<0){go('cert')}else openSt(i)};
+
+/* ---------- المحطات ---------- */
+let cur,qn,score,locked;
+const box=()=>$('#stBox');
+const openSt=i=>{cur=ST[i];qn=0;score=0;go('station');cur.type==='match'?drawMatch():drawQ()};
+const qset=()=>cur.type==='mcq'?Q1[S.stage]:cur.type==='blank'?Q3:Q4;
+const drawQ=()=>{locked=false;const Q=qset(),q=Q[qn];
+ box().innerHTML=`<div class="qhead"><span class="tag">${cur.t}</span><span class="mut">السؤال ${ar(qn+1)} من ${ar(Q.length)}</span></div>
+ <div class="prog"><i style="width:${qn/Q.length*100}%"></i></div><div class="qq">${q[0]}</div>
+ ${q[1].map((o,j)=>`<button class="opt" data-j="${j}">${o}</button>`).join('')}<div class="fb" id="fb"></div><div id="nx"></div>`;
+ box().querySelectorAll('.opt').forEach(b=>b.onclick=()=>{if(locked)return;locked=true;const j=+b.dataset.j,ok=j===q[2];
+  b.classList.add(ok?'ok':'no');if(!ok)box().querySelector(`.opt[data-j="${q[2]}"]`).classList.add('ok');
+  if(ok){score++;burst()}beep(ok);
+  $('#fb').textContent=ok?'رائع! إجابة صحيحة.':'إجابة غير صحيحة، والصحيحة موضّحة باللون الأخضر.';$('#fb').style.color=ok?V.okt:V.no;
+  $('#nx').innerHTML=`<button class="btn" style="max-width:220px">${qn+1<Q.length?'السؤال التالي ←':'إنهاء المحطة'}</button>`;
+  $('#nx').firstChild.onclick=()=>{qn++;qn<Q.length?drawQ():finish(Q.length)}})};
+const drawMatch=()=>{let sel=null,matched=0,tries=0;const R=[...PAIRS].map(p=>p[1]).sort(()=>Math.random()-.5);
+ box().innerHTML=`<div class="qhead"><span class="tag">${cur.t}</span><span class="mut" id="mc">تمت مطابقة ٠ من ٥</span></div>
+ <p class="mut">اختر القيمة ثم السلوك الذي يعبّر عنها.</p><div class="match">${PAIRS.map((p,i)=>`<button class="opt" data-v="${i}">${p[0]}</button><button class="opt" data-b="${R[i]}">${R[i]}</button>`).join('')}</div><div class="fb" id="fb"></div><div id="nx"></div>`;
+ const bs=box().querySelectorAll('.opt');
+ bs.forEach(b=>b.onclick=()=>{if(b.dataset.v!=null){bs.forEach(x=>x.classList.remove('sel'));sel=b;b.classList.add('sel');return}
+  if(!sel){toast('اختر القيمة أولًا');return}const ok=PAIRS[+sel.dataset.v][1]===b.dataset.b;tries++;beep(ok);
+  if(ok){sel.classList.remove('sel');sel.classList.add('ok');b.classList.add('ok');sel.textContent+=' ✓';matched++;sel=null;$('#mc').textContent=`تمت مطابقة ${ar(matched)} من ٥`;
+   if(matched===5){score=Math.max(0,5-Math.max(0,tries-5));burst();$('#fb').textContent='أحسنت! ربطت كل القيم بأفعالها.';$('#fb').style.color=V.okt;$('#nx').innerHTML='<button class="btn" style="max-width:220px">إنهاء المحطة</button>';$('#nx').firstChild.onclick=()=>finish(5)}}
+  else{b.classList.add('no');setTimeout(()=>b.classList.remove('no'),500)}})};
+const finish=n=>{S.done[cur.id]=1;S.pts[cur.id]=Math.max(S.pts[cur.id]||0,score*10);save();
+ box().innerHTML=`<div style="text-align:center;padding:10px 0"><div style="font-size:54px">🇸🇦</div><h2 style="font-size:28px;color:var(--title);margin:8px 0">مشاركة رائعة!</h2><p class="mut">إجاباتك الصحيحة: ${ar(score)} من ${ar(n)} • ${ar(score*10)} نقطة</p>
+ <div class="row" style="margin-top:14px"><button class="btn" data-go="home">العودة للمحطات</button><button class="btn sec" id="again">إعادة المحاولة</button></div></div>`;
+ $('#again').onclick=()=>openSt(ST.indexOf(cur));burst();$('#pts').textContent=ar(totalPts())+' نقطة'};
+
+/* ---------- بيانات المدرسة ---------- */
+const loadSchool=()=>{const d=ls.get('school',{});$('#fSchool').value=d.s||'';$('#fTeacher').value=d.t||'';$('#fPrin').value=d.p||''};
+$('#saveSchool').onclick=()=>{ls.set('school',{s:$('#fSchool').value.trim(),t:$('#fTeacher').value.trim(),p:$('#fPrin').value.trim()});toast('تم حفظ البيانات على هذا الجهاز')};
+$('#clearSchool').onclick=()=>{ls.del('school');ls.del('state');ls.del('msgs');S={stage:'ابتدائي',done:{},pts:{}};loadSchool();renderHome();toast('تم مسح بيانات الجلسة')};
+
+/* ---------- الشهادة ---------- */
+const renderCert=()=>{const n=Object.keys(S.done).length;$('#certMsg').textContent=n===4?'رائع! أكملت جميع المحطات، ويمكنك الآن إصدار الشهادة.':`أكملت ${ar(n)} من ٤ محطات. أكمل جميع المحطات لإصدار الشهادة.`;$('#makeCert').disabled=n<4;$('#fName').value=ls.get('name','');if(n<4)$('#certWrap').style.display='none'};
+$('#makeCert').onclick=()=>{const nm=$('#fName').value.trim();if(!nm){toast('اكتب الاسم أولًا');$('#fName').focus();return}ls.set('name',nm);const d=ls.get('school',{});
+ $('#cName').textContent=nm;$('#cStage').textContent=S.stage;$('#cPts').textContent=ar(totalPts());$('#cSchool').textContent=d.s||'—';$('#cTeacher').textContent=d.t||'—';$('#cPrin').textContent=d.p||'—';
+ const t=new Date();$('#cDate').textContent=t.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'});
+ $('#certWrap').style.display='block';burst();setTimeout(()=>$('#cert').scrollIntoView({behavior:'smooth',block:'center'}),100)};
+$('#printBtn').onclick=()=>{try{window.print()}catch(e){toast('استخدمي زر حفظ الصورة')}};
+const flagImg=()=>new Promise(res=>{const s=document.querySelector('#saflag').outerHTML.replace('<symbol','<svg xmlns="http://www.w3.org/2000/svg"').replace(/<\/symbol>$/,'</svg>');const im=new Image();im.onload=()=>res(im);im.onerror=()=>res(null);im.src='data:image/svg+xml;charset=utf-8,'+encodeURIComponent(s)});
+const wrapTxt=(c,t,x,y,w,lh)=>{const ws=t.split(' ');let l='';for(const word of ws){const tt=l?l+' '+word:word;if(c.measureText(tt).width>w&&l){c.fillText(l,x,y);l=word;y+=lh}else l=tt}c.fillText(l,x,y);return y};
+$('#saveImg').onclick=async()=>{await document.fonts.ready;const W=1080,H=($('#cKings img')?1700:1500),c=document.createElement('canvas');c.width=W;c.height=H;const g=c.getContext('2d');g.direction='rtl';g.textAlign='center';
+ const cv=getComputedStyle(document.documentElement),cs=k=>cv.getPropertyValue(k).trim();
+ const FT=`"${T.ftName}"`,FB=`"${T.fbName}"`;
+ g.fillStyle=cs('--cbg');g.fillRect(0,0,W,H);g.strokeStyle=cs('--cacc');g.lineWidth=8;g.strokeRect(36,36,W-72,H-72);g.lineWidth=2;g.strokeRect(58,58,W-116,H-116);
+ const em=document.querySelector('.cemb');if(em&&em.complete&&em.naturalWidth){g.globalAlpha=.07;g.drawImage(em,W/2-330,H/2-250,660,660);g.globalAlpha=1}
+ g.fillStyle=cs('--cband');g.beginPath();g.roundRect?g.roundRect(90,90,W-180,190,20):g.rect(90,90,W-180,190);g.fill();
+ g.fillStyle=cs('--cbandink');g.textAlign='right';g.font=`800 80px ${FT}`;g.fillText('يامال العز',W-130,212);
+ const fi=await flagImg();if(fi)g.drawImage(fi,130,115,186,140);
+ let y=330;const kd=$('#cKings img');if(kd&&kd.complete&&kd.naturalWidth){g.save();g.beginPath();g.arc(W/2,y+90,90,0,7);g.clip();const im=kd,sz=Math.min(im.naturalWidth,im.naturalHeight);g.drawImage(im,(im.naturalWidth-sz)/2,(im.naturalHeight-sz)/2,sz,sz,W/2-90,y,180,180);g.restore();g.strokeStyle=cs('--cacc');g.lineWidth=5;g.beginPath();g.arc(W/2,y+90,90,0,7);g.stroke();y+=210}
+ g.textAlign='center';g.fillStyle=cs('--cink');g.globalAlpha=.75;g.font=`500 34px ${FB}`;g.fillText('يامال العز • مبادرة وطنية',W/2,y+30);g.globalAlpha=1;
+ g.fillStyle=cs('--cband');g.font=`800 92px ${FT}`;g.fillText('شهادة فخر واعتزاز',W/2,y+150);
+ g.fillStyle=cs('--cink');g.font=`500 38px ${FB}`;g.fillText('تُمنح هذه الشهادة إلى',W/2,y+225);
+ g.fillStyle=cs('--cacc');g.font=`800 88px ${FT}`;g.fillText($('#cName').textContent,W/2,y+335);
+ g.fillStyle=cs('--cink');g.font=`500 36px ${FB}`;y=wrapTxt(g,'تقديرًا للمشاركة وإتمام محطات مبادرة «يامال العز» وتعزيز قيم الوفاء والانتماء للوطن.',W/2,y+415,W-260,56);
+ const meta=[['المرحلة',$('#cStage').textContent],['النقاط',$('#cPts').textContent],['المدرسة',$('#cSchool').textContent],['إعداد',$('#cTeacher').textContent],['مدير/ة المدرسة',$('#cPrin').textContent],['التاريخ',$('#cDate').textContent]];
+ y+=70;meta.forEach((m,i)=>{const col=i%2,row=i/2|0,x=col?330:W-330,yy=y+row*120;g.strokeStyle=cs('--cacc');g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();g.moveTo(x-200,yy);g.lineTo(x+200,yy);g.stroke();g.setLineDash([]);g.globalAlpha=.65;g.font=`500 28px ${FB}`;g.fillStyle=cs('--cink');g.fillText(m[0],x,yy+42);g.globalAlpha=1;g.font=`700 34px ${FB}`;g.fillText(m[1],x,yy+88)});
+ g.fillStyle=cs('--cband');g.font=`700 34px ${FT}`;g.fillText('دام عزك يا وطن',W/2,H-100);
+ const url=c.toDataURL('image/png');try{const a=document.createElement('a');a.href=url;a.download='شهادة-يامال-العز.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}
+ $('#ovImg').src=url;$('#imgov').classList.add('on')};
+$('#ovClose').onclick=()=>$('#imgov').classList.remove('on');
+
+/* ---------- الشكر ---------- */
+$('#presets').innerHTML=PRESETS.map(p=>`<button>${p}</button>`).join('');
+$('#presets').onclick=e=>{const b=e.target.closest('button');if(b)$('#fMsg').value=b.textContent};
+const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const renderMsgs=()=>{const M=ls.get('msgs',[]);$('#msgs').innerHTML=M.length?M.map(m=>`<div class="msg">${esc(m.t)}<small>${esc(m.n||'طالب/ة')} • ${esc(m.d)}</small></div>`).join(''):'<p class="mut" style="text-align:center">لا توجد رسائل بعد، كن أول من يكتب.</p>'};
+$('#addMsg').onclick=()=>{const t=$('#fMsg').value.trim();if(!t){toast('اكتب رسالتك أولًا');return}const M=ls.get('msgs',[]);M.unshift({t,n:ls.get('name',''),d:new Date().toLocaleDateString('ar-SA')});ls.set('msgs',M.slice(0,50));$('#fMsg').value='';renderMsgs();burst();toast('شكرًا لك! وصلت رسالتك')};
+
+renderHome();
+}
+</script>
+</body>
+</html>
