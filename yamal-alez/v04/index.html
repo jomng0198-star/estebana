@@ -100,6 +100,7 @@ input,textarea{font:inherit;font-size:16px}
 .htitle{font-size:clamp(52px,16vw,72px);color:var(--title);margin:8px 0 6px;letter-spacing:0}
 .htitle span{display:block;color:var(--acc2)}
 .lead{font-size:16px;margin:0 0 12px}
+.schl:empty{display:none}.schl{margin-top:10px;padding:10px 12px;border-radius:calc(var(--r) - 6px);background:var(--chip);border:1px solid var(--line);font-size:14px;line-height:1.7}.schl b{color:var(--title);font-size:16px;display:block}.schl span{color:var(--mut)}
 .quote{border-inline-start:3px solid var(--acc);padding:6px 12px;font-size:14px;color:var(--mut);min-height:40px;margin-bottom:14px;transition:opacity .4s}
 .stages{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-bottom:14px}
 .stg{min-height:46px;border-radius:var(--rb);border:1.5px solid var(--line2);font-weight:700;background:var(--chip)}
@@ -129,6 +130,7 @@ input,textarea{font:inherit;font-size:16px}
     <button class="kings k3" id="kingsBox" aria-label="إضافة صورة الملوك"><span class="kph">اضغط لإضافة<br>صورة الملوك</span></button>
     <div class="hbody">
       <span class="tag">مبادرة مدرسية تفاعلية</span>
+      <div class="schl" id="schl"></div>
       <h1 class="htitle">يامال<span>العز</span></h1>
       <p class="lead">وطن يسكن القلوب، وعزّ تحرسه سواعد المخلصين. لجنودنا كل الفخر والمحبة، وكل الوفاء.</p>
       <div class="quote" id="quote">اللهم احفظ المملكة وأدم عليها الأمن والاستقرار.</div>
@@ -181,7 +183,7 @@ input,textarea{font:inherit;font-size:16px}
   <div class="card">
     <p class="mut" style="margin-top:0">تظهر البيانات في الشهادة وبطاقة الشكر، وتُحفظ على هذا الجهاز فقط ولا تُرسل إلى أي جهة.</p>
     <label class="fld"><span>اسم المدرسة</span><input id="fSchool" placeholder="اسم المدرسة"></label>
-    <label class="fld"><span>اسم المعلم / المعلمة</span><input id="fTeacher" placeholder="اسم المعلم / المعلمة"></label>
+    <label class="fld"><span id="lfT">اسم المعلم / المعلمة</span><input id="fTeacher" placeholder="اسم المعلم / المعلمة"></label>
     <label class="fld"><span>اسم مدير / مديرة المدرسة</span><input id="fPrin" placeholder="اختياري"></label>
     <div class="row"><button class="btn" id="saveSchool">حفظ البيانات</button><button class="btn sec" id="clearSchool">مسح بيانات الجلسة</button></div>
   </div>
@@ -244,7 +246,7 @@ input,textarea{font:inherit;font-size:16px}
           <div><i>المرحلة</i><span id="cStage"></span></div>
           <div><i>النقاط</i><span id="cPts"></span></div>
           <div><i>المدرسة</i><span id="cSchool">—</span></div>
-          <div><i>إعداد</i><span id="cTeacher">—</span></div>
+          <div><i id="lTeacher">إعداد</i><span id="cTeacher">—</span></div>
           <div><i>مدير/ة المدرسة</i><span id="cPrin">—</span></div>
           <div><i>التاريخ</i><span id="cDate"></span></div>
         </div>
@@ -255,6 +257,36 @@ input,textarea{font:inherit;font-size:16px}
   <p class="foot">دام عزك يا وطن</p>
 </section>
 <div class="imgov" id="imgov"><img id="ovImg" alt="الشهادة"><div>اضغطي مطولًا على الصورة لحفظها</div><button class="btn" style="max-width:240px" id="ovClose">إغلاق</button></div>
+
+<!-- ===== الجدار الإلكتروني ===== -->
+<style>
+.wtabs{display:grid;grid-template-columns:repeat(3,1fr);gap:6px;margin:12px 0}
+.wtab{min-height:48px;border-radius:var(--rb);border:1.5px solid var(--line2);background:var(--chip);font-weight:700;font-size:14px;display:flex;flex-direction:column;align-items:center;justify-content:center;line-height:1.2}
+.wtab small{font-weight:500;font-size:12px;color:var(--mut)}
+.wtab.on{background:var(--pri);color:var(--priink);border-color:var(--pri)}.wtab.on small{color:inherit;opacity:.85}
+.wgrid{columns:2;column-gap:10px;margin-top:12px}
+.note{break-inside:avoid;margin:0 0 10px;padding:12px;border-radius:14px;color:#1e2a22;box-shadow:0 6px 16px rgba(0,0,0,.18);position:relative;font-size:14.5px;line-height:1.6;animation:pop .35s ease}
+.note::before{content:"";position:absolute;top:-6px;left:50%;width:34px;height:12px;margin-left:-17px;background:rgba(255,255,255,.55);border-radius:3px;transform:rotate(-3deg)}
+.note b{display:block;font-size:13px;margin-top:8px}.note small{font-size:11.5px;opacity:.7}
+.note .hide{position:absolute;top:4px;inset-inline-start:6px;font-size:12px;background:rgba(0,0,0,.12);border-radius:8px;padding:2px 8px;min-height:28px}
+@keyframes pop{from{transform:scale(.9);opacity:0}to{transform:none;opacity:1}}
+.colors{display:flex;gap:8px;margin:6px 0 12px}.colors button{width:36px;height:36px;border-radius:50%;border:2px solid transparent}.colors button.on{border-color:var(--ink);box-shadow:0 0 0 2px var(--bg) inset}
+.wstat{font-size:12.5px;color:var(--mut);text-align:center;margin-top:6px}
+</style>
+<section class="view" id="v-wall">
+  <h2 class="sec-t" style="margin-top:4px">الجدار الإلكتروني</h2>
+  <p class="mut" style="margin:0">مساحة للطالبات وأولياء الأمور والمعلمات لمشاركة كلمات الوفاء والانتماء لحماة الوطن.</p>
+  <div class="wtabs" id="wtabs"></div>
+  <div class="card">
+    <label class="fld"><span>الاسم</span><input id="wName" placeholder="الاسم (اختياري)"></label>
+    <label class="fld"><span id="wLbl">مشاركتك</span><textarea id="wText" rows="3" maxlength="280" placeholder="اكتبي كلمة من القلب…"></textarea></label>
+    <div class="colors" id="wColors"></div>
+    <button class="btn" id="wAdd">نشر على الجدار</button>
+    <div class="wstat" id="wStat"></div>
+  </div>
+  <div class="wgrid" id="wGrid"></div>
+  <p class="foot">دام عزك يا وطن</p>
+</section>
 
 <!-- ===== الشكر ===== -->
 <style>
@@ -277,7 +309,7 @@ input,textarea{font:inherit;font-size:16px}
 </section>
 
 <style>
-.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:30;display:grid;grid-template-columns:repeat(3,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--topbg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
+.nav{position:fixed;bottom:0;left:50%;transform:translateX(-50%);width:100%;max-width:480px;z-index:30;display:grid;grid-template-columns:repeat(4,1fr);padding:8px 10px calc(8px + env(safe-area-inset-bottom));background:var(--topbg);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line)}
 .nav button{display:flex;flex-direction:column;align-items:center;gap:2px;font-size:12px;color:var(--mut);min-height:52px;border-radius:14px}
 .nav button svg{width:22px;height:22px}
 .nav button.on{color:var(--acc);background:var(--chip)}
@@ -285,6 +317,7 @@ input,textarea{font:inherit;font-size:16px}
 <nav class="nav">
   <button data-go="home" class="on"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.4 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/></svg>الرحلة</button>
   <button data-go="cert"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="9" r="6"/><path d="M8.5 14l-1.5 7 5-3 5 3-1.5-7"/></svg>الشهادة</button>
+  <button data-go="wall"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="16" rx="2"/><path d="M7 9h4v4H7zM13 9h4M13 13h4M7 16h10"/></svg>الجدار</button>
   <button data-go="thanks"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10z"/></svg>الشكر</button>
 </nav>
 <div class="toast" id="toast"></div>
@@ -293,7 +326,7 @@ input,textarea{font:inherit;font-size:16px}
 
 <script>
 {
-const T={"id": "v04", "name": "النسخة 4 — أبيض ملكي", "v": {"bg": "#f6f7f4", "card": "#ffffff", "card2": "#ffffffee", "ink": "#1b2420", "title": "#0b5d3a", "acc": "#b8913d", "acc2": "#0b5d3a", "pri": "#0b5d3a", "mut": "#6e7471", "accink": "#1a1406", "accsh": "#b8913d55", "priink": "#ffffff", "line": "#d7d9d6", "line2": "#b9bcb9", "chip": "#e7e8e5", "topbg": "#f6f7f4e6", "inbg": "#ffffff", "tagbg": "#b8913d26", "tagink": "#81662b", "ok": "#22a35a", "okbg": "#e3f5ea", "okink": "#1b2420", "okt": "#15803d", "no": "#e5484d", "nobg": "#e5484d26", "cbg": "#ffffff", "cink": "#2a2a22", "cacc": "#7d6329", "cband": "#0b5d3a", "cbandink": "#ffffff", "pole": "#b8913d", "sh": "0 8px 22px rgba(30,40,30,.10)", "r": "4px", "rb": "4px", "patop": ".14", "ft": "\"Tajawal\"", "fb": "\"Tajawal\""}, "pat": 3, "ftName": "Tajawal", "fbName": "Tajawal", "photo": "h7.jpg", "pal": "أبيض ملكي", "font": "Tajawal"};
+const T={"id": "v04", "name": "النسخة 4 — أبيض ملكي", "v": {"bg": "#f6f7f4", "card": "#ffffff", "card2": "#ffffffee", "ink": "#1b2420", "title": "#0b5d3a", "acc": "#b8913d", "acc2": "#0b5d3a", "pri": "#0b5d3a", "mut": "#6e7471", "accink": "#1a1406", "accsh": "#b8913d55", "priink": "#ffffff", "line": "#d7d9d6", "line2": "#b9bcb9", "chip": "#e7e8e5", "topbg": "#f6f7f4e6", "inbg": "#ffffff", "tagbg": "#b8913d26", "tagink": "#81662b", "ok": "#22a35a", "okbg": "#e3f5ea", "okink": "#1b2420", "okt": "#15803d", "no": "#e5484d", "nobg": "#e5484d26", "cbg": "#ffffff", "cink": "#2a2a22", "cacc": "#7d6329", "cband": "#0b5d3a", "cbandink": "#ffffff", "pole": "#b8913d", "sh": "0 8px 22px rgba(30,40,30,.10)", "r": "4px", "rb": "4px", "patop": ".14", "ft": "\"Tajawal\"", "fb": "\"Tajawal\""}, "pat": 3, "ftName": "Tajawal", "fbName": "Tajawal", "photo": "h7.jpg", "pal": "أبيض ملكي", "font": "Tajawal", "school": {"s": "الابتدائية بالشقة", "t": "مها شباط العنيزي", "p": "شادية الرشيدي", "tLabel": "رائدة النشاط"}, "api": ""};
 const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
 const KEY='yamal_'+T.id+'_';
@@ -390,7 +423,7 @@ $('#rmKings').onclick=()=>{try{localStorage.removeItem('yamal_kings')}catch(e){}
 $('#kingsFile').onchange=e=>{const f=e.target.files[0];if(!f)return;const r=new FileReader();r.onload=()=>{const im=new Image();im.onload=()=>{const c=document.createElement('canvas'),m=600,k=Math.min(1,m/Math.max(im.width,im.height));c.width=im.width*k;c.height=im.height*k;c.getContext('2d').drawImage(im,0,0,c.width,c.height);const d=c.toDataURL('image/jpeg',.85);try{localStorage.setItem('yamal_kings',d)}catch(err){}kb.innerHTML=`<img src="${d}" alt="صورة الملوك">`;$('#cKings').innerHTML=`<img src="${d}" alt="">`;$('#cKings').style.display='block';toast('تمت إضافة الصورة')};im.src=r.result};r.readAsDataURL(f)};
 
 /* ---------- التنقل ---------- */
-const go=v=>{$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='home')renderHome();if(v==='cert')renderCert();if(v==='school')loadSchool();if(v==='thanks')renderMsgs();scrollTo({top:0,behavior:'smooth'})};
+const go=v=>{$$('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));$$('.nav button').forEach(b=>b.classList.toggle('on',b.dataset.go===v));if(v==='home')renderHome();if(v==='cert')renderCert();if(v==='school')loadSchool();if(v==='thanks')renderMsgs();if(v==='wall')wLoad();scrollTo({top:0,behavior:'smooth'})};
 document.addEventListener('click',e=>{const b=e.target.closest('[data-go]');if(b)go(b.dataset.go)});
 
 /* ---------- الرئيسية ---------- */
@@ -435,13 +468,13 @@ const finish=n=>{S.done[cur.id]=1;S.pts[cur.id]=Math.max(S.pts[cur.id]||0,score*
  $('#again').onclick=()=>openSt(ST.indexOf(cur));burst();$('#pts').textContent=ar(totalPts())+' نقطة'};
 
 /* ---------- بيانات المدرسة ---------- */
-const loadSchool=()=>{const d=ls.get('school',{});$('#fSchool').value=d.s||'';$('#fTeacher').value=d.t||'';$('#fPrin').value=d.p||''};
-$('#saveSchool').onclick=()=>{ls.set('school',{s:$('#fSchool').value.trim(),t:$('#fTeacher').value.trim(),p:$('#fPrin').value.trim()});toast('تم حفظ البيانات على هذا الجهاز')};
+const loadSchool=()=>{const d=schoolData();$('#fSchool').value=d.s||'';$('#fTeacher').value=d.t||'';$('#fPrin').value=d.p||''};
+$('#saveSchool').onclick=()=>{ls.set('school',{s:$('#fSchool').value.trim(),t:$('#fTeacher').value.trim(),p:$('#fPrin').value.trim()});toast('تم حفظ البيانات على هذا الجهاز');renderSchl()};
 $('#clearSchool').onclick=()=>{ls.del('school');ls.del('state');ls.del('msgs');S={stage:'ابتدائي',done:{},pts:{}};loadSchool();renderHome();toast('تم مسح بيانات الجلسة')};
 
 /* ---------- الشهادة ---------- */
 const renderCert=()=>{const n=Object.keys(S.done).length;$('#certMsg').textContent=n===4?'رائع! أكملت جميع المحطات، ويمكنك الآن إصدار الشهادة.':`أكملت ${ar(n)} من ٤ محطات. أكمل جميع المحطات لإصدار الشهادة.`;$('#makeCert').disabled=n<4;$('#fName').value=ls.get('name','');if(n<4)$('#certWrap').style.display='none'};
-$('#makeCert').onclick=()=>{const nm=$('#fName').value.trim();if(!nm){toast('اكتب الاسم أولًا');$('#fName').focus();return}ls.set('name',nm);const d=ls.get('school',{});
+$('#makeCert').onclick=()=>{const nm=$('#fName').value.trim();if(!nm){toast('اكتب الاسم أولًا');$('#fName').focus();return}ls.set('name',nm);const d=schoolData();
  $('#cName').textContent=nm;$('#cStage').textContent=S.stage;$('#cPts').textContent=ar(totalPts());$('#cSchool').textContent=d.s||'—';$('#cTeacher').textContent=d.t||'—';$('#cPrin').textContent=d.p||'—';
  const t=new Date();$('#cDate').textContent=t.toLocaleDateString('ar-SA-u-ca-islamic-umalqura',{year:'numeric',month:'long',day:'numeric'});
  $('#certWrap').style.display='block';burst();setTimeout(()=>$('#cert').scrollIntoView({behavior:'smooth',block:'center'}),100)};
@@ -462,12 +495,41 @@ $('#saveImg').onclick=async()=>{await document.fonts.ready;const W=1080,H=($('#c
  g.fillStyle=cs('--cink');g.font=`500 38px ${FB}`;g.fillText('تُمنح هذه الشهادة إلى',W/2,y+225);
  g.fillStyle=cs('--cacc');g.font=`800 88px ${FT}`;g.fillText($('#cName').textContent,W/2,y+335);
  g.fillStyle=cs('--cink');g.font=`500 36px ${FB}`;y=wrapTxt(g,'تقديرًا للمشاركة وإتمام محطات مبادرة «يامال العز» وتعزيز قيم الوفاء والانتماء للوطن.',W/2,y+415,W-260,56);
- const meta=[['المرحلة',$('#cStage').textContent],['النقاط',$('#cPts').textContent],['المدرسة',$('#cSchool').textContent],['إعداد',$('#cTeacher').textContent],['مدير/ة المدرسة',$('#cPrin').textContent],['التاريخ',$('#cDate').textContent]];
+ const meta=[['المرحلة',$('#cStage').textContent],['النقاط',$('#cPts').textContent],['المدرسة',$('#cSchool').textContent],[$('#lTeacher').textContent,$('#cTeacher').textContent],['مدير/ة المدرسة',$('#cPrin').textContent],['التاريخ',$('#cDate').textContent]];
  y+=70;meta.forEach((m,i)=>{const col=i%2,row=i/2|0,x=col?330:W-330,yy=y+row*120;g.strokeStyle=cs('--cacc');g.setLineDash([8,8]);g.lineWidth=2;g.beginPath();g.moveTo(x-200,yy);g.lineTo(x+200,yy);g.stroke();g.setLineDash([]);g.globalAlpha=.65;g.font=`500 28px ${FB}`;g.fillStyle=cs('--cink');g.fillText(m[0],x,yy+42);g.globalAlpha=1;g.font=`700 34px ${FB}`;g.fillText(m[1],x,yy+88)});
  g.fillStyle=cs('--cband');g.font=`700 34px ${FT}`;g.fillText('دام عزك يا وطن',W/2,H-100);
  const url=c.toDataURL('image/png');try{const a=document.createElement('a');a.href=url;a.download='شهادة-يامال-العز.png';document.body.appendChild(a);a.click();a.remove()}catch(e){}
  $('#ovImg').src=url;$('#imgov').classList.add('on')};
 $('#ovClose').onclick=()=>$('#imgov').classList.remove('on');
+
+
+/* ---------- بيانات المدرسة الافتراضية ---------- */
+const SP=T.school||null;
+if(SP&&SP.tLabel){$('#lTeacher').textContent=SP.tLabel;$('#lfT').textContent=SP.tLabel}
+const schoolData=()=>{const d=ls.get('school',null);return d&&(d.s||d.t||d.p)?d:(SP?{s:SP.s,t:SP.t,p:SP.p}:{})};
+const renderSchl=()=>{const d=schoolData();$('#schl').innerHTML=d.s?`<b>${esc(d.s)}</b>${d.t?`<span>${esc(SP&&SP.tLabel||'إعداد')}:</span> ${esc(d.t)}<br>`:''}${d.p?`<span>مديرة المدرسة:</span> ${esc(d.p)}`:''}`:''};
+
+/* ---------- الجدار الإلكتروني ---------- */
+const API=T.api||'';
+const WS=[{k:'students',t:'الطالبات',p:'اكتبي كلمة من القلب لحماة الوطن…'},{k:'parents',t:'أولياء الأمور',p:'رسالة ولي الأمر للوطن وجنوده…'},{k:'teachers',t:'المعلمات',p:'كلمة المعلمة لطالباتها ووطنها…'}];
+const NC=['#fff3b0','#c9f2d6','#ffd6d6','#d6e8ff','#f1dcff','#ffe2c2'];
+let wk='students',wc=0,wRemote={},isAdmin=false;
+const wLocal=()=>ls.get('wall',[]);
+const wAll=k=>{const L=wLocal().filter(x=>x.col===k),R=(wRemote[k]||[]);const ids=new Set(R.map(x=>x.id));return [...R,...L.filter(x=>!ids.has(x.id))].filter(x=>!x.hidden).sort((a,b)=>b.at-a.at)};
+const wRender=()=>{$('#wtabs').innerHTML=WS.map(w=>`<button class="wtab ${w.k===wk?'on':''}" data-w="${w.k}">${w.t}<small>${ar(wAll(w.k).length)} مشاركة</small></button>`).join('');
+ const w=WS.find(x=>x.k===wk);$('#wText').placeholder=w.p;$('#wLbl').textContent='مشاركة '+w.t;
+ $('#wColors').innerHTML=NC.map((c,i)=>`<button style="background:${c}" class="${i===wc?'on':''}" data-c="${i}" aria-label="لون ${i+1}"></button>`).join('');
+ const A=wAll(wk);$('#wGrid').innerHTML=A.length?A.map(n=>`<div class="note" style="background:${NC[n.c||0]};transform:rotate(${((n.at%7)-3)*.6}deg)">${isAdmin?`<button class="hide" data-h="${esc(String(n.id))}">إخفاء</button>`:''}${esc(n.text)}<b>${esc(n.name||'بدون اسم')}</b><small>${new Date(n.at).toLocaleDateString('ar-SA')}</small></div>`).join(''):'<p class="mut" style="text-align:center;column-span:all">لا توجد مشاركات بعد، كوني أول من يكتب.</p>';
+ $('#wStat').textContent=API?'المشاركات تظهر لجميع الزوار.':'';};
+const wLoad=async()=>{if(!API)return wRender();try{const r=await fetch(API+'?action=list');const j=await r.json();wRemote={};(j.rows||[]).forEach(x=>{(wRemote[x.col]=wRemote[x.col]||[]).push(x)})}catch(e){}wRender()};
+$('#wtabs').onclick=e=>{const b=e.target.closest('[data-w]');if(b){wk=b.dataset.w;wRender()}};
+$('#wColors').onclick=e=>{const b=e.target.closest('[data-c]');if(b){wc=+b.dataset.c;wRender()}};
+$('#wGrid').onclick=async e=>{const b=e.target.closest('[data-h]');if(!b)return;const id=b.dataset.h;const L=wLocal().map(x=>String(x.id)===id?{...x,hidden:1}:x);ls.set('wall',L);Object.values(wRemote).forEach(a=>a.forEach(x=>{if(String(x.id)===id)x.hidden=1}));wRender();if(API){try{await fetch(API,{method:'POST',body:JSON.stringify({action:'hide',id,key:isAdmin})})}catch(err){}}toast('تم إخفاء المشاركة')};
+$('#wAdd').onclick=async()=>{const t=$('#wText').value.trim();if(t.length<3){toast('اكتبي مشاركتك أولًا');return}
+ const n={id:Date.now()+''+Math.floor(Math.random()*1000),col:wk,name:$('#wName').value.trim().slice(0,40),text:t.slice(0,280),c:wc,at:Date.now()};
+ const L=wLocal();L.unshift(n);ls.set('wall',L.slice(0,100));$('#wText').value='';wRender();burst();toast('تم النشر على الجدار');
+ if(API){try{await fetch(API,{method:'POST',body:JSON.stringify({action:'add',...n,school:schoolData().s||''})})}catch(e){}}};
+let tapN=0;$('#v-wall .sec-t').addEventListener('click',()=>{if(++tapN<5)return;tapN=0;const v=$('#wName').value.trim();if(v===(T.adminCode||'2026')){isAdmin=isAdmin?false:v;$('#wName').value='';toast(isAdmin?'وضع الإشراف مفعّل':'تم إيقاف وضع الإشراف');wRender()}});
 
 /* ---------- الشكر ---------- */
 $('#presets').innerHTML=PRESETS.map(p=>`<button>${p}</button>`).join('');
@@ -476,7 +538,7 @@ const esc=s=>s.replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&q
 const renderMsgs=()=>{const M=ls.get('msgs',[]);$('#msgs').innerHTML=M.length?M.map(m=>`<div class="msg">${esc(m.t)}<small>${esc(m.n||'طالب/ة')} • ${esc(m.d)}</small></div>`).join(''):'<p class="mut" style="text-align:center">لا توجد رسائل بعد، كن أول من يكتب.</p>'};
 $('#addMsg').onclick=()=>{const t=$('#fMsg').value.trim();if(!t){toast('اكتب رسالتك أولًا');return}const M=ls.get('msgs',[]);M.unshift({t,n:ls.get('name',''),d:new Date().toLocaleDateString('ar-SA')});ls.set('msgs',M.slice(0,50));$('#fMsg').value='';renderMsgs();burst();toast('شكرًا لك! وصلت رسالتك')};
 
-renderHome();
+renderHome();renderSchl();
 }
 </script>
 </body>
