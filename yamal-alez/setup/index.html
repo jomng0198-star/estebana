@@ -1,0 +1,109 @@
+<!DOCTYPE html><html lang="ar" dir="rtl"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>ربط الجدار الإلكتروني بـ Google — يامال العز</title>
+<meta name="claude:search" content="صفحة إعداد لربط الجدار الإلكتروني وتطبيق يامال العز بجدول Google عبر Apps Script. خطوات مرقمة مع زر نسخ الكود وخانة للصق رابط التطبيق واختباره. ثيم أخضر وذهبي.">
+<link href="https://fonts.googleapis.com/css2?family=Tajawal:wght@400;500;700;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE واضح ومطمئن — IDEA دليل تركيب مرقم مثل كتيب تعليمات — PICTURE خطوات بأرقام كبيرة مع لوحة اختبار حية — COLOUR أخضر وذهبي على عاجي — TYPE Tajawal — LAYOUT عمود واحد */
+:root{--bg:#f6f1e4;--ink:#1d2a22;--mut:#5d6f63;--g:#0d5a36;--gold:#c9a24a;--card:#fffdf7;--line:#e3d8bd}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.7 Tajawal,system-ui,sans-serif;overflow-x:clip}pre{white-space:pre}
+@media (prefers-reduced-motion:reduce){*{transition:none!important;animation:none!important}}
+header{background:linear-gradient(160deg,#0d5a36,#0a4429);color:#fff;padding:28px max(5vw,16px) 54px}
+header div{max-width:760px;margin:auto}header small{color:#e9cf8a;font-weight:700}header h1{margin:6px 0;font-size:clamp(28px,7vw,40px);line-height:1.15}header p{margin:0;color:#d4e8db}
+main{max-width:760px;margin:-34px auto 40px;padding:0 max(4vw,14px)}
+.st{background:var(--card);border:1px solid var(--line);border-radius:18px;padding:16px 16px 16px;margin-bottom:12px;display:grid;grid-template-columns:44px minmax(0,1fr);gap:12px;box-shadow:0 6px 18px rgba(20,40,30,.06)}
+.n{width:44px;height:44px;border-radius:50%;background:var(--g);color:#fff;font-weight:800;font-size:20px;display:grid;place-items:center}
+.st h2{margin:4px 0 4px;font-size:19px}.st p{margin:0 0 8px;color:#33463a}
+.path{display:inline-flex;flex-wrap:wrap;gap:6px;align-items:center;margin:4px 0}.path span{background:#efe6cf;border-radius:8px;padding:2px 10px;font-weight:700;font-size:14.5px}.path i{font-style:normal;color:var(--gold);font-weight:800}
+.btn{display:inline-flex;align-items:center;justify-content:center;gap:8px;min-height:46px;padding:0 18px;border-radius:12px;border:0;background:var(--g);color:#fff;font:700 15.5px Tajawal;cursor:pointer;text-decoration:none}
+.btn.gold{background:var(--gold);color:#1e1606}.btn.ghost{background:transparent;color:var(--g);border:1.5px solid var(--g)}
+pre{max-height:180px;overflow:auto;background:#0f1d16;color:#cfe6d8;border-radius:12px;padding:12px;font-size:12px;direction:ltr;text-align:left;margin:10px 0 0}
+input{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--line);padding:10px 14px;font:16px Tajawal;direction:ltr;text-align:left;background:#fff;outline:0}input:focus{border-color:var(--gold);box-shadow:0 0 0 3px rgba(201,162,74,.25)}
+.row{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.res{margin-top:12px;border-radius:12px;padding:12px 14px;font-weight:700;display:none}.res.ok{display:block;background:#e3f5ea;color:#11643a;border:1px solid #9fd8b5}.res.no{display:block;background:#fde8e8;color:#9b1c1c;border:1px solid #f3b4b4}
+.note{font-size:14px;color:var(--mut);background:#fbf6e8;border-inline-start:4px solid var(--gold);padding:8px 12px;border-radius:8px;margin-top:8px}
+.toast{position:fixed;bottom:20px;left:50%;transform:translate(-50%,20px);background:var(--g);color:#fff;padding:11px 20px;border-radius:999px;font-weight:700;opacity:0;transition:.3s;pointer-events:none}.toast.on{opacity:1;transform:translate(-50%,0)}
+</style></head><body>
+<header><div><small>مبادرة «يامال العز»</small><h1>ربط الجدار الإلكتروني بـ Google</h1><p>خطوات تُعمل مرة واحدة فقط، وبعدها تُحفظ كل المشاركات في جدول Google باسمك وتظهر لجميع الزوار في الجدران الثلاثين والتطبيق.</p></div></header>
+<main>
+<section class="st"><div class="n">١</div><div><h2>افتحي جدول Google جديد</h2><p>استخدمي حساب Gmail الخاص بالمدرسة أو بك.</p><a class="btn" href="https://sheets.new" target="_blank" rel="noopener">فتح جدول جديد ↗</a></div></section>
+<section class="st"><div class="n">٢</div><div><h2>افتحي محرر الأكواد</h2><p>من قائمة الجدول اختاري:</p><div class="path"><span>الإضافات</span><i>←</i><span>Apps Script</span></div><p class="note">في الجوال: افتحي الجدول من المتصفح بوضع «سطح المكتب» حتى تظهر القائمة، والأسهل من الكمبيوتر.</p></div></section>
+<section class="st"><div class="n">٣</div><div><h2>انسخي الكود والصقيه</h2><p>احذفي الكود الموجود في المحرر، والصقي هذا مكانه، ثم اضغطي حفظ 💾</p><div class="row"><button class="btn gold" id="copy">نسخ الكود</button></div><pre id="code">/**
+ * يامال العز | الجدار الإلكتروني (طالبات • أولياء أمور • معلمات)
+ * يحفظ مشاركات الجدار في جدول Google ويعرضها لجميع الأجهزة.
+ *
+ * التشغيل (مرة واحدة):
+ * 1) افتحي Google Sheets جديد بحساب المدرسة
+ * 2) الإضافات ← Apps Script ، احذفي الموجود والصقي هذا الكود واحفظي
+ * 3) نشر ← نشر جديد ← النوع: تطبيق ويب ← التنفيذ باسم: أنا ← من لديه حق الوصول: أي شخص ← نشر
+ * 4) انسخي رابط تطبيق الويب (ينتهي بـ /exec) وأرسليه لإضافته في التطبيق
+ */
+const NOTIFY_EMAIL = &#x27;&#x27;;          // اختياري: بريد يصله إشعار بكل مشاركة جديدة
+const ADMIN_CODE   = &#x27;2026&#x27;;      // رمز الإشراف لإخفاء المشاركات
+const COLS = {students:&#x27;الطالبات&#x27;, parents:&#x27;أولياء الأمور&#x27;, teachers:&#x27;المعلمات&#x27;};
+const HEAD = [&#x27;التاريخ&#x27;,&#x27;القسم&#x27;,&#x27;الاسم&#x27;,&#x27;المشاركة&#x27;,&#x27;المدرسة&#x27;,&#x27;اللون&#x27;,&#x27;id&#x27;,&#x27;at&#x27;,&#x27;مخفية&#x27;,&#x27;الجدار&#x27;];
+
+function sheet_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(&#x27;الجدار&#x27;);
+  if (!sh) { sh = ss.insertSheet(&#x27;الجدار&#x27;); sh.appendRow(HEAD); sh.getRange(1,1,1,HEAD.length).setFontWeight(&#x27;bold&#x27;).setBackground(&#x27;#cfe8d6&#x27;); sh.setRightToLeft(true); sh.setFrozenRows(1); }
+  return sh;
+}
+function clean_(s, n) { return String(s || &#x27;&#x27;).replace(/[&lt;&gt;]/g, &#x27;&#x27;).slice(0, n); }
+
+function doPost(e) {
+  const lock = LockService.getScriptLock(); lock.tryLock(10000);
+  try {
+    const d = JSON.parse(e.postData.contents || &#x27;{}&#x27;);
+    const sh = sheet_();
+    if (d.action === &#x27;hide&#x27;) {
+      if (String(d.key) !== ADMIN_CODE) return json_({ok:false});
+      const n = sh.getLastRow();
+      if (n &gt; 1) { const ids = sh.getRange(2,7,n-1,1).getValues(); for (let i=0;i&lt;ids.length;i++) if (String(ids[i][0]) === String(d.id)) sh.getRange(i+2,9).setValue(&#x27;نعم&#x27;); }
+      return json_({ok:true});
+    }
+    if (!COLS[d.col] || !d.text) return json_({ok:false});
+    sh.appendRow([new Date(), COLS[d.col], clean_(d.name,40), clean_(d.text,280), clean_(d.school,80), Number(d.c)||0, clean_(d.id,30), Number(d.at)||Date.now(), &#x27;&#x27;, clean_(d.wall,10)||&#x27;app&#x27;]);
+    if (NOTIFY_EMAIL) MailApp.sendEmail(NOTIFY_EMAIL, &#x27;يامال العز | مشاركة جديدة - &#x27; + COLS[d.col], (d.name||&#x27;بدون اسم&#x27;) + &#x27;:\n&#x27; + d.text + &#x27;\n\nالجدول: &#x27; + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+    return json_({ok:true});
+  } catch (err) { return json_({ok:false,error:String(err)}); } finally { lock.releaseLock(); }
+}
+
+function doGet(e) {
+  const wall = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.wall) || &#x27;&#x27;;
+  const sh = sheet_(); const n = sh.getLastRow(); const rows = [];
+  const rev = {}; Object.keys(COLS).forEach(function(k){ rev[COLS[k]] = k; });
+  if (n &gt; 1) sh.getRange(2,1,n-1,HEAD.length).getValues().forEach(function(r){
+    if (r[8]) return;
+    if (wall &amp;&amp; String(r[9] || &#x27;app&#x27;) !== wall) return;
+    rows.push({col: rev[r[1]] || &#x27;students&#x27;, name: r[2], text: r[3], c: r[5], id: String(r[6]), at: Number(r[7]) || new Date(r[0]).getTime()});
+  });
+  return json_({rows: rows.slice(-600)});
+}
+function json_(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
+function تجربة() { sheet_(); }
+</pre></div></section>
+<section class="st"><div class="n">٤</div><div><h2>انشري الكود كتطبيق ويب</h2><div class="path"><span>نشر</span><i>←</i><span>نشر جديد</span><i>←</i><span>⚙ النوع: تطبيق ويب</span></div>
+<p style="margin-top:8px">ثم اختاري:</p><div class="path"><span>التنفيذ باسم: أنا</span><span>من لديه حق الوصول: أي شخص</span></div><p style="margin-top:8px">اضغطي «نشر»، ثم «السماح بالوصول» واختاري حسابك.</p>
+<p class="note">إذا ظهرت رسالة «لم تتحقق Google من التطبيق»: اضغطي «إعدادات متقدمة» ثم «الانتقال إلى المشروع» ثم «السماح». هذا طبيعي لأن الكود خاص بك.</p></div></section>
+<section class="st"><div class="n">٥</div><div><h2>الصقي رابط تطبيق الويب واختبريه</h2><p>انسخي الرابط الذي يظهر بعد النشر (ينتهي بـ <b>/exec</b>) والصقيه هنا:</p>
+<input id="url" placeholder="https://script.google.com/macros/s/…/exec" inputmode="url" autocomplete="off">
+<div class="row"><button class="btn" id="test">اختبار الربط</button><button class="btn ghost" id="send">إرسال مشاركة تجريبية</button></div>
+<div class="res" id="res"></div></div></section>
+<section class="st"><div class="n">٦</div><div><h2>أرسلي الرابط لتثبيته</h2><p>بعد نجاح الاختبار انسخي الرابط وأرسليه لـ Claude في المحادثة، ليُثبَّت في ملف الإعداد فيعمل عند كل الزوار.</p><div class="row"><button class="btn gold" id="copyUrl">نسخ الرابط</button></div>
+<p class="note">بعد الاختبار الناجح يعمل الربط مباشرة على جهازك أنتِ فقط، حتى يُثبَّت للجميع.</p></div></section>
+</main><div class="toast" id="toast"></div>
+<script>{
+const $=s=>document.querySelector(s);
+const toast=m=>{const t=$('#toast');t.textContent=m;t.classList.add('on');clearTimeout(t._t);t._t=setTimeout(()=>t.classList.remove('on'),2200)};
+const copy=async(txt)=>{try{await navigator.clipboard.writeText(txt);toast('تم النسخ')}catch(e){const r=document.createRange();toast('حددي النص وانسخيه يدويًا')}};
+$('#copy').onclick=()=>copy($('#code').textContent);
+try{$('#url').value=localStorage.getItem('yamal_api')||''}catch(e){}
+const res=(ok,m)=>{const r=$('#res');r.className='res '+(ok?'ok':'no');r.textContent=m};
+const good=u=>/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/.test(u);
+$('#test').onclick=async()=>{const u=$('#url').value.trim();if(!good(u)){res(false,'الرابط غير صحيح. تأكدي أنه يبدأ بـ https://script.google.com/macros/s/ وينتهي بـ /exec');return}
+ res(true,'جارٍ الاختبار…');try{const r=await fetch(u+'?action=list');const j=await r.json();if(!Array.isArray(j.rows))throw 0;try{localStorage.setItem('yamal_api',u)}catch(e){}
+ res(true,'✅ تم الربط بنجاح! عدد المشاركات في الجدول: '+j.rows.length+'. أرسلي الرابط الآن لتثبيته للجميع.')}catch(e){res(false,'تعذر الاتصال. تأكدي أن «من لديه حق الوصول» = أي شخص، وأنك نشرتِ «نشر جديد» بعد لصق الكود.')}};
+$('#send').onclick=async()=>{const u=$('#url').value.trim();if(!good(u)){res(false,'الصقي الرابط الصحيح أولًا');return}
+ try{await fetch(u,{method:'POST',body:JSON.stringify({action:'add',col:'teachers',name:'اختبار الربط',text:'مشاركة تجريبية للتأكد من الربط ✅',c:0,id:'test'+Date.now(),at:Date.now(),wall:'test'})});res(true,'✅ أُرسلت مشاركة تجريبية. افتحي الجدول وستجدينها في ورقة «الجدار».')}catch(e){res(false,'تعذر الإرسال، أعيدي المحاولة.')}};
+$('#copyUrl').onclick=()=>{const u=$('#url').value.trim();if(!u){toast('الصقي الرابط أولًا');return}copy(u)};
+}</script></body></html>

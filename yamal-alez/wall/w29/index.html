@@ -130,7 +130,7 @@ h1 .c{font-size:clamp(30px,8vw,48px);color:var(--gold2);animation-delay:1.1s}
 
 <script>
 {
-const API='';const WALL='w29';const BGS={"students": "../bg-night.jpg", "parents": "../bg-parents.jpg", "teachers": "../bg-main.jpg"};
+let API='';try{API=API||localStorage.getItem('yamal_api')||''}catch(e){}const WALL='w29';const BGS={"students": "../bg-night.jpg", "parents": "../bg-parents.jpg", "teachers": "../bg-main.jpg"};
 const ADMIN_HINT=5;
 const $=s=>document.querySelector(s);
 const ar=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);
@@ -152,7 +152,7 @@ const render=()=>{
  $('#grid').innerHTML=A.length?A.map((n,i)=>`<div class="note" style="--ac:${NC[+n.c||0]};animation-delay:${Math.min(i,10)*.08}s"><span class="q">”</span>${admin?`<button class="hide" data-h="${esc(n.id)}">إخفاء</button>`:''}${esc(n.text)}<b>${esc(n.name||'بدون اسم')}</b><small>${new Date(Number(n.at)).toLocaleDateString('ar-SA')}</small></div>`).join(''):'<p class="empty">لا توجد مشاركات بعد، كوني أول من يكتب على الجدار.</p>';
  $('#st').textContent=API?'تظهر مشاركتك لجميع زوار الجدار.':'';
 };
-const load=async()=>{if(!API)return render();try{const r=await fetch(API+'?action=list&wall='+WALL);const j=await r.json();remote={};(j.rows||[]).forEach(x=>{(remote[x.col]=remote[x.col]||[]).push(x)})}catch(e){}render()};
+let cfgDone=false;const load=async()=>{if(!API&&!cfgDone){cfgDone=true;try{const c=await (await fetch('../../config.json',{cache:'no-store'})).json();API=c.api||''}catch(e){}}if(!API)return render();try{const r=await fetch(API+'?action=list&wall='+WALL);const j=await r.json();remote={};(j.rows||[]).forEach(x=>{(remote[x.col]=remote[x.col]||[]).push(x)})}catch(e){}render()};
 $('#tabs').onclick=e=>{const b=e.target.closest('[data-k]');if(!b)return;wk=b.dataset.k;started=true;history.replaceState(null,'','#'+wk);render()};
 addEventListener('hashchange',()=>{const h=location.hash.slice(1);if(WS.some(w=>w.k===h)){wk=h;render()}});
 $('#cols').onclick=e=>{const b=e.target.closest('[data-c]');if(b){wc=+b.dataset.c;render()}};

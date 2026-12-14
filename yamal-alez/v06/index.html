@@ -510,7 +510,7 @@ const schoolData=()=>{const d=ls.get('school',null);return d&&(d.s||d.t||d.p)?d:
 const renderSchl=()=>{const d=schoolData();$('#schl').innerHTML=d.s?`<b>${esc(d.s)}</b>${d.t?`<span>${esc(SP&&SP.tLabel||'إعداد')}:</span> ${esc(d.t)}<br>`:''}${d.p?`<span>مديرة المدرسة:</span> ${esc(d.p)}`:''}`:''};
 
 /* ---------- الجدار الإلكتروني ---------- */
-const API=T.api||'';
+let API=T.api||'';try{API=API||localStorage.getItem('yamal_api')||''}catch(e){}let cfgDone=false;
 const WS=[{k:'students',t:'الطالبات',p:'اكتبي كلمة من القلب لحماة الوطن…'},{k:'parents',t:'أولياء الأمور',p:'رسالة ولي الأمر للوطن وجنوده…'},{k:'teachers',t:'المعلمات',p:'كلمة المعلمة لطالباتها ووطنها…'}];
 const NC=['#fff3b0','#c9f2d6','#ffd6d6','#d6e8ff','#f1dcff','#ffe2c2'];
 let wk='students',wc=0,wRemote={},isAdmin=false;
@@ -521,7 +521,7 @@ const wRender=()=>{$('#wtabs').innerHTML=WS.map(w=>`<button class="wtab ${w.k===
  $('#wColors').innerHTML=NC.map((c,i)=>`<button style="background:${c}" class="${i===wc?'on':''}" data-c="${i}" aria-label="لون ${i+1}"></button>`).join('');
  const A=wAll(wk);$('#wGrid').innerHTML=A.length?A.map(n=>`<div class="note" style="background:${NC[n.c||0]};transform:rotate(${((n.at%7)-3)*.6}deg)">${isAdmin?`<button class="hide" data-h="${esc(String(n.id))}">إخفاء</button>`:''}${esc(n.text)}<b>${esc(n.name||'بدون اسم')}</b><small>${new Date(n.at).toLocaleDateString('ar-SA')}</small></div>`).join(''):'<p class="mut" style="text-align:center;column-span:all">لا توجد مشاركات بعد، كوني أول من يكتب.</p>';
  $('#wStat').textContent=API?'المشاركات تظهر لجميع الزوار.':'';};
-const wLoad=async()=>{if(!API)return wRender();try{const r=await fetch(API+'?action=list&wall=app');const j=await r.json();wRemote={};(j.rows||[]).forEach(x=>{(wRemote[x.col]=wRemote[x.col]||[]).push(x)})}catch(e){}wRender()};
+const wLoad=async()=>{if(!API&&!cfgDone){cfgDone=true;try{const c=await (await fetch('../config.json',{cache:'no-store'})).json();API=c.api||''}catch(e){}}if(!API)return wRender();try{const r=await fetch(API+'?action=list&wall=app');const j=await r.json();wRemote={};(j.rows||[]).forEach(x=>{(wRemote[x.col]=wRemote[x.col]||[]).push(x)})}catch(e){}wRender()};
 $('#wtabs').onclick=e=>{const b=e.target.closest('[data-w]');if(b){wk=b.dataset.w;wRender()}};
 $('#wColors').onclick=e=>{const b=e.target.closest('[data-c]');if(b){wc=+b.dataset.c;wRender()}};
 $('#wGrid').onclick=async e=>{const b=e.target.closest('[data-h]');if(!b)return;const id=b.dataset.h;const L=wLocal().map(x=>String(x.id)===id?{...x,hidden:1}:x);ls.set('wall',L);Object.values(wRemote).forEach(a=>a.forEach(x=>{if(String(x.id)===id)x.hidden=1}));wRender();if(API){try{await fetch(API,{method:'POST',body:JSON.stringify({action:'hide',id,key:isAdmin})})}catch(err){}}toast('تم إخفاء المشاركة')};
