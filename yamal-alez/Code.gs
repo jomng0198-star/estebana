@@ -11,7 +11,7 @@
 const NOTIFY_EMAIL = '';          // اختياري: بريد يصله إشعار بكل مشاركة جديدة
 const ADMIN_CODE   = '2026';      // رمز الإشراف لإخفاء المشاركات
 const COLS = {students:'الطالبات', parents:'أولياء الأمور', teachers:'المعلمات'};
-const HEAD = ['التاريخ','القسم','الاسم','المشاركة','المدرسة','اللون','id','at','مخفية'];
+const HEAD = ['التاريخ','القسم','الاسم','المشاركة','المدرسة','اللون','id','at','مخفية','الجدار'];
 
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
@@ -33,17 +33,19 @@ function doPost(e) {
       return json_({ok:true});
     }
     if (!COLS[d.col] || !d.text) return json_({ok:false});
-    sh.appendRow([new Date(), COLS[d.col], clean_(d.name,40), clean_(d.text,280), clean_(d.school,80), Number(d.c)||0, clean_(d.id,30), Number(d.at)||Date.now(), '']);
+    sh.appendRow([new Date(), COLS[d.col], clean_(d.name,40), clean_(d.text,280), clean_(d.school,80), Number(d.c)||0, clean_(d.id,30), Number(d.at)||Date.now(), '', clean_(d.wall,10)||'app']);
     if (NOTIFY_EMAIL) MailApp.sendEmail(NOTIFY_EMAIL, 'يامال العز | مشاركة جديدة - ' + COLS[d.col], (d.name||'بدون اسم') + ':\n' + d.text + '\n\nالجدول: ' + SpreadsheetApp.getActiveSpreadsheet().getUrl());
     return json_({ok:true});
   } catch (err) { return json_({ok:false,error:String(err)}); } finally { lock.releaseLock(); }
 }
 
 function doGet(e) {
+  const wall = (e && e.parameter && e.parameter.wall) || '';
   const sh = sheet_(); const n = sh.getLastRow(); const rows = [];
   const rev = {}; Object.keys(COLS).forEach(function(k){ rev[COLS[k]] = k; });
   if (n > 1) sh.getRange(2,1,n-1,HEAD.length).getValues().forEach(function(r){
     if (r[8]) return;
+    if (wall && String(r[9] || 'app') !== wall) return;
     rows.push({col: rev[r[1]] || 'students', name: r[2], text: r[3], c: r[5], id: String(r[6]), at: Number(r[7]) || new Date(r[0]).getTime()});
   });
   return json_({rows: rows.slice(-600)});
