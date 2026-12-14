@@ -687,15 +687,19 @@ AFTER.voice = () => {
 /* ---------- 📊 سجل المتابعة (مثل الإكسل): حضور وغياب ومشاركة ومهام واختبارات والمجموع ---------- */
 const DAYS = ['الأحد', 'الاثنين', 'الثلاثاء', 'الأربعاء', 'الخميس'];
 const ATT = ['', '✓', '✗', '⏰']; // حاضرة، غائبة، متأخرة
-let regWeek = -1, regView = 'week';
+let regWeek = -1, regView = 'week', regCls = 1;
+/* ٤ فصول (شُعب) لكل معلمة — الفصل ١ يستخدم المعرّفات القديمة حفاظاً على البيانات المحفوظة */
+const CLS = c => c === 1 ? '' : 'c' + c + '-';
+const clsNames = () => Object.assign({ 1: 'فصل ١', 2: 'فصل ٢', 3: 'فصل ٣', 4: 'فصل ٤' }, (contentAll().find(x => x.id === 'clsnames') || { data: {} }).data);
 const regCfg = () => Object.assign({ p: 5, t: 5, q: 10 }, (contentAll().find(x => x.id === 'regcfg') || { data: {} }).data);
 function regNames() {
-  const c = contentAll().find(x => x.id === 'students');
+  const c = contentAll().find(x => x.id === CLS(regCls) + 'students');
   if (c && c.data.names && c.data.names.length) return c.data.names;
+  if (regCls !== 1) return [];
   const s = new Set(); allLog().forEach(r => { if (r.role === 'student' && r.name && +r.grade === grade) s.add(String(r.name).trim()); });
   return [...s].sort((a, b) => a.localeCompare(b, 'ar'));
 }
-const regOf = w => (contentAll().find(x => x.id === 'reg-' + sem + '-' + w) || { data: { r: {} } }).data.r || {};
+const regOf = w => (contentAll().find(x => x.id === CLS(regCls) + 'reg-' + sem + '-' + w) || { data: { r: {} } }).data.r || {};
 function regRow(r) { const a = r.a || [], v = k => +r[k] || 0; return { pres: a.filter(x => x === '✓' || x === '⏰').length, abs: a.filter(x => x === '✗').length, late: a.filter(x => x === '⏰').length, p: v('p'), t: v('t'), q: v('q') }; }
 function regTotals(names) {
   const W = plan(grade).length, cf = regCfg(); const out = {};
@@ -726,6 +730,7 @@ PAGES.register = () => {
   const names = regNames(), W = plan(grade);
   return top('📊 سجل المتابعة والدرجات')
     + '<div class="grades" style="margin-bottom:12px">' + [1, 2].map(s => '<button data-rsem="' + s + '" class="' + (s === sem ? 'on' : '') + '">الفصل ' + (s === 1 ? 'الأول' : 'الثاني') + '</button>').join('') + '<button data-rv="week" class="' + (regView === 'week' ? 'on' : '') + '">📅 الأسبوع</button><button data-rv="total" class="' + (regView === 'total' ? 'on' : '') + '">∑ المجموع الكلي</button></div>'
+    + '<div class="grades" style="margin-bottom:12px">' + [1, 2, 3, 4].map(c => '<button data-rcls="' + c + '" class="' + (c === regCls ? 'on' : '') + '">🏫 ' + esc(clsNames()[c]) + '</button>').join('') + '</div>'
     + '<div class="dcard"><div class="xbar">' + (regView === 'week' ? '<select class="fld" id="rW" style="max-width:420px;margin:0">' + W.map((w, i) => '<option value="' + i + '"' + (i === regWeek ? ' selected' : '') + '>الأسبوع ' + ar(i + 1) + (weekDate(sem, i) ? ' (' + weekDate(sem, i) + ')' : '') + ' — ' + esc(w[0]) + '</option>').join('') + '</select>' : '')
     + '<button class="btn sm" id="rStu">👩‍🎓 الطالبات (' + ar(names.length) + ')</button><button class="btn sm" id="rCfg">⚙️ الدرجات</button>' + (regView === 'week' ? '<button class="btn sm" id="rAll">✓ تحضير الجميع اليوم</button>' : '')
     + '<button class="btn g sm" id="rPrint">🖨️ طباعة</button><button class="btn y sm" id="rXls">📥 تحميل Excel</button><button class="btn p sm" id="rMail">📧 لإيميلي</button></div>'
@@ -733,25 +738,26 @@ PAGES.register = () => {
     + '<div class="xwrap">' + (regView === 'week' ? regTable(names, regWeek) : regTotalTable(names)) + '</div></div>';
 };
 let regTimer = 0;
-function regSave(w, R) { clearTimeout(regTimer); regTimer = setTimeout(() => { saveContent('reg-' + sem + '-' + w, 'register', { r: R, w, sem }); toast('💾 حُفظ'); }, 700); }
+function regSave(w, R) { clearTimeout(regTimer); regTimer = setTimeout(() => { saveContent(CLS(regCls) + 'reg-' + sem + '-' + w, 'register', { r: R, w, sem, cls: regCls }); toast('💾 حُفظ'); }, 700); }
 AFTER.register = () => {
   const names = regNames(); const R = JSON.parse(JSON.stringify(regOf(regWeek)));
   const rowOf = n => (R[n] = R[n] || { a: ['', '', '', '', ''] });
   const recalc = tr => { const x = regRow(R[tr.dataset.n] || {}); const c = tr.querySelectorAll('.xc'); c[0].textContent = ar(x.pres); c[1].textContent = ar(x.abs); c[2].textContent = ar(x.late); c[3].textContent = ar(x.p + x.t + x.q); };
   document.querySelectorAll('[data-rsem]').forEach(b => b.onclick = () => { sem = +b.dataset.rsem; regWeek = -1; go('register'); });
   document.querySelectorAll('[data-rv]').forEach(b => b.onclick = () => { regView = b.dataset.rv; go('register'); });
+  document.querySelectorAll('[data-rcls]').forEach(b => b.onclick = () => { regCls = +b.dataset.rcls; go('register'); });
   const sel = $('#rW'); if (sel) sel.onchange = () => { regWeek = +sel.value; go('register'); };
   document.querySelectorAll('.xsheet td.xa').forEach(td => td.onclick = () => { const tr = td.closest('tr'), r = rowOf(tr.dataset.n), k = +td.dataset.k;
     r.a[k] = ATT[(ATT.indexOf(r.a[k] || '') + 1) % ATT.length]; td.textContent = r.a[k]; td.className = 'xa ' + ({ '✓': 'ok', '✗': 'no', '⏰': 'lt' }[r.a[k]] || ''); recalc(tr); regSave(regWeek, R); });
   document.querySelectorAll('.xsheet th.xd').forEach(th => th.onclick = () => { const k = +th.dataset.day; names.forEach(n => { const r = rowOf(n); if (!r.a[k]) r.a[k] = '✓'; }); regSave(regWeek, R); setTimeout(() => go('register'), 750); });
   const all = $('#rAll'); if (all) all.onclick = () => { const k = Math.min(4, Math.max(0, new Date().getDay())); names.forEach(n => { const r = rowOf(n); if (!r.a[k]) r.a[k] = '✓'; }); regSave(regWeek, R); toast('✓ تم تحضير الجميع ليوم ' + DAYS[k]); setTimeout(() => go('register'), 750); };
   document.querySelectorAll('.xsheet .xin').forEach(inp => inp.oninput = () => { const tr = inp.closest('tr'), r = rowOf(tr.dataset.n); const mx = +inp.max || 100; let v = inp.value === '' ? '' : Math.max(0, Math.min(mx, +inp.value)); if (v !== '' && +inp.value !== v) inp.value = v; r[inp.dataset.f] = v; recalc(tr); regSave(regWeek, R); });
-  $('#rStu').onclick = () => { const m = modal('<h3>👩‍🎓 أسماء الطالبات</h3><p class="small">اكتبي أو الصقي الأسماء (اسم في كل سطر) — يمكنك نسخها من نظام نور أو من ملف إكسل.</p><textarea class="fld" id="rN" style="min-height:260px">' + esc(regNames().join('\n')) + '</textarea><button class="btn y" id="rNs">💾 حفظ الأسماء</button>');
-    m.el.querySelector('#rNs').onclick = () => { const L = m.el.querySelector('#rN').value.split(/\n|،|,/).map(s => s.trim()).filter(Boolean); saveContent('students', 'students', { names: [...new Set(L)] }); m.close(); toast('✅ حُفظت ' + ar(L.length) + ' طالبة'); go('register'); }; };
+  $('#rStu').onclick = () => { const m = modal('<h3>👩‍🎓 أسماء الطالبات — ' + esc(clsNames()[regCls]) + '</h3><label>اسم الفصل (مثال: ٥/١ أو خامس أ)</label><input class="fld" id="rCn" value="' + esc(clsNames()[regCls]) + '"><p class="small">اكتبي أو الصقي الأسماء (اسم في كل سطر) — يمكنك نسخها من نظام نور أو من ملف إكسل.</p><textarea class="fld" id="rN" style="min-height:260px">' + esc(regNames().join('\n')) + '</textarea><button class="btn y" id="rNs">💾 حفظ الأسماء</button>');
+    m.el.querySelector('#rNs').onclick = () => { const L = m.el.querySelector('#rN').value.split(/\n|،|,/).map(s => s.trim()).filter(Boolean); saveContent(CLS(regCls) + 'students', 'students', { names: [...new Set(L)] }); const cn = m.el.querySelector('#rCn').value.trim(); if (cn) { const o = clsNames(); o[regCls] = cn; saveContent('clsnames', 'clsnames', o); } m.close(); toast('✅ حُفظت ' + ar(L.length) + ' طالبة'); go('register'); }; };
   $('#rCfg').onclick = () => { const c = regCfg(); const m = modal('<h3>⚙️ الدرجة العظمى لكل أسبوع</h3><div class="form"><label>المشاركة</label><input class="fld" type="number" id="cP" value="' + c.p + '"><label>المهام والواجبات</label><input class="fld" type="number" id="cT" value="' + c.t + '"><label>الاختبارات القصيرة</label><input class="fld" type="number" id="cQ" value="' + c.q + '"><button class="btn y" id="cS">💾 حفظ</button></div>');
     m.el.querySelector('#cS').onclick = () => { saveContent('regcfg', 'regcfg', { p: +m.el.querySelector('#cP').value || 0, t: +m.el.querySelector('#cT').value || 0, q: +m.el.querySelector('#cQ').value || 0 }); m.close(); go('register'); }; };
   const body = () => regView === 'week' ? '<p style="margin:4px 0">الأسبوع ' + ar(regWeek + 1) + (weekDate(sem, regWeek) ? ' (' + weekDate(sem, regWeek) + ')' : '') + ' — ' + esc(plan(grade)[regWeek][0]) + '</p>' + regTable(names, regWeek, true) : regTotalTable(names);
-  const title = () => regView === 'week' ? 'سجل المتابعة الأسبوعي' : 'سجل المتابعة — المجموع الكلي';
+  const title = () => (regView === 'week' ? 'سجل المتابعة الأسبوعي' : 'سجل المتابعة — المجموع الكلي') + ' — ' + clsNames()[regCls];
   $('#rPrint').onclick = () => doPrint(header(title()) + '<style>.xsheet{border-collapse:collapse;width:100%;font-size:12px}.xsheet th,.xsheet td{border:1px solid #444;padding:4px;text-align:center}.xsheet th{background:#e2efda}</style>' + body() + sign());
   $('#rMail').onclick = () => mailMe(title(), header(title()) + body().replace(/<table class="xsheet">/g, '<table border="1" cellpadding="5" style="border-collapse:collapse;text-align:center">'));
   $('#rXls').onclick = () => { // ملف إكسل (CSV بترميز يفتح العربية)
@@ -761,7 +767,7 @@ AFTER.register = () => {
     else { const T = regTotals(names); rows.push(['م', 'اسم الطالبة', 'أيام الحضور', 'أيام الغياب', 'التأخر', 'المشاركة', 'المهام', 'الاختبارات', 'المجموع', 'من', 'النسبة %']);
       names.forEach((n, i) => { const o = T[n]; rows.push([i + 1, n, o.pres, o.abs, o.late, o.p, o.t, o.q, o.sum, o.max, o.pct]); }); }
     const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
-    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'سجل المتابعة - ' + S.name + ' - الصف ' + GN[grade] + (regView === 'week' ? ' - الأسبوع ' + (regWeek + 1) : ' - المجموع') + '.csv'; a.click(); toast('📥 تم تحميل ملف Excel'); };
+    const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'سجل المتابعة - ' + S.name + ' - الصف ' + GN[grade] + ' - ' + clsNames()[regCls] + (regView === 'week' ? ' - الأسبوع ' + (regWeek + 1) : ' - المجموع') + '.csv'; a.click(); toast('📥 تم تحميل ملف Excel'); };
 };
 
 /* الإحصائيات وقياس الأثر */
