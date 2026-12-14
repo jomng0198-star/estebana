@@ -227,11 +227,11 @@ function flushQueue() { const url = gasUrl(); if (!url) return; const q = ls.get
 
 /* ---------- القائمة ---------- */
 const NAV = () => [
-  ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['prepTop', '📋', 'سجل التحضير'], ['register', '📊', 'سجل المتابعة والدرجات'], ['stories', '🎬', 'شروحات قصصية'], ['voice', '🎙️', 'التسجيل الصوتي'],
+  ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['prepTop', '📋', 'سجل التحضير'], ['register', '📊', 'سجل المتابعة والدرجات'], ['stories', '🎬', 'شروحات قصصية'], ['lessons', '🖥️', 'عروض الدروس'], ['voice', '🎙️', 'التسجيل الصوتي'],
   ['special', S.special.icon, S.special.title], ['sheets', '📝', 'أوراق عمل تفاعلية'], ['exercises', '🧩', 'تمارين تفاعلية'],
   ['quiz', '❓', 'أسئلة'], ['homework', '📤', 'حل الواجبات'], ['files', '📁', 'الملفات'], ['game', '🎮', 'لعبة ثلاثية الأبعاد'],
   ['cert', '🏅', 'الشهادة'], ['stats', '📊', 'الإحصائيات وقياس الأثر']
-].concat([['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']]).filter(n => !(n[0] === 'special' && LOCK && S.special.grades && !S.special.grades.includes(LOCK)));
+].concat([['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']]).filter(n => !(n[0] === 'special' && LOCK && S.special.grades && !S.special.grades.includes(LOCK))).filter(n => n[0] !== 'lessons' || (S.grades[grade] && S.grades[grade].lessons2));
 function buildNav() {
   $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + (ic3d(n[0]) ? '<img class="nimg" src="' + ic3d(n[0]) + '" alt="">' : n[1]) + '</i><span class="t">' + n[2] + '</span></button>').join('');
   document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
@@ -281,7 +281,7 @@ const ICONS = {
   visit: `${[0, 72, 144, 216, 288].map(a => `<ellipse cx="32" cy="22" rx="6" ry="9" fill="${W}" transform="rotate(${a} 32 32)"/>`).join('')}<circle cx="32" cy="32" r="6" fill="${Y}"/>`,
   total: `<path d="M12 46l12-12 8 7 18-19" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/><path d="M41 20h11v11" stroke="${W}" stroke-width="5" fill="none" stroke-linecap="round" stroke-linejoin="round"/>`
 };
-const IC3D = ['home', 'plan', 'prep', 'register', 'stories', 'voice', 'special', 'sheets', 'exercises', 'quiz', 'homework', 'files', 'game', 'cert', 'stats', 'grades', 'teacher', 'tchr', 'stud', 'visit', 'total'];
+const IC3D = ['home', 'plan', 'prep', 'register', 'lessons', 'stories', 'voice', 'special', 'sheets', 'exercises', 'quiz', 'homework', 'files', 'game', 'cert', 'stats', 'grades', 'teacher', 'tchr', 'stud', 'visit', 'total'];
 const icKey = k => k === 'prepTop' ? 'prep' : k;
 const ic3d = k => IC3D.includes(icKey(k)) ? '../ibtidai/icons/' + icKey(k) + '.png' : '';
 function flatIcon(key, emoji, i) {
@@ -308,7 +308,7 @@ PAGES.home = () => {
     + countersHTML()
     + '<div class="sec-title">✨ أقسام المنصة</div><div class="grid">' + tiles.map(t => '<div class="gcard tile" data-go="' + t[0] + '"><span class="ic" data-k="' + t[0] + '">' + t[1] + '</span><h3>' + t[2] + '</h3><p>' + (DESC[t[0]] || '') + '</p></div>').join('') + '</div>';
 };
-const DESC = { register: 'حضور وغياب ومشاركة ومهام واختبارات ومجموع — مثل الإكسل', voice: 'سجّلي قراءتك واستمعي لها وأرسليها للمعلمة', plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصور والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
+const DESC = { lessons: 'عرض تفاعلي لكل درس بالصوت والصورة', register: 'حضور وغياب ومشاركة ومهام واختبارات ومجموع — مثل الإكسل', voice: 'سجّلي قراءتك واستمعي لها وأرسليها للمعلمة', plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصور والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
   homework: 'حلّي الواجب وأرسلي PDF للمعلمة', files: 'ملفات وأوراق جاهزة للطباعة', game: 'مستويات ممتعة بالنقاط', cert: 'شهادتك باسمك', stats: 'أعداد الدخول وقياس الأثر' };
 AFTER.home = () => { DESC.special = S.special.desc; document.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go)); countUp(); };
 
@@ -769,6 +769,48 @@ AFTER.register = () => {
     const csv = '﻿' + rows.map(r => r.map(v => '"' + String(v).replace(/"/g, '""') + '"').join(',')).join('\r\n');
     const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob([csv], { type: 'text/csv;charset=utf-8' })); a.download = 'سجل المتابعة - ' + S.name + ' - الصف ' + GN[grade] + ' - ' + clsNames()[regCls] + (regView === 'week' ? ' - الأسبوع ' + (regWeek + 1) : ' - المجموع') + '.csv'; a.click(); toast('📥 تم تحميل ملف Excel'); };
 };
+
+/* ═══ عروض الدروس التفاعلية (الفصل الدراسي الثاني) ═══
+   G().lessons2 = [{ week: 1, title: 'اسم الدرس', unit: 'الوحدة', ppt: 'ملف.pptx',
+     slides: [{ h: 'عنوان', t: 'نص', img: 'l5/s2/..jpg', au: 'l5/s2/..mp3' } | { q: 'سؤال', o: ['أ','ب','ج'], a: 0, img, au }] }] */
+const lessons2 = () => (G().lessons2 || []).slice().sort((a, b) => a.week - b.week);
+const artUrl = p => !p ? '' : (/^(https?:|\.\.\/|\/)/.test(p) ? p : '../ibtidai/art/' + p);
+PAGES.lessons = () => {
+  const L = lessons2(), cw = currentWeek(2);
+  const head = top('🖥️ عروض الدروس التفاعلية — الفصل الدراسي الثاني');
+  if (!L.length) return head + '<div class="dcard" style="text-align:center;padding:40px"><div style="font-size:60px">🖥️</div><h3>عروض الفصل الدراسي الثاني قيد الإعداد</h3><p class="small">لكل درس عرض تفاعلي بالصوت والصورة، مع اسم الدرس والتاريخ والأسبوع.</p></div>';
+  return head + '<div class="grid big">' + L.map((l, i) => '<div class="gcard tile lcard' + (l.week - 1 === cw ? ' now' : '') + '" data-ls="' + i + '">'
+    + (l.slides[0] && l.slides[0].img ? '<div class="stthumb" style="background-image:url(\'' + artUrl(l.slides[0].img) + '\')"><b>🖥️</b></div>' : '<span class="ic">🖥️</span>')
+    + '<div class="lmeta"><span>الأسبوع ' + ar(l.week) + '</span><span>' + (weekDate(2, l.week - 1) || '') + '</span></div>'
+    + '<h3>' + esc(l.title) + '</h3><p>' + esc(l.unit || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(l.slides.length) + ' شريحة</span><span class="tag">🔊 بالصوت</span>' + (l.week - 1 === cw ? '<span class="tag" style="background:#ffd84d;color:#222">📍 هذا الأسبوع</span>' : '') + '</div></div>').join('') + '</div>';
+};
+AFTER.lessons = () => document.querySelectorAll('[data-ls]').forEach(t => t.onclick = () => playLesson(lessons2()[+t.dataset.ls]));
+function playLesson(l) {
+  let i = 0, au = null, auto = true;
+  const m = modal('<div class="lhdr"><div><small>الدرس</small><b>' + esc(l.title) + '</b></div><div><small>الأسبوع</small><b>' + ar(l.week) + '</b></div><div><small>التاريخ</small><b>' + (weekDate(2, l.week - 1) || '—') + '</b></div></div>'
+    + '<div class="lslide"></div><div class="bar"><i></i></div>'
+    + '<div class="lctl"><button class="btn g sm" id="lPrev">→ السابق</button><button class="btn sm" id="lAu">🔊 استمعي</button><button class="btn sm" id="lAuto">⏯️ تلقائي</button><span id="lNum"></span>'
+    + (l.ppt ? '<a class="btn sm" href="' + artUrl(l.ppt) + '" download>📥 PowerPoint</a>' : '') + '<button class="btn g sm" id="lNext">التالي ←</button></div>', () => { if (au) au.pause(); });
+  m.el.querySelector('.dcard').classList.add('lbox');
+  const box = m.el.querySelector('.lslide');
+  const play = () => { if (au) { au.pause(); au = null; } const s = l.slides[i]; if (!s.au) return; au = new Audio(artUrl(s.au)); au.onended = () => { if (auto && !s.q && i < l.slides.length - 1) { i++; show(); } }; au.play().catch(() => {}); };
+  const show = () => {
+    const s = l.slides[i];
+    box.innerHTML = (s.img ? '<div class="limg" style="background-image:url(\'' + artUrl(s.img) + '\')"></div>' : '')
+      + '<div class="ltx">' + (s.q ? '<h3>❓ ' + esc(s.q) + '</h3><div class="lopts">' + s.o.map((o, k) => '<button class="lopt" data-k="' + k + '">' + esc(o) + '</button>').join('') + '</div>'
+        : (s.h ? '<h3>' + esc(s.h) + '</h3>' : '') + '<p>' + esc(s.t || '').replace(/\n/g, '<br>') + '</p>') + '</div>';
+    box.className = 'lslide' + (s.img ? '' : ' noimg'); void box.offsetWidth; box.classList.add('in');
+    m.el.querySelector('.bar i').style.width = ((i + 1) / l.slides.length * 100) + '%';
+    m.el.querySelector('#lNum').textContent = ar(i + 1) + ' / ' + ar(l.slides.length);
+    box.querySelectorAll('.lopt').forEach(b => b.onclick = () => { const ok = +b.dataset.k === s.a; b.classList.add(ok ? 'ok' : 'no'); if (ok) { box.querySelectorAll('.lopt').forEach(x => x.disabled = true); applause(1.4); toast('👏 أحسنتِ!'); } else toast('حاولي مرة أخرى 💪'); });
+    play();
+  };
+  m.el.querySelector('#lPrev').onclick = () => { if (i > 0) { i--; show(); } };
+  m.el.querySelector('#lNext').onclick = () => { if (i < l.slides.length - 1) { i++; show(); } else { if (au) au.pause(); applause(2); m.close(); toast('🎉 انتهى العرض'); } };
+  m.el.querySelector('#lAu').onclick = play;
+  const ab = m.el.querySelector('#lAuto'); ab.onclick = () => { auto = !auto; ab.classList.toggle('y', auto); toast(auto ? '⏯️ التنقل التلقائي مفعّل' : '⏸️ التنقل يدوي'); }; ab.classList.add('y');
+  show();
+}
 
 /* الإحصائيات وقياس الأثر */
 PAGES.stats = () => {

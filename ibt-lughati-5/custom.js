@@ -199,5 +199,7 @@
     arrange: [],
     listen: []
   };
+  /* عروض الدروس التفاعلية للفصل الثاني — درس لكل عنصر: { week, title, unit, ppt, slides: [...] } */
+  G.lessons2 = [];
   Object.keys(S2).forEach(k => { if (S2[k].length) G[k] = (G[k] || []).concat(S2[k]); });
 })();
