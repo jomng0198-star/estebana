@@ -199,7 +199,7 @@ table.tb{width:100%;border-collapse:collapse;font-size:14px}
 textarea.fld{min-height:90px;resize:vertical}
 .toast{position:fixed;bottom:62px;left:50%;transform:translateX(-50%);background:#fff;color:#111;padding:11px 20px;border-radius:999px;font-weight:800;z-index:99;box-shadow:0 10px 30px rgba(0,0,0,.3);animation:pop .4s}
 
-@media (max-width:820px){
+@media (max-width:700px){
   :root{--side:0px}
   #side{top:auto;bottom:58px;right:8px;left:8px;width:auto;height:64px;flex-direction:row;padding:8px;border-radius:18px;overflow-x:auto}
   #side .brand,#side .me,#side .grow,#toggle,#side .t{display:none}
@@ -390,3 +390,62 @@ textarea.fld{min-height:90px;resize:vertical}
 .lopt.ok{background:#2e9d5b;border-color:#2e9d5b}.lopt.no{background:#c0392b;border-color:#c0392b;animation:bumpno .4s}
 .lctl{display:flex;gap:8px;justify-content:center;align-items:center;margin-top:12px;flex-wrap:wrap}#lNum{min-width:60px;text-align:center;opacity:.8}
 @media(max-width:700px){.lslide{grid-template-columns:1fr}.limg{height:32vh}.lhdr{grid-template-columns:1fr 1fr}.lhdr>div:first-child{grid-column:1/-1}}
+
+/* ═══ تهيئة الجوال (آيفون) والتابلت (آيباد) ═══ */
+html{-webkit-text-size-adjust:100%}
+button,.nav,a{touch-action:manipulation}
+/* آيباد: قائمة جانبية أنحف مع إبقاء الأسماء */
+@media (min-width:701px) and (max-width:1180px){
+  :root{--side:196px}
+  #side{padding:12px 8px}
+  #side .nav{font-size:13.5px;padding:8px 9px}
+  #main{padding:18px 16px 36px}
+  .top h2{font-size:21px}
+  .grid.big{grid-template-columns:repeat(auto-fill,minmax(210px,1fr))}
+}
+/* آيفون: شريط سفلي بأسماء صغيرة + زر الخروج، وكل شيء بعرض الشاشة */
+@media (max-width:700px){
+  :root{--side:0px}
+  #side{top:auto!important;bottom:calc(56px + env(safe-area-inset-bottom))!important;right:6px!important;left:6px!important;width:auto!important;height:70px!important;flex-direction:row!important;padding:6px!important;border-radius:18px;overflow-x:auto;overflow-y:hidden;-webkit-overflow-scrolling:touch;scrollbar-width:none}
+  #side::-webkit-scrollbar{display:none}
+  #side .brand,#side .grow,#toggle{display:none!important}
+  #side .me{display:flex!important;order:-1;border:0;margin:0;padding:4px 6px;flex:none}
+  #side .me .t{display:none}
+  #side .me #logout{display:block!important;background:none;border:0;color:inherit;font-size:20px}
+  #navs{display:flex;gap:2px}
+  #side .nav{flex-direction:column;gap:1px;padding:5px 6px;width:66px;flex:none;justify-content:center}
+  #side .nav .t{display:block!important;font-size:9.5px;line-height:1.15;white-space:normal;text-align:center;max-height:22px;overflow:hidden}
+  #side .nav i{font-size:20px}
+  #side .nav .nimg{width:28px;height:28px}
+  #main,body.mini #main{right:6px!important;left:6px!important;top:calc(6px + env(safe-area-inset-top))!important;bottom:calc(132px + env(safe-area-inset-bottom))!important;padding:12px 10px 26px!important;border-radius:18px}
+  #ticker{height:calc(50px + env(safe-area-inset-bottom))}
+  #ticker .lab{font-size:13px;padding:0 10px}
+  .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+  .top{gap:6px;margin-bottom:12px}
+  .top h2{font-size:18px;line-height:1.4;width:100%}
+  .dcard{padding:14px 12px}
+  .grid,.grid.big{grid-template-columns:1fr 1fr!important;gap:10px}
+  .gcard h3{font-size:15px}.gcard p{font-size:12px}
+  input,select,textarea,.fld{font-size:16px!important}
+  .btn{padding:10px 14px}
+  .grades{flex-wrap:wrap;gap:6px}
+  .grades button{padding:8px 12px;font-size:13px}
+  /* الخطة الأسبوعية: بطاقات بدل الجدول */
+  .ptb,.ptb tbody{display:block}
+  .ptb tr:first-child{display:none}
+  .ptb tr{display:grid;grid-template-columns:auto 1fr auto;gap:4px 10px;padding:10px;border-radius:14px;margin-bottom:8px;background:rgba(255,255,255,.06)}
+  .ptb td{display:block;border:0!important;padding:0!important;text-align:right}
+  .ptb td:first-child{grid-row:1;font-size:18px}
+  .ptb td.pdate{grid-row:1;grid-column:2;font-size:12px!important;opacity:.8;align-self:center}
+  .ptb td[data-l="تم؟"]{grid-row:1;grid-column:3}
+  .ptb td[data-l="الدرس"]{grid-column:1/-1;font-size:15px}
+  .ptb td[data-l="المهارة"]{grid-column:1/-1;font-size:13px;opacity:.85}
+  .ptb input[type=checkbox]{width:22px;height:22px}
+  /* السجلات والجداول العريضة: تمرير أفقي سلس */
+  .xwrap{overflow-x:auto;-webkit-overflow-scrolling:touch}
+  .xsheet{font-size:13px}
+  .modal .dcard,.dcard.lbox{width:96vw;max-height:88vh;overflow:auto}
+  .lhdr b{font-size:13px}
+  .ltx p{font-size:17px}.ltx h3{font-size:20px}
+}
+@media (max-width:380px){.grid,.grid.big{grid-template-columns:1fr!important}}
