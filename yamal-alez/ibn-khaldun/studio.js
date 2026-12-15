@@ -54,7 +54,7 @@ fingerprint.addEventListener('click', () => {
   const selected = fingerprint.getAttribute('aria-pressed') !== 'true';
   fingerprint.setAttribute('aria-pressed', String(selected));
   byId('fingerprint-value').value = selected ? 'yes' : 'no';
-  byId('fingerprint-note').textContent = selected ? 'أُضيفت بصمتك الرمزية إلى المشاركة. اضغط مرة أخرى لإزالتها.' : fingerprintDefault;
+  byId('fingerprint-note').textContent = selected ? 'خُتمت رسالتك ببصمتك. اضغط مرة أخرى لإزالة الختم.' : fingerprintDefault;
 });
 
 // ترميز تفاصيل البطاقة في رقم واحد: عنوان(1000) + لون(100) + بصمة(10) + ملصقات(1-7)
@@ -107,7 +107,7 @@ form.addEventListener('submit', async event => {
     error.textContent = 'تعذّر إرسال المشاركة. بقيت مشاركتك هنا، حاول مرة أخرى.';
     error.hidden = false;
     submit.disabled = false;
-    label.textContent = 'أرسل مشاركتي';
+    label.textContent = 'أرسل رسالتي';
   }
 });
 
@@ -134,20 +134,20 @@ function card(entry) {
 
 async function loadWall() {
   retry.hidden = true;
-  wallStatus.querySelector('p').textContent = 'جارٍ تحميل الإهداءات…';
+  wallStatus.querySelector('p').textContent = 'جارٍ تحميل الرسائل…';
   try {
     const endpoint = await api();
     const [shown, kept] = await Promise.all([rows(endpoint, WALL_PUBLIC), rows(endpoint, WALL_PRIVATE).catch(() => [])]);
     byId('participation-count').textContent = new Intl.NumberFormat('ar-SA').format(shown.length + kept.length);
-    byId('participation-caption').textContent = 'مشاركة موثّقة';
+    byId('participation-caption').textContent = 'رسالة وصلت';
     const entries = shown.sort((a, b) => b.at - a.at).map(decode);
     byId('wall-entries').replaceChildren(...entries.map(card));
     wallStatus.hidden = entries.length > 0;
-    wallStatus.querySelector('p').textContent = 'لا توجد إهداءات منشورة بعد. كن أول من يشارك بكلمة وفاء.';
+    wallStatus.querySelector('p').textContent = 'لا توجد رسائل على الجدار بعد. اكتب أول رسالة.';
   } catch {
     byId('participation-caption').textContent = 'العداد غير متاح الآن';
     wallStatus.hidden = false;
-    wallStatus.querySelector('p').textContent = 'تعذّر تحميل جدار الوفاء الآن.';
+    wallStatus.querySelector('p').textContent = 'تعذّر تحميل الجدار. تأكد من الاتصال ثم اضغط إعادة المحاولة.';
     retry.hidden = false;
   }
 }
