@@ -3,105 +3,82 @@
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="theme-color" content="#0E4A37">
-  <meta name="description" content="مبادرة يامال العز في مدارس ابن خلدون: اكتب رسالة شكر لجنود الوطن.">
+  <meta name="theme-color" content="#092b26">
+  <meta name="description" content="مبادرة يامال العز — مدارس ابن خلدون. بكلماتنا ورسوماتنا نهدي جنود الوطن الشكر والوفاء.">
   <title>يامال العز | مدارس ابن خلدون</title>
   <link rel="icon" href="ibn-khaldun.png">
   <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
-  <link rel="stylesheet" href="site.css?v=2">
-  <script type="module" src="studio.js?v=2"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Noto+Kufi+Arabic:wght@500;700;800&family=Noto+Sans+Arabic:wght@400;500;650;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="site.css?v=3">
+  <script type="module" src="studio.js?v=3"></script>
 </head>
 <body>
-  <a class="skip" href="#participate">انتقل إلى كتابة الرسالة</a>
-
-  <header class="ribbon">
-    <div class="wrap">
-      <img src="ibn-khaldun.png" alt="شعار مدارس ابن خلدون">
-      <div class="school">مدارس ابن خلدون<small>مبادرة يامال العز</small></div>
-      <nav aria-label="التنقل الرئيسي"><a href="#participate">اكتب رسالتك</a><a href="#wall">جدار الوفاء</a></nav>
-      <img src="maarif.png" alt="شعار معارف">
-    </div>
+  <a class="skip" href="#participate">انتقل إلى المشاركة</a>
+  <header class="topbar wrap">
+    <a href="./" class="brand"><span class="brand-mark"><svg class="icon" aria-hidden="true"><use href="icons.svg#palm"/></svg></span><span>يامال العز<small>مبادرة وطنية</small></span></a>
+    <nav aria-label="التنقل الرئيسي"><a href="#participate">شارك الآن</a><a href="#wall">جدار الوفاء</a></nav>
   </header>
+
+  <div class="wrap school-bar" aria-label="شعارات المدرسة">
+    <span class="logo-plate"><img src="ibn-khaldun.png" alt="شعار مدارس ابن خلدون"></span>
+    <p class="school-name">مدارس ابن خلدون<small>Ibn Khaldun Schools</small></p>
+    <span class="logo-plate"><img src="maarif.png" alt="شعار معارف"></span>
+  </div>
 
   <main class="wrap">
     <section class="hero" aria-labelledby="hero-title">
-      <div>
-        <h1 id="hero-title">يامال العز</h1>
-        <p class="lede">رسالة من مدارس ابن خلدون إلى جنود الوطن</p>
-        <p class="sub">اكتب كلمة شكر أو صمّم بطاقة وفاء، وأضف بصمتك. تصل رسالتك إلى جدار الوفاء ليقرأها الجميع.</p>
-        <div class="actions"><a class="button primary" href="#participate">اكتب رسالتك</a><a class="button ghost" href="#wall">اقرأ جدار الوفاء</a></div>
-        <div class="signed">
-          <div><span>الموجهة الطلابية</span><strong>أ. لولوه الهويمل</strong></div>
-          <div><span>مديرة المدرسة</span><strong>أ. أسماء القعود</strong></div>
+      <div class="hero-copy">
+        <p class="eyebrow"><span></span> من الوطن إلى حماته</p>
+        <h1 id="hero-title">يامال <em>العز</em></h1>
+        <p class="hero-tagline">بصمة وفاء لجنود الوطن</p>
+        <p class="hero-description">بكلمةٍ من القلب، أو بطاقةٍ تحمل الامتنان، نُهدي أبطال الوطن شكرًا يليق بعطائهم.</p>
+        <div class="hero-actions"><a class="button primary" href="#participate">ابدأ مشاركتك <svg class="icon" aria-hidden="true"><use href="icons.svg#arrow"/></svg></a><a class="button ghost" href="#wall">استكشف جدار الوفاء</a></div>
+        <div class="credits">
+          <div class="credit"><span>الموجهة الطلابية</span><strong>أ. لولوه الهويمل</strong></div>
+          <div class="credit"><span>مديرة المدرسة</span><strong>أ. أسماء القعود</strong></div>
         </div>
+        <div class="hero-count"><div class="count-icon"><svg class="icon" aria-hidden="true"><use href="icons.svg#heart"/></svg></div><div><strong id="participation-count">—</strong><span id="participation-caption">مشاركة موثّقة</span></div></div>
       </div>
-
-      <div class="hero-art">
-      <figure class="envelope" aria-label="ظرف رسالة إلى جنود الوطن">
-        <div class="envelope-inner">
-          <div class="stamp"><img src="https://thunderous-alpaca-4f5ca2.netlify.app/bg.webp" alt="شعار يامال العز وجندي سعودي"></div>
-          <div class="postmark" aria-hidden="true"><div>مدارس<br>ابن خلدون<strong>١٤٤٨</strong></div></div>
-          <div class="address">
-            <p><span>إلى:</span>جنود الوطن البواسل</p>
-            <p><span>من:</span>أسرة مدارس ابن خلدون</p>
-            <p><span>مع:</span>الشكر والوفاء</p>
-          </div>
-        </div>
-      </figure>
-      <p class="count-line"><strong id="participation-count">—</strong><span id="participation-caption">رسالة وصلت</span></p>
-      </div>
+      <figure class="hero-art"><img src="https://thunderous-alpaca-4f5ca2.netlify.app/bg.webp" width="864" height="1536" alt="شعار يامال العز وجندي سعودي" fetchpriority="high"><span class="frame-corner" aria-hidden="true"></span><figcaption><svg class="icon" aria-hidden="true"><use href="icons.svg#flag"/></svg> دام عزّك يا وطن</figcaption></figure>
     </section>
 
-    <section class="section" id="participate" aria-labelledby="studio-title">
-      <div class="section-head"><h2 id="studio-title">اكتب رسالتك</h2><p>رسالة قصيرة من القلب تكفي. ويمكنك تصميمها كبطاقة بلون وملصقات.</p></div>
+    <section class="studio section" id="participate" aria-labelledby="studio-title">
+      <div class="section-heading"><p class="eyebrow"><span></span> مساحة المشاركة</p><h2 id="studio-title">أثرٌ يبقى</h2><p>اكتب امتنانك، أو صمّم بطاقة وفاء بطريقتك.</p></div>
       <div class="studio-layout">
         <form class="panel compose" id="submission" novalidate>
           <input type="hidden" id="kind" value="رسالة إلى جندي">
           <input type="hidden" id="fingerprint-value" value="no">
           <input type="hidden" id="card-theme" value="emerald">
           <input type="hidden" id="stickers" value="">
-          <div class="mode-group" role="group" aria-label="نوع المشاركة">
+          <span class="step">٠١ / مشاركتك</span>
+          <h3>اختر كيف تشارك</h3>
+          <div class="mode-group" role="group" aria-label="نوع المشاركة" style="grid-template-columns:repeat(2,minmax(0,1fr))">
             <button type="button" data-mode="message" aria-pressed="true"><svg class="icon" aria-hidden="true"><use href="icons.svg#card"/></svg> رسالة</button>
             <button type="button" data-mode="card" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="icons.svg#spark"/></svg> بطاقة وفاء</button>
           </div>
           <div class="field" id="card-fields" hidden><label for="card-title">عنوان البطاقة <small>(اختياري)</small></label><input type="text" id="card-title" maxlength="70" placeholder="إلى حماة الوطن" disabled></div>
           <div class="field"><label for="words">كلماتك لجنود الوطن</label><textarea id="words" maxlength="200" rows="4" placeholder="إلى أبطال وطننا…"></textarea></div>
-          <div class="metadata">
-            <div class="field"><label for="category">أنا</label><select id="category" required><option value="">اختر</option><option value="students">طالبة</option><option value="teachers">معلمة</option><option value="parents">ولي أمر</option><option value="students">أخرى</option></select></div>
-            <div class="field"><label for="name">الاسم <small>(اختياري)</small></label><input id="name" autocomplete="name" maxlength="40"></div>
-            <div class="field"><label for="grade">الصف <small>(اختياري)</small></label><input id="grade" maxlength="30"></div>
-          </div>
-          <label class="consent"><input type="checkbox" id="consent" value="yes"><span>أوافق على عرض رسالتي على جدار الوفاء.<small>الاسم والصف لا يُعرضان. لا تكتب بيانات شخصية في الرسالة، ويحق للمشرفة إخفاء أي رسالة.</small></span></label>
+          <div class="metadata"><div class="field"><label for="category">الفئة</label><select id="category" required><option value="">اختر الفئة</option><option value="students">طالبة</option><option value="teachers">معلمة</option><option value="parents">ولي أمر</option><option value="students">أخرى</option></select></div><div class="field"><label for="name">الاسم <small>(اختياري)</small></label><input id="name" autocomplete="name" maxlength="40"></div><div class="field"><label for="grade">الصف <small>(اختياري)</small></label><input id="grade" maxlength="30"></div></div>
+          <label class="consent"><input type="checkbox" id="consent" value="yes"><span>أوافق على عرض إهدائي النصّي على جدار الوفاء. <small>الاسم والصف لا يُنشران. لا تذكر بيانات شخصية في الإهداء، ويحق للمشرفة إخفاء أي إهداء.</small></span></label>
           <p id="form-error" class="error" role="alert" hidden></p>
-          <button class="button primary send" type="submit"><span>أرسل رسالتي</span></button>
+          <button class="button primary send" type="submit"><span>أرسل مشاركتي</span><svg class="icon" aria-hidden="true"><use href="icons.svg#arrow"/></svg></button>
         </form>
 
-        <aside class="studio-side" aria-label="البصمة ومعاينة الرسالة">
-          <div class="panel seal-panel">
-            <h3>ختم الوفاء</h3>
-            <button id="fingerprint" type="button" class="fingerprint" aria-label="إضافة بصمة وفاء رمزية" aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#finger"/></svg></button>
-            <p id="fingerprint-note" aria-live="polite">اضغط لتختم رسالتك ببصمة رمزية. لا نجمع أي بيانات حيوية.</p>
-          </div>
-          <div class="panel">
-            <h3>كيف ستظهر رسالتك</h3>
-            <div class="tribute theme-emerald" id="tribute-preview"><svg class="icon tribute-mark" aria-hidden="true"><use href="icons.svg#palm"/></svg><strong id="preview-title" dir="auto">إلى حماة الوطن</strong><p id="preview-words" dir="auto">هنا تظهر كلماتك من القلب.</p><div class="sticker-row" id="preview-stickers" aria-hidden="true"></div></div>
-            <div class="theme-controls" id="theme-controls" hidden role="group" aria-label="لون البطاقة"><span>لون البطاقة</span><button type="button" class="theme-dot theme-emerald" data-theme="emerald" aria-label="أبيض وأخضر" aria-pressed="true"></button><button type="button" class="theme-dot theme-parchment" data-theme="parchment" aria-label="رملي" aria-pressed="false"></button><button type="button" class="theme-dot theme-night" data-theme="night" aria-label="ليلي" aria-pressed="false"></button></div>
+        <aside class="studio-side" aria-label="البصمة ومعاينة الإهداء">
+          <div class="panel fingerprint-panel"><span class="step">٠٢ / بصمتك</span><button id="fingerprint" type="button" class="fingerprint" aria-label="إضافة بصمة وفاء رمزية" aria-pressed="false"><svg aria-hidden="true"><use href="icons.svg#finger"/></svg></button><h3>بصمتك عهد ووفاء<br>لجنود الوطن</h3><p id="fingerprint-note" aria-live="polite">اضغط لإضافة بصمتك الرمزية. لا نجمع أي بيانات حيوية.</p></div>
+          <div class="panel preview-panel"><span class="step">٠٣ / لمستك</span><h3>معاينة الإهداء</h3><div class="tribute theme-emerald" id="tribute-preview"><svg class="icon tribute-mark" aria-hidden="true"><use href="icons.svg#palm"/></svg><strong id="preview-title" dir="auto">إلى حماة الوطن</strong><p id="preview-words" dir="auto">هنا تظهر كلماتك من القلب.</p><div class="sticker-row" id="preview-stickers" aria-hidden="true"></div></div>
+            <div class="theme-controls" id="theme-controls" hidden role="group" aria-label="لون البطاقة"><span>لون البطاقة</span><button type="button" class="theme-dot theme-emerald" data-theme="emerald" aria-label="زمردي" aria-pressed="true"></button><button type="button" class="theme-dot theme-parchment" data-theme="parchment" aria-label="ذهبي" aria-pressed="false"></button><button type="button" class="theme-dot theme-night" data-theme="night" aria-label="ليلي" aria-pressed="false"></button></div>
             <div class="sticker-controls" role="group" aria-label="ملصقات وطنية"><span>أضف ملصقًا</span><button type="button" data-sticker="flag" aria-label="العلم السعودي" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="icons.svg#flag"/></svg></button><button type="button" data-sticker="heart" aria-label="قلب" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="icons.svg#heart"/></svg></button><button type="button" data-sticker="palm" aria-label="النخلة والسيفان" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="icons.svg#palm"/></svg></button></div>
           </div>
         </aside>
       </div>
     </section>
 
-    <section class="section" id="wall" aria-labelledby="wall-title">
-      <div class="section-head"><h2 id="wall-title">جدار الوفاء</h2><p>رسائل اختار أصحابها مشاركتها مع الجميع.</p></div>
+    <section class="section wall" id="wall" aria-labelledby="wall-title"><div class="section-heading"><p class="eyebrow"><span></span> رسائل من القلب</p><h2 id="wall-title">جدار الوفاء</h2><p>إهداءات اختار أصحابها مشاركتها.</p></div>
       <div class="mod-bar" id="mod-bar" hidden><input id="mod-code" type="password" inputmode="numeric" placeholder="رمز الإشراف" aria-label="رمز الإشراف"><button class="button ghost" id="mod-enter" type="button">تفعيل الإخفاء</button><span id="mod-note" class="step"></span></div>
-      <div id="wall-entries" class="wall-entries"></div>
-      <div id="wall-status" class="panel wall-status" role="status"><svg class="icon" aria-hidden="true"><use href="icons.svg#card"/></svg><p>جارٍ تحميل الرسائل…</p><button class="button ghost" id="wall-retry" type="button" hidden>إعادة المحاولة</button></div>
-    </section>
+      <div id="wall-entries" class="wall-entries"></div><div id="wall-status" class="panel wall-status" role="status"><svg class="icon" aria-hidden="true"><use href="icons.svg#heart"/></svg><p>جارٍ تحميل الإهداءات…</p><button class="button ghost" id="wall-retry" type="button" hidden>إعادة المحاولة</button></div></section>
   </main>
-
-  <footer class="footer"><div class="wrap"><span>يامال العز — مدارس ابن خلدون. دام عزّك يا وطن</span><span><a href="qr.html">قالب الباركود</a> &nbsp; <a href="#wall" id="mod-link">دخول المشرفين</a></span></div></footer>
+  <footer class="footer"><div class="wrap"><span>يامال العز · مدارس ابن خلدون · دام عزّك يا وطن</span><span><a href="qr.html">قالب الباركود</a> &nbsp; <a href="#wall" id="mod-link">دخول المشرفين</a></span></div></footer>
 
   <div class="anthem" role="region" aria-label="مشغل الصوت">
     <button type="button" id="anthem-toggle" aria-label="تشغيل الصوت" aria-pressed="false"><svg class="icon" aria-hidden="true"><use href="icons.svg#play"/></svg></button>
