@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>قالب الباركود | يامال العز — مدارس ابن خلدون</title>
+<link rel="icon" href="ibn-khaldun.png">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans+Arabic:wght@400;500;600;700&family=Reem+Kufi:wght@500;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--sand:#E8E1CB;--paper:#F7F3E7;--green:#0E4A37;--green-2:#176A50;--red:#B3362B;--navy:#2E3192;--ink:#1D2A24;--soft:#5E6B62;--line:#CFC3A3;--display:"Reem Kufi",Tahoma,sans-serif;--font:"IBM Plex Sans Arabic",Tahoma,sans-serif}
+*{box-sizing:border-box}
+body{margin:0;background:var(--sand);color:var(--ink);font:1rem/1.8 var(--font);background-image:radial-gradient(#cdbf9b .6px,transparent .7px);background-size:14px 14px}
+h1,h2,p{margin:0}button,a{font:inherit}
+:focus-visible{outline:3px solid var(--green-2);outline-offset:3px}
+.toolbar{display:flex;flex-wrap:wrap;gap:.6rem;justify-content:center;padding:1.2rem 1rem .4rem}
+.toolbar button,.toolbar a{display:inline-flex;align-items:center;gap:.45rem;min-height:2.8rem;padding:.4rem 1.1rem;border-radius:.5rem;border:1.5px solid var(--green);background:#fff;color:var(--green);font-weight:700;cursor:pointer;text-decoration:none}
+.toolbar .main{background:var(--green);color:#fff}
+.toolbar svg{width:1.15rem;height:1.15rem;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round}
+.toast{text-align:center;color:var(--green);font-weight:700;min-height:1.8rem;font-size:.9rem}
+
+/* البوستر بمقاس A4 */
+.sheet{width:min(100% - 1.5rem,794px);aspect-ratio:210/297;margin:0 auto 2.5rem;background:var(--paper);position:relative;box-shadow:0 30px 60px -30px #3d3521;
+  padding:14px;background-image:repeating-linear-gradient(135deg,var(--red) 0 16px,var(--paper) 16px 32px,var(--green-2) 32px 48px,var(--paper) 48px 64px)}
+.inner{height:100%;background:var(--paper);display:flex;flex-direction:column;align-items:center;text-align:center;padding:clamp(1rem,4.5%,2.6rem) clamp(1rem,6%,3.2rem)}
+.logos{width:100%;display:flex;justify-content:space-between;align-items:center;padding-bottom:clamp(.6rem,2.5%,1.2rem);border-bottom:3px solid var(--green)}
+.logos img{height:clamp(44px,10vw,84px);width:auto}
+.logos .school{font:700 clamp(.9rem,2.4vw,1.3rem)/1.5 var(--display);color:var(--green)}
+h1{font:700 clamp(3rem,11vw,6.2rem)/1.1 var(--display);color:var(--green);margin-top:clamp(.8rem,4%,2rem)}
+.lede{font:600 clamp(1rem,2.8vw,1.55rem)/1.6 var(--display);margin-top:.4rem}
+
+.qr-wrap{position:relative;margin:clamp(1rem,4%,2.2rem) auto 0;width:min(72%,440px);aspect-ratio:1;display:block;border-radius:1rem;background:#fff;padding:7%;
+  border:3px solid var(--green);box-shadow:0 0 0 8px var(--paper),0 0 0 10px var(--line);text-decoration:none;overflow:hidden;transition:transform .2s}
+.qr-wrap:hover{transform:scale(1.02)}
+.qr-wrap img.code{width:100%;height:100%;display:block;image-rendering:pixelated}
+.qr-wrap .badge{position:absolute;inset:0;margin:auto;width:22%;aspect-ratio:1;background:#fff;border-radius:.7rem;display:grid;place-items:center;padding:4px;box-shadow:0 0 0 4px #fff}
+.qr-wrap .badge img{width:100%;height:auto}
+.scan{position:absolute;inset-inline:7%;height:3px;top:7%;background:linear-gradient(90deg,transparent,var(--red),transparent);box-shadow:0 0 12px var(--red);animation:scan 2.6s ease-in-out infinite alternate;pointer-events:none}
+@keyframes scan{to{top:93%}}
+.corner{position:absolute;width:13%;aspect-ratio:1;border:4px solid var(--red)}
+.c1{top:3%;right:3%;border-left:0;border-bottom:0;border-radius:0 .6rem 0 0}.c2{top:3%;left:3%;border-right:0;border-bottom:0;border-radius:.6rem 0 0 0}
+.c3{bottom:3%;right:3%;border-left:0;border-top:0;border-radius:0 0 .6rem 0}.c4{bottom:3%;left:3%;border-right:0;border-top:0;border-radius:0 0 0 .6rem}
+
+.how{display:flex;justify-content:center;gap:clamp(.6rem,3vw,1.6rem);margin-top:clamp(1rem,4%,2rem);font-size:clamp(.78rem,2vw,1rem);font-weight:600}
+.how span{display:flex;align-items:center;gap:.4rem}
+.how b{display:grid;place-items:center;width:1.7em;height:1.7em;border-radius:50%;background:var(--green);color:#fff;font:700 .9em/1 var(--display)}
+.url{margin-top:.6rem;font-size:clamp(.62rem,1.6vw,.8rem);color:var(--soft);direction:ltr}
+.signed{margin-top:auto;width:100%;display:flex;justify-content:space-around;gap:1rem;padding-top:clamp(.6rem,2.5%,1.2rem);border-top:1px dashed var(--line)}
+.signed span{display:block;font-size:clamp(.7rem,1.8vw,.9rem);color:var(--soft)}
+.signed strong{font:600 clamp(1rem,2.6vw,1.4rem)/1.5 var(--display);color:var(--navy)}
+
+@media print{
+  @page{size:A4;margin:0}
+  body{background:#fff}
+  .toolbar,.toast{display:none}
+  .sheet{width:210mm;height:297mm;aspect-ratio:auto;margin:0;box-shadow:none;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+  .scan{display:none}
+  .qr-wrap:hover{transform:none}
+}
+@media (prefers-reduced-motion:reduce){.scan{animation:none;display:none}.qr-wrap{transition:none}}
+</style>
+</head>
+<body>
+  <div class="toolbar">
+    <button class="main" id="print" type="button"><svg viewBox="0 0 24 24"><path d="M6 9V3h12v6M6 18H4a1 1 0 0 1-1-1v-6a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2v6a1 1 0 0 1-1 1h-2M6 14h12v7H6z"/></svg>اطبع القالب</button>
+    <a href="qr.png" download="باركود-يامال-العز-ابن-خلدون.png"><svg viewBox="0 0 24 24"><path d="M12 3v13m-5-5 5 5 5-5M4 21h16"/></svg>حمّل الباركود</a>
+    <button id="copy" type="button"><svg viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="2"/><path d="M16 8V5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v9a2 2 0 0 0 2 2h3"/></svg>انسخ الرابط</button>
+    <a href="./"><svg viewBox="0 0 24 24"><path d="M14 4h6v6M20 4l-9 9M18 14v5a1 1 0 0 1-1 1H5a1 1 0 0 1-1-1V7a1 1 0 0 1 1-1h5"/></svg>افتح الصفحة</a>
+  </div>
+  <p class="toast" id="toast" role="status"></p>
+
+  <main class="sheet" aria-label="قالب الباركود للطباعة">
+    <div class="inner">
+      <div class="logos">
+        <img src="ibn-khaldun.png" alt="شعار مدارس ابن خلدون">
+        <p class="school">مدارس ابن خلدون</p>
+        <img src="maarif.png" alt="شعار معارف">
+      </div>
+      <h1>يامال العز</h1>
+      <p class="lede">امسح الباركود واكتب رسالة شكر لجنود الوطن</p>
+
+      <a class="qr-wrap" href="./" aria-label="افتح صفحة يامال العز">
+        <img class="code" src="qr.svg" alt="باركود صفحة يامال العز">
+        <span class="badge"><img src="ibn-khaldun.png" alt=""></span>
+        <span class="scan" aria-hidden="true"></span>
+        <span class="corner c1"></span><span class="corner c2"></span><span class="corner c3"></span><span class="corner c4"></span>
+      </a>
+
+      <div class="how">
+        <span><b>١</b>افتح كاميرا الجوال</span>
+        <span><b>٢</b>وجّهها على الباركود</span>
+        <span><b>٣</b>اكتب رسالتك وأرسلها</span>
+      </div>
+      <p class="url">jomng0198-star.github.io/estebana/yamal-alez/ibn-khaldun</p>
+
+      <div class="signed">
+        <div><span>الموجهة الطلابية</span><strong>أ. لولوه الهويمل</strong></div>
+        <div><span>مديرة المدرسة</span><strong>أ. أسماء القعود</strong></div>
+      </div>
+    </div>
+  </main>
+
+<script>
+const link = 'https://jomng0198-star.github.io/estebana/yamal-alez/ibn-khaldun/';
+const toast = t => { const el = document.getElementById('toast'); el.textContent = t; clearTimeout(window._t); window._t = setTimeout(() => el.textContent = '', 2500); };
+document.getElementById('print').onclick = () => window.print();
+document.getElementById('copy').onclick = async () => {
+  try { await navigator.clipboard.writeText(link); toast('نُسخ الرابط'); }
+  catch { prompt('انسخ الرابط:', link); }
+};
+</script>
+</body>
+</html>
