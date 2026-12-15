@@ -28,32 +28,91 @@ input{width:100%;min-height:50px;border-radius:12px;border:1.5px solid var(--lin
 <section class="st"><div class="n">١</div><div><h2>افتحي جدول Google جديد</h2><p>استخدمي حساب Gmail الخاص بالمدرسة أو بك.</p><a class="btn" href="https://sheets.new" target="_blank" rel="noopener">فتح جدول جديد ↗</a></div></section>
 <section class="st"><div class="n">٢</div><div><h2>افتحي محرر الأكواد</h2><p>من قائمة الجدول اختاري:</p><div class="path"><span>الإضافات</span><i>←</i><span>Apps Script</span></div><p class="note">في الجوال: افتحي الجدول من المتصفح بوضع «سطح المكتب» حتى تظهر القائمة، والأسهل من الكمبيوتر.</p></div></section>
 <section class="st"><div class="n">٣</div><div><h2>انسخي الكود والصقيه</h2><p>احذفي الكود الموجود في المحرر، والصقي هذا مكانه، ثم اضغطي حفظ 💾</p><div class="row"><button class="btn gold" id="copy">نسخ الكود</button></div><pre id="code">/**
- * يامال العز | الجدار الإلكتروني (طالبات • أولياء أمور • معلمات)
- * يحفظ مشاركات الجدار في جدول Google ويعرضها لجميع الأجهزة.
+ * يامال العز | جدار الوفاء + الجدار الإلكتروني
+ * يحفظ المشاركات في جدول Google، والرسومات والصور في مجلد على Drive.
+ * مشاركات «جدار الوفاء» لا تظهر للزوار إلا بعد اعتمادها من المشرفة.
  *
- * التشغيل (مرة واحدة):
- * 1) افتحي Google Sheets جديد بحساب المدرسة
- * 2) الإضافات ← Apps Script ، احذفي الموجود والصقي هذا الكود واحفظي
- * 3) نشر ← نشر جديد ← النوع: تطبيق ويب ← التنفيذ باسم: أنا ← من لديه حق الوصول: أي شخص ← نشر
- * 4) انسخي رابط تطبيق الويب (ينتهي بـ /exec) وأرسليه لإضافته في التطبيق
+ * التحديث بعد لصق الكود: نشر ← إدارة عمليات النشر ← ✏️ تعديل ← الإصدار: إصدار جديد ← نشر
+ * (يبقى رابط /exec نفسه). وافقي على الأذونات الجديدة (Drive) عند طلبها.
  */
 const NOTIFY_EMAIL = &#x27;&#x27;;          // اختياري: بريد يصله إشعار بكل مشاركة جديدة
-const ADMIN_CODE   = &#x27;2026&#x27;;      // رمز الإشراف لإخفاء المشاركات
+const ADMIN_CODE   = &#x27;2026&#x27;;      // رمز دخول المشرفين
+const FOLDER_NAME  = &#x27;يامال العز - مشاركات&#x27;;
+
+/* ---------- جدار الوفاء ---------- */
+const WF_HEAD = [&#x27;التاريخ&#x27;,&#x27;الفئة&#x27;,&#x27;الاسم&#x27;,&#x27;الصف&#x27;,&#x27;النوع&#x27;,&#x27;الإهداء&#x27;,&#x27;الملصق&#x27;,&#x27;البطاقة&#x27;,&#x27;البصمة&#x27;,&#x27;الصورة&#x27;,&#x27;الرسمة&#x27;,&#x27;id&#x27;,&#x27;at&#x27;,&#x27;الحالة&#x27;];
+const ST = {pending:&#x27;بانتظار المراجعة&#x27;, approved:&#x27;معتمدة&#x27;, hidden:&#x27;مخفية&#x27;};
+const CATS = {student:&#x27;طالبة&#x27;, teacher:&#x27;معلمة&#x27;, parent:&#x27;ولي أمر&#x27;, other:&#x27;أخرى&#x27;};
+
+function wf_() {
+  const ss = SpreadsheetApp.getActiveSpreadsheet();
+  let sh = ss.getSheetByName(&#x27;جدار الوفاء&#x27;);
+  if (!sh) { sh = ss.insertSheet(&#x27;جدار الوفاء&#x27;); sh.appendRow(WF_HEAD); sh.getRange(1,1,1,WF_HEAD.length).setFontWeight(&#x27;bold&#x27;).setBackground(&#x27;#cfe8d6&#x27;); sh.setRightToLeft(true); sh.setFrozenRows(1); }
+  return sh;
+}
+function folder_() {
+  const it = DriveApp.getFoldersByName(FOLDER_NAME);
+  return it.hasNext() ? it.next() : DriveApp.createFolder(FOLDER_NAME);
+}
+function saveImg_(dataUrl, name) {
+  const m = /^data:(image\/(?:png|jpeg|webp));base64,(.+)$/.exec(String(dataUrl || &#x27;&#x27;));
+  if (!m) return &#x27;&#x27;;
+  const bytes = Utilities.base64Decode(m[2]);
+  if (bytes.length &gt; 2.6 * 1024 * 1024) return &#x27;&#x27;;
+  const f = folder_().createFile(Utilities.newBlob(bytes, m[1], name));
+  return f.getUrl();
+}
+function clean_(s, n) { return String(s || &#x27;&#x27;).replace(/[&lt;&gt;]/g, &#x27;&#x27;).slice(0, n); }
+
+function wfAdd_(d) {
+  const text = clean_(d.text, 300);
+  if (!text &amp;&amp; !d.drawing &amp;&amp; !d.image) return {ok:false};
+  const id = clean_(d.id, 30) || String(Date.now());
+  const img = d.image ? saveImg_(d.image, &#x27;صورة-&#x27; + id) : &#x27;&#x27;;
+  const drw = d.drawing ? saveImg_(d.drawing, &#x27;رسمة-&#x27; + id) : &#x27;&#x27;;
+  wf_().appendRow([new Date(), CATS[d.cat] || &#x27;أخرى&#x27;, clean_(d.name,40), clean_(d.grade,30), clean_(d.kind,20), text, clean_(d.sticker,8), clean_(d.card,12), clean_(d.stamp,12), img, drw, id, Number(d.at) || Date.now(), ST.pending]);
+  if (NOTIFY_EMAIL) MailApp.sendEmail(NOTIFY_EMAIL, &#x27;يامال العز | مشاركة جديدة بانتظار المراجعة&#x27;, (CATS[d.cat]||&#x27;&#x27;) + &#x27; &#x27; + (d.name||&#x27;&#x27;) + &#x27;\n&#x27; + text + &#x27;\n\n&#x27; + SpreadsheetApp.getActiveSpreadsheet().getUrl());
+  return {ok:true};
+}
+function wfRows_() {
+  const sh = wf_(); const n = sh.getLastRow(); if (n &lt; 2) return [];
+  return sh.getRange(2,1,n-1,WF_HEAD.length).getValues();
+}
+function wfList_() {
+  const rev = {}; Object.keys(CATS).forEach(function(k){ rev[CATS[k]] = k; });
+  return wfRows_().filter(function(r){ return r[13] === ST.approved &amp;&amp; r[5]; }).map(function(r){
+    return {id:String(r[11]), cat:rev[r[1]]||&#x27;other&#x27;, text:r[5], sticker:r[6], card:r[7], stamp:r[8], at:Number(r[12])||new Date(r[0]).getTime()};
+  }).slice(-500);
+}
+function wfAdmin_() {
+  return wfRows_().map(function(r){
+    return {id:String(r[11]), cat:r[1], name:r[2], grade:r[3], kind:r[4], text:r[5], sticker:r[6], card:r[7], stamp:r[8], image:r[9], drawing:r[10], at:Number(r[12])||new Date(r[0]).getTime(), status:r[13]};
+  }).reverse().slice(0, 400);
+}
+function wfSet_(id, status) {
+  const sh = wf_(); const n = sh.getLastRow(); if (n &lt; 2) return false;
+  const ids = sh.getRange(2,12,n-1,1).getValues();
+  for (let i = 0; i &lt; ids.length; i++) if (String(ids[i][0]) === String(id)) { sh.getRange(i+2,14).setValue(ST[status] || ST.pending); return true; }
+  return false;
+}
+
+/* ---------- الجدار الإلكتروني (النسخ السابقة) ---------- */
 const COLS = {students:&#x27;الطالبات&#x27;, parents:&#x27;أولياء الأمور&#x27;, teachers:&#x27;المعلمات&#x27;};
 const HEAD = [&#x27;التاريخ&#x27;,&#x27;القسم&#x27;,&#x27;الاسم&#x27;,&#x27;المشاركة&#x27;,&#x27;المدرسة&#x27;,&#x27;اللون&#x27;,&#x27;id&#x27;,&#x27;at&#x27;,&#x27;مخفية&#x27;,&#x27;الجدار&#x27;];
-
 function sheet_() {
   const ss = SpreadsheetApp.getActiveSpreadsheet();
   let sh = ss.getSheetByName(&#x27;الجدار&#x27;);
   if (!sh) { sh = ss.insertSheet(&#x27;الجدار&#x27;); sh.appendRow(HEAD); sh.getRange(1,1,1,HEAD.length).setFontWeight(&#x27;bold&#x27;).setBackground(&#x27;#cfe8d6&#x27;); sh.setRightToLeft(true); sh.setFrozenRows(1); }
   return sh;
 }
-function clean_(s, n) { return String(s || &#x27;&#x27;).replace(/[&lt;&gt;]/g, &#x27;&#x27;).slice(0, n); }
 
 function doPost(e) {
-  const lock = LockService.getScriptLock(); lock.tryLock(10000);
+  const lock = LockService.getScriptLock(); lock.tryLock(15000);
   try {
     const d = JSON.parse(e.postData.contents || &#x27;{}&#x27;);
+    if (d.action === &#x27;wf_add&#x27;) return json_(wfAdd_(d));
+    if (d.action === &#x27;wf_admin&#x27;) return json_(String(d.code) === ADMIN_CODE ? {ok:true, rows:wfAdmin_()} : {ok:false});
+    if (d.action === &#x27;wf_set&#x27;) return json_(String(d.code) === ADMIN_CODE ? {ok:wfSet_(d.id, d.status)} : {ok:false});
     const sh = sheet_();
     if (d.action === &#x27;hide&#x27;) {
       if (String(d.key) !== ADMIN_CODE) return json_({ok:false});
@@ -63,13 +122,14 @@ function doPost(e) {
     }
     if (!COLS[d.col] || !d.text) return json_({ok:false});
     sh.appendRow([new Date(), COLS[d.col], clean_(d.name,40), clean_(d.text,280), clean_(d.school,80), Number(d.c)||0, clean_(d.id,30), Number(d.at)||Date.now(), &#x27;&#x27;, clean_(d.wall,10)||&#x27;app&#x27;]);
-    if (NOTIFY_EMAIL) MailApp.sendEmail(NOTIFY_EMAIL, &#x27;يامال العز | مشاركة جديدة - &#x27; + COLS[d.col], (d.name||&#x27;بدون اسم&#x27;) + &#x27;:\n&#x27; + d.text + &#x27;\n\nالجدول: &#x27; + SpreadsheetApp.getActiveSpreadsheet().getUrl());
     return json_({ok:true});
   } catch (err) { return json_({ok:false,error:String(err)}); } finally { lock.releaseLock(); }
 }
 
 function doGet(e) {
-  const wall = (e &amp;&amp; e.parameter &amp;&amp; e.parameter.wall) || &#x27;&#x27;;
+  const p = (e &amp;&amp; e.parameter) || {};
+  if (p.action === &#x27;wf_list&#x27;) return json_({rows: wfList_()});
+  const wall = p.wall || &#x27;&#x27;;
   const sh = sheet_(); const n = sh.getLastRow(); const rows = [];
   const rev = {}; Object.keys(COLS).forEach(function(k){ rev[COLS[k]] = k; });
   if (n &gt; 1) sh.getRange(2,1,n-1,HEAD.length).getValues().forEach(function(r){
@@ -80,7 +140,7 @@ function doGet(e) {
   return json_({rows: rows.slice(-600)});
 }
 function json_(o){ return ContentService.createTextOutput(JSON.stringify(o)).setMimeType(ContentService.MimeType.JSON); }
-function تجربة() { sheet_(); }
+function تجربة() { sheet_(); wf_(); folder_(); }
 </pre></div></section>
 <section class="st"><div class="n">٤</div><div><h2>انشري الكود كتطبيق ويب</h2><div class="path"><span>نشر</span><i>←</i><span>نشر جديد</span><i>←</i><span>⚙ النوع: تطبيق ويب</span></div>
 <p style="margin-top:8px">ثم اختاري:</p><div class="path"><span>التنفيذ باسم: أنا</span><span>من لديه حق الوصول: أي شخص</span></div><p style="margin-top:8px">اضغطي «نشر»، ثم «السماح بالوصول» واختاري حسابك.</p>
