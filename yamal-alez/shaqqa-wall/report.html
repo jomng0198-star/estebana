@@ -188,7 +188,9 @@ async function load(){
     $('stamp').textContent='الأرقام محدّثة حتى: '+new Intl.DateTimeFormat('ar-SA',{dateStyle:'medium',timeStyle:'short'}).format(new Date());
   }catch{ $('stamp').textContent='تعذّر تحميل الأرقام. تأكدي من الاتصال ثم اضغطي «حدّث الأرقام».'; }
 }
-$('refresh').onclick=load; $('print').onclick=()=>window.print(); load();
+$('refresh').onclick=load; $('print').onclick=()=>window.print();
+const autoPrint=new URLSearchParams(location.search).has('print');
+load().then(()=>{ if(autoPrint) setTimeout(()=>window.print(),900); });
 </script>
 </body>
 </html>
