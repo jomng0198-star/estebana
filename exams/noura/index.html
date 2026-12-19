@@ -65,6 +65,7 @@ footer{height:34px;background:linear-gradient(90deg,var(--blue),var(--green2));c
 
   <section class="view on" id="home">
     <h1 id="t1"></h1><p class="sub" id="t2"></p>
+    <div class="card" id="subbox" style="text-align:center"><b>اشتركي في القناة وشاهدي كل حلقة كاملة</b><p>المشاهدة الكاملة تثبّت المعلومة وتساعدك في الاختبار. فعّلي الجرس ليصلك الجديد.</p><a class="btn" id="subbtn" target="_blank" rel="noopener" style="text-decoration:none;display:inline-block">اشتراك في القناة</a></div>
     <div class="grid">
       <div class="card"><h2>شاهد الشرح</h2><p>دروس مرتبطة بقناة اليوتيوب قبل الاختبار.</p><button class="btn" onclick="go('learn')">ابدأ المشاهدة</button></div>
       <div class="card"><h2>ادخل الاختبار</h2><p>اختبارات مركزية بنفس أسئلة القناة، والنتيجة فورية.</p><button class="btn" onclick="go('exams')">ابدأ الاختبار</button></div>
@@ -72,7 +73,7 @@ footer{height:34px;background:linear-gradient(90deg,var(--blue),var(--green2));c
     </div>
   </section>
 
-  <section class="view" id="learn"><h1>الشرح</h1><p class="sub">شرح الدروس على قناتنا في اليوتيوب</p><div id="lessons"></div>
+  <section class="view" id="learn"><h1>الشرح</h1><p class="sub">شاهدي الحلقة كاملة حتى النهاية لتُسجَّل لك مشاهدة كاملة</p><div id="lessons"></div>
     <p style="text-align:center"><a id="chlink" class="btn alt" style="text-decoration:none;display:inline-block" target="_blank" rel="noopener">زيارة القناة</a></p></section>
 
   <section class="view" id="exams"><h1>الاختبارات المركزية</h1>
@@ -115,7 +116,7 @@ const CONFIG={
   title:"منصة الاختبارات المركزية",
   subject:"العلوم - الصف الثالث المتوسط", teacher:"المعلمة نورة القحطاني", school:"المتوسطة 167", principal:"ريم البيشي",
   subtitle:"اشرح، اختبر نفسك، واحصل على بطاقة شكرك",
-  channelUrl:"",   // ← ضع رابط القناة
+  channelUrl:"https://www.youtube.com/channel/UCHIkM4ydgb6QjUnEPduweRw",   // ← ضع رابط القناة
   id:"noura-alqahtani",
   dbUrl:"",   // رابط Firebase Realtime Database. فارغ = وضع تجريبي محلي
   footer:"",
@@ -182,24 +183,28 @@ showGate();
 const fd=ts=>new Date(ts).toLocaleString('ar-SA');
 async function dash(){const ev=await loadEvents();const L=ev.filter(e=>e.type==='login'),V=ev.filter(e=>e.type==='view'),S=ev.filter(e=>e.type==='score');
  const uq=new Set(L.map(e=>e.name+'|'+e.cls)).size,avg=S.length?Math.round(S.reduce((a,e)=>a+e.score/e.total,0)/S.length*100):0;
- const vc={};V.forEach(e=>vc[e.lesson]=(vc[e.lesson]||0)+1);
+ const vc={},cc={},C=ev.filter(e=>e.type==='complete');V.forEach(e=>vc[e.lesson]=(vc[e.lesson]||0)+1);C.forEach(e=>cc[e.lesson]=(cc[e.lesson]||0)+1);
  const stat=(n,l)=>`<div class="card" style="text-align:center"><div class="score" style="font-size:32px">${n}</div>${l}</div>`;
  const tb=(h,rows)=>`<div style="overflow:auto"><table><tr>${h.map(x=>'<th>'+x+'</th>').join('')}</tr>${rows||'<tr><td colspan="9">لا توجد بيانات بعد</td></tr>'}</table></div>`;
  $('#dBody').innerHTML=(LOCAL?'<div class="card">وضع تجريبي: الإحصائيات محفوظة على هذا الجهاز فقط حتى يتم ربط قاعدة البيانات.</div>':'')+
- `<div class="grid">${stat(uq,'طالبات دخلن')}${stat(L.length,'مرات الدخول')}${stat(V.length,'مشاهدات الحلقات')}${stat(S.length,'اختبارات مُنجزة')}${stat(avg+'%','متوسط الدرجات')}</div>`+
- '<h2>مشاهدات الحلقات</h2>'+tb(['الحلقة','المشاهدات'],CONFIG.lessons.map(l=>`<tr><td>${esc(l.title)}</td><td><b>${vc[l.title]||0}</b></td></tr>`).join(''))+
+ `<div class="grid">${stat(uq,'طالبات دخلن')}${stat(L.length,'مرات الدخول')}${stat(V.length,'مشاهدات الحلقات')}${stat(C.length,'مشاهدات كاملة')}${stat(S.length,'اختبارات مُنجزة')}${stat(avg+'%','متوسط الدرجات')}</div>`+
+ '<h2>مشاهدات الحلقات</h2>'+tb(['الحلقة','المشاهدات','مشاهدة كاملة'],CONFIG.lessons.map(l=>`<tr><td>${esc(l.title)}</td><td><b>${vc[l.title]||0}</b></td><td><b>${cc[l.title]||0}</b></td></tr>`).join(''))+
  '<h2>الدرجات</h2>'+tb(['الاسم','الصف','الاختبار','الدرجة','التاريخ'],S.sort((a,b)=>b.t-a.t).map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.cls)}</td><td>${esc(e.exam)}</td><td><b>${esc(e.score)} / ${esc(e.total)}</b></td><td>${fd(e.t)}</td></tr>`).join(''))+
  '<h2>سجل الدخول</h2>'+tb(['الاسم','الصف','الوقت'],L.sort((a,b)=>b.t-a.t).slice(0,100).map(e=>`<tr><td>${esc(e.name)}</td><td>${esc(e.cls)}</td><td>${fd(e.t)}</td></tr>`).join(''))}
-$('#hdr').innerHTML=esc(CONFIG.title)+'<div class="hs">'+[CONFIG.subject,CONFIG.teacher].filter(Boolean).map(esc).join(' · ')+'</div><div class="hs">'+[CONFIG.school,CONFIG.principal?'المديرة: '+CONFIG.principal:''].filter(Boolean).map(esc).join(' · ')+'</div>';document.title=CONFIG.title+(CONFIG.teacher?' - '+CONFIG.teacher:'');$('#oWho').textContent=[CONFIG.teacher,CONFIG.subject].filter(Boolean).join(' · ');$('#oPrin').textContent=[CONFIG.school,CONFIG.principal?'المديرة: '+CONFIG.principal:''].filter(Boolean).join(' · ');if(!CONFIG.channelUrl)$('#chlink').style.display='none';$('#t1').textContent=CONFIG.title;$('#t2').textContent=CONFIG.subtitle;
+$('#hdr').innerHTML=esc(CONFIG.title)+'<div class="hs">'+[CONFIG.subject,CONFIG.teacher].filter(Boolean).map(esc).join(' · ')+'</div><div class="hs">'+[CONFIG.school,CONFIG.principal?'المديرة: '+CONFIG.principal:''].filter(Boolean).map(esc).join(' · ')+'</div>';document.title=CONFIG.title+(CONFIG.teacher?' - '+CONFIG.teacher:'');$('#oWho').textContent=[CONFIG.teacher,CONFIG.subject].filter(Boolean).join(' · ');$('#oPrin').textContent=[CONFIG.school,CONFIG.principal?'المديرة: '+CONFIG.principal:''].filter(Boolean).join(' · ');if(!CONFIG.channelUrl){$('#chlink').style.display='none';$('#subbox').style.display='none'}else $('#subbtn').href=CONFIG.channelUrl+(CONFIG.channelUrl.includes('?')?'&':'?')+'sub_confirmation=1';$('#t1').textContent=CONFIG.title;$('#t2').textContent=CONFIG.subtitle;
 $('#foot').textContent=CONFIG.footer;$('#chlink').href=CONFIG.channelUrl;
-$('#lessons').innerHTML=CONFIG.lessons.map((l,k)=>`<div class="card"><h2>${esc(l.title)}</h2>`+(l.videoId?`<div class="vid"><div id="yt${k}"></div></div>`:'<p>الفيديو قريبًا</p>')+'</div>').join('');
+$('#lessons').innerHTML=CONFIG.lessons.map((l,k)=>`<div class="card"><h2>${esc(l.title)}</h2>`+(l.videoId?`<div class="vid"><div id="yt${k}"></div></div><div class="sub" id="st${k}" style="margin:6px 0 0;color:#1f8a6b;font-weight:700"></div>`:'<p>الفيديو قريبًا</p>')+'</div>').join('');
 const seen={};
-window.onYouTubeIframeAPIReady=()=>CONFIG.lessons.forEach((l,k)=>{if(!l.videoId)return;new YT.Player('yt'+k,{videoId:l.videoId,width:'100%',height:'100%',events:{onStateChange:ev=>{if(ev.data===1&&!seen[k]){seen[k]=1;track('view',{name:me&&me.name,cls:me&&me.cls,lesson:l.title})}}}})});
+window.onYouTubeIframeAPIReady=()=>CONFIG.lessons.forEach((l,k)=>{if(!l.videoId)return;new YT.Player('yt'+k,{videoId:l.videoId,width:'100%',height:'100%',events:{onStateChange:ev=>{if(ev.data===1&&!seen[k]){seen[k]=1;track('view',{name:me&&me.name,cls:me&&me.cls,lesson:l.title})}if(ev.data===0&&!getDone()[k]){markDone(k);track('complete',{name:me&&me.name,cls:me&&me.cls,lesson:l.title})}}}})});
+const getDone=()=>{try{return JSON.parse(localStorage.getItem('done_'+CONFIG.id)||'{}')}catch(_){return{}}};
+function markDone(k){const d=getDone();d[k]=1;localStorage.setItem('done_'+CONFIG.id,JSON.stringify(d));paintDone()}
+function paintDone(){const d=getDone();CONFIG.lessons.forEach((l,k)=>{const e=$('#st'+k);if(e&&d[k])e.textContent='✓ شاهدتِ الحلقة كاملة'})}
+paintDone();
 $('#sExam').innerHTML=CONFIG.exams.map(e=>`<option value="${e.id}">${e.title}</option>`).join('');
 function go(v){if(v==='dash')dash();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 let ex,i,ans,stu;
-function startExam(){if(!me){showGate();return}
+function startExam(){if(!me){showGate();return}const ek=CONFIG.exams.findIndex(e=>e.id===$('#sExam').value);if(CONFIG.lessons[ek]&&CONFIG.lessons[ek].videoId&&!getDone()[ek]&&!confirm('ننصحك بمشاهدة الحلقة كاملة قبل الاختبار. تبين تكملين للاختبار؟'))return;
  ex=CONFIG.exams.find(e=>e.id===$('#sExam').value);stu={n:me.name,c:me.cls};i=0;ans=Array(ex.questions.length).fill(null);
  $('#exStart').style.display='none';$('#exEnd').style.display='none';$('#exRun').style.display='block';draw()}
 function draw(){const Q=ex.questions[i];$('#pb').style.width=((i+1)/ex.questions.length*100)+'%';
