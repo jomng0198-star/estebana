@@ -3,7 +3,9 @@
 (function () {
 'use strict';
 const S = window.SUBJECT, A = window.APP || {};
-const GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
+const GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس', 'الأول المتوسط', 'الثاني المتوسط', 'الثالث المتوسط'];
+/* الصفوف ٧–٩ = المرحلة المتوسطة (لا يُضاف لها «الابتدائي») */
+const STG = g => g > 6 ? '' : ' الابتدائي';
 const ROLE = { student: 'طالبة', teacher: 'معلمة', visitor: 'زائرة' };
 const ALLG = Object.keys(S.grades).map(Number).sort((a, b) => a - b);
 /* تطبيق مستقل لكل صف: ?g=3 يقفل التطبيق على الصف الثالث ببياناته ومعلمته الخاصة */
@@ -43,7 +45,7 @@ function cfg() {
 const SEMS = { 1: { start: '2026-08-23', breakAfter: 13 }, 2: { start: '2027-01-17',
   /* بداية كل أسبوع (الأحد) في الفصل الثاني ١٤٤٨هـ — بعد استبعاد إجازتي عيد الفطر (٢٦ فبراير–١٣ مارس) وعيد الأضحى (٧–٢٢ مايو) */
   dates: ['2027-01-17','2027-01-24','2027-01-31','2027-02-07','2027-02-14','2027-02-21','2027-03-14','2027-03-21','2027-03-28','2027-04-04','2027-04-11','2027-04-18','2027-04-25','2027-05-02','2027-05-23','2027-05-30','2027-06-06','2027-06-13','2027-06-20'] } };
-let sem = Date.now() < Date.parse('2027-01-10') ? 1 : 2;
+let sem = +((window.APP || {}).sem) || (Date.now() < Date.parse('2027-01-10') ? 1 : 2);
 function buildWeeks(topics) {
   const T = (topics || []).filter(t => !/^مراجعة/.test(t[0]));
   const L = []; T.forEach(t => { L.push([t[0] + ' — شرح الدرس', t[1]]); L.push([t[0] + ' — تطبيق وتمارين', t[1]]); });
@@ -206,7 +208,7 @@ function loginView() {
   const set = r => { role = r; document.querySelectorAll('.roles button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
     $('#lCode').style.display = r === 'teacher' ? '' : 'none'; $('#lGrade').style.display = r === 'student' && GRADES.length > 1 ? '' : 'none'; };
   document.querySelectorAll('.roles button').forEach(b => b.onclick = () => set(b.dataset.r));
-  $('#lGrade').innerHTML = GRADES.map(g => '<option value="' + g + '">الصف ' + GN[g] + ' الابتدائي</option>').join('');
+  $('#lGrade').innerHTML = GRADES.map(g => '<option value="' + g + '">الصف ' + GN[g] + STG(g) + '</option>').join('');
   set('student');
   $('#lForm').onsubmit = e => {
     e.preventDefault();
@@ -581,7 +583,7 @@ function drawCert(cv, bgi, logos) {
       r -= w + gap; });
     x.textAlign = 'center'; };
   row(430, [{ t: 'يسر إدارة مدرسة' }, { pill: (c.school || '').replace(/^\s*(مدرسة|مدارس)\s+/, ''), w: 360 }, { t: 'أن تتقدم بوافر الشكر والتقدير' }]);
-  row(525, [{ t: 'للطالبة' }, { pill: user.name || '', w: 420 }, { t: 'بالصف' }, { pill: GN[grade] + ' الابتدائي', w: 260 }]);
+  row(525, [{ t: 'للطالبة' }, { pill: user.name || '', w: 420 }, { t: 'بالصف' }, { pill: GN[grade] + STG(grade), w: 300 }]);
   x.fillStyle = '#3b2a65'; x.font = '600 36px Tajawal';
   x.fillText('وذلك لتميّزها في منصة ' + S.name + ' وحصولها على ' + ar(points()) + ' نقطة', W / 2, 625);
   x.fillText('مع تمنياتنا لها بدوام التوفيق والنجاح', W / 2, 680);
@@ -690,7 +692,8 @@ const ATT = ['', '✓', '✗', '⏰']; // حاضرة، غائبة، متأخرة
 let regWeek = -1, regView = 'week', regCls = 1;
 /* ٤ فصول (شُعب) لكل معلمة — الفصل ١ يستخدم المعرّفات القديمة حفاظاً على البيانات المحفوظة */
 const CLS = c => c === 1 ? '' : 'c' + c + '-';
-const clsNames = () => Object.assign({ 1: 'فصل ١', 2: 'فصل ٢', 3: 'فصل ٣', 4: 'فصل ٤' }, (contentAll().find(x => x.id === 'clsnames') || { data: {} }).data);
+const NCLS = () => Math.max(1, Math.min(8, +((window.APP || {}).classes) || 4));
+const clsNames = () => Object.assign({ 1: 'فصل ١', 2: 'فصل ٢', 3: 'فصل ٣', 4: 'فصل ٤', 5: 'فصل ٥', 6: 'فصل ٦', 7: 'فصل ٧', 8: 'فصل ٨' }, (contentAll().find(x => x.id === 'clsnames') || { data: {} }).data);
 const regCfg = () => Object.assign({ p: 5, t: 5, q: 10 }, (contentAll().find(x => x.id === 'regcfg') || { data: {} }).data);
 function regNames() {
   const c = contentAll().find(x => x.id === CLS(regCls) + 'students');
@@ -730,7 +733,7 @@ PAGES.register = () => {
   const names = regNames(), W = plan(grade);
   return top('📊 سجل المتابعة والدرجات')
     + '<div class="grades" style="margin-bottom:12px">' + [1, 2].map(s => '<button data-rsem="' + s + '" class="' + (s === sem ? 'on' : '') + '">الفصل ' + (s === 1 ? 'الأول' : 'الثاني') + '</button>').join('') + '<button data-rv="week" class="' + (regView === 'week' ? 'on' : '') + '">📅 الأسبوع</button><button data-rv="total" class="' + (regView === 'total' ? 'on' : '') + '">∑ المجموع الكلي</button></div>'
-    + '<div class="grades" style="margin-bottom:12px">' + [1, 2, 3, 4].map(c => '<button data-rcls="' + c + '" class="' + (c === regCls ? 'on' : '') + '">🏫 ' + esc(clsNames()[c]) + '</button>').join('') + '</div>'
+    + '<div class="grades" style="margin-bottom:12px">' + Array.from({ length: NCLS() }, (_, k) => k + 1).map(c => '<button data-rcls="' + c + '" class="' + (c === regCls ? 'on' : '') + '">🏫 ' + esc(clsNames()[c]) + '</button>').join('') + '</div>'
     + '<div class="dcard"><div class="xbar">' + (regView === 'week' ? '<select class="fld" id="rW" style="max-width:420px;margin:0">' + W.map((w, i) => '<option value="' + i + '"' + (i === regWeek ? ' selected' : '') + '>الأسبوع ' + ar(i + 1) + (weekDate(sem, i) ? ' (' + weekDate(sem, i) + ')' : '') + ' — ' + esc(w[0]) + '</option>').join('') + '</select>' : '')
     + '<button class="btn sm" id="rStu">👩‍🎓 الطالبات (' + ar(names.length) + ')</button><button class="btn sm" id="rCfg">⚙️ الدرجات</button>' + (regView === 'week' ? '<button class="btn sm" id="rAll">✓ تحضير الجميع اليوم</button>' : '')
     + '<button class="btn g sm" id="rPrint">🖨️ طباعة</button><button class="btn y sm" id="rXls">📥 تحميل Excel</button><button class="btn p sm" id="rMail">📧 لإيميلي</button></div>'
@@ -844,7 +847,7 @@ function gradeOf(r) { const c = contentAll().find(x => x.id === subId(r)); retur
 function header(title) {
   const c = cfg();
   return '<table style="width:100%;font-size:13px;margin-bottom:8px"><tr><td style="text-align:right">المملكة العربية السعودية<br>وزارة التعليم<br>' + esc(c.school || 'المدرسة: ...............') + '</td>'
-    + '<td style="text-align:center"><b style="font-size:18px">' + esc(title) + '</b><br>' + esc(S.name) + ' — الصف ' + GN[grade] + ' الابتدائي</td>'
+    + '<td style="text-align:center"><b style="font-size:18px">' + esc(title) + '</b><br>' + esc(S.name) + ' — الصف ' + GN[grade] + STG(grade) + '</td>'
     + '<td style="text-align:left">العام الدراسي ١٤٤٨هـ<br>الفصل الدراسي ' + (sem === 1 ? 'الأول' : 'الثاني') + '<br>المعلمة: ' + esc(c.teacher || '...............') + '</td></tr></table>';
 }
 function sign() { const c = cfg(); return '<table style="width:100%;margin-top:28px;font-size:14px"><tr><td>المعلمة: ' + esc(c.teacher || '...............') + '<br>التوقيع: ...............</td><td style="text-align:left">مديرة المدرسة: ' + esc(c.principal || '...............') + '<br>التوقيع: ...............</td></tr></table>'; }
