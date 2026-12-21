@@ -285,7 +285,7 @@ const ICONS = {
 };
 const IC3D = ['home', 'plan', 'prep', 'register', 'lessons', 'stories', 'voice', 'special', 'sheets', 'exercises', 'quiz', 'homework', 'files', 'game', 'cert', 'stats', 'grades', 'teacher', 'tchr', 'stud', 'visit', 'total'];
 const icKey = k => k === 'prepTop' ? 'prep' : k;
-const ic3d = k => IC3D.includes(icKey(k)) ? '../ibtidai/icons/' + icKey(k) + '.png' : '';
+const ic3d = k => IC3D.includes(icKey(k)) ? '../ibtidai/icons/' + icKey(k) + '.png?v=3d2' : '';
 function flatIcon(key, emoji, i) {
   const src = ic3d(key);
   const art = src ? '<img src="' + src + '" alt="" draggable="false">' : '<em>' + emoji + '</em>';
