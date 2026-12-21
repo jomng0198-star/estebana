@@ -778,18 +778,19 @@ AFTER.register = () => {
 /* ═══ عروض الدروس التفاعلية (الفصل الدراسي الثاني) ═══
    G().lessons2 = [{ week: 1, title: 'اسم الدرس', unit: 'الوحدة', ppt: 'ملف.pptx',
      slides: [{ h: 'عنوان', t: 'نص', img: 'l5/s2/..jpg', au: 'l5/s2/..mp3' } | { q: 'سؤال', o: ['أ','ب','ج'], a: 0, img, au }] }] */
-const lessons2 = () => (G().lessons2 || []).slice().sort((a, b) => a.week - b.week);
+const lessons2 = () => (G().lessons2 || []).slice().sort((a, b) => (a.weeks ? a.weeks[0] : a.week) - (b.weeks ? b.weeks[0] : b.week));
 const artUrl = p => !p ? '' : (/^(https?:|\.\.\/|\/)/.test(p) ? p : '../ibtidai/art/' + p);
 PAGES.lessons = () => {
   const L = lessons2(), cw = currentWeek(2);
   const head = top('🖥️ عروض الدروس التفاعلية — الفصل الدراسي الثاني');
   if (!L.length) return head + '<div class="dcard" style="text-align:center;padding:40px"><div style="font-size:60px">🖥️</div><h3>عروض الفصل الدراسي الثاني قيد الإعداد</h3><p class="small">لكل درس عرض تفاعلي بالصوت والصورة، مع اسم الدرس والتاريخ والأسبوع.</p></div>';
-  return head + '<div class="grid big">' + L.map((l, i) => '<div class="gcard tile lcard' + (l.week - 1 === cw ? ' now' : '') + '" data-ls="' + i + '">'
-    + (l.slides[0] && l.slides[0].img ? '<div class="stthumb" style="background-image:url(\'' + artUrl(l.slides[0].img) + '\')"><b>🖥️</b></div>' : '<span class="ic">🖥️</span>')
-    + '<div class="lmeta"><span>الأسبوع ' + ar(l.week) + '</span><span>' + (weekDate(2, l.week - 1) || '') + '</span></div>'
-    + '<h3>' + esc(l.title) + '</h3><p>' + esc(l.unit || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(l.slides.length) + ' شريحة</span><span class="tag">🔊 بالصوت</span>' + (l.week - 1 === cw ? '<span class="tag" style="background:#ffd84d;color:#222">📍 هذا الأسبوع</span>' : '') + '</div></div>').join('') + '</div>';
+  const wk = l => l.weeks ? l.weeks.map(ar).join(' – ') : ar(l.week), w0 = l => (l.weeks ? l.weeks[0] : l.week) - 1, isNow = l => (l.weeks || [l.week]).some(w => w - 1 === cw);
+  return head + '<div class="grid big">' + L.map((l, i) => '<div class="gcard tile lcard' + (isNow(l) ? ' now' : '') + '" data-ls="' + i + '">'
+    + ((l.img || (l.slides && l.slides[0] && l.slides[0].img)) ? '<div class="stthumb" style="background-image:url(\'' + (l.img || artUrl(l.slides[0].img)) + '\')"><b>🖥️</b></div>' : '<span class="ic">🖥️</span>')
+    + '<div class="lmeta"><span>الأسبوع ' + wk(l) + '</span><span>' + (weekDate(2, w0(l)) || '') + '</span></div>'
+    + '<h3>' + esc(l.title) + '</h3><p>' + esc(l.unit || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(l.n || (l.slides || []).length) + ' شريحة</span><span class="tag">🔊 بالصوت</span>' + (l.sims ? '<span class="tag">🧪 محاكاة</span>' : '') + (isNow(l) ? '<span class="tag" style="background:#ffd84d;color:#222">📍 هذا الأسبوع</span>' : '') + '</div></div>').join('') + '</div>';
 };
-AFTER.lessons = () => document.querySelectorAll('[data-ls]').forEach(t => t.onclick = () => playLesson(lessons2()[+t.dataset.ls]));
+AFTER.lessons = () => document.querySelectorAll('[data-ls]').forEach(t => t.onclick = () => { const l = lessons2()[+t.dataset.ls]; if (l.url) location.href = l.url; else playLesson(l); });
 function playLesson(l) {
   let i = 0, au = null, auto = true;
   const m = modal('<div class="lhdr"><div><small>الدرس</small><b>' + esc(l.title) + '</b></div><div><small>الأسبوع</small><b>' + ar(l.week) + '</b></div><div><small>التاريخ</small><b>' + (weekDate(2, l.week - 1) || '—') + '</b></div></div>'
