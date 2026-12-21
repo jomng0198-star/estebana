@@ -203,7 +203,7 @@ function rights() {
 function loginView() {
   $('#lTitle').textContent = 'مرحباً بك في ' + cfg().platform; if (!user) loadRemote().then(() => { $('#lTitle').textContent = 'مرحباً بك في ' + cfg().platform; rights(); });
   $('#lSub').textContent = S.tagline; rights();
-  document.querySelectorAll('.logo.sub-ic').forEach(e => e.textContent = S.icon);
+  document.querySelectorAll('.logo.sub-ic').forEach(e => e.innerHTML = subIcon());
   let role = 'student';
   const set = r => { role = r; document.querySelectorAll('.roles button').forEach(b => b.classList.toggle('on', b.dataset.r === r));
     $('#lCode').style.display = r === 'teacher' ? '' : 'none'; $('#lGrade').style.display = r === 'student' && GRADES.length > 1 ? '' : 'none'; };
@@ -237,7 +237,7 @@ const NAV = () => [
 function buildNav() {
   $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + (ic3d(n[0]) ? '<img class="nimg" src="' + ic3d(n[0]) + '" alt="">' : n[1]) + '</i><span class="t">' + n[2] + '</span></button>').join('');
   document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
-  $('#brandName').textContent = cfg().platform; $('#brandLogo').textContent = S.icon; rights();
+  $('#brandName').textContent = cfg().platform; $('#brandLogo').innerHTML = subIcon(); rights();
 }
 const TEACHER_PAGES = ['prep', 'register', 'grades', 'teacher'];
 function go(p) {
@@ -285,6 +285,8 @@ const ICONS = {
 };
 const IC3D = ['home', 'plan', 'prep', 'register', 'lessons', 'stories', 'voice', 'special', 'sheets', 'exercises', 'quiz', 'homework', 'files', 'game', 'cert', 'stats', 'grades', 'teacher', 'tchr', 'stud', 'visit', 'total'];
 const icKey = k => k === 'prepTop' ? 'prep' : k;
+/* شعار المادة: أيقونة ثلاثية الأبعاد، والإيموجي احتياط */
+const subIcon = () => '<img class="subimg" src="../ibtidai/icons/sub-' + S.key + '.png?v=3d2" alt="" onerror="this.replaceWith(document.createTextNode(\'' + S.icon + '\'))">';
 const ic3d = k => IC3D.includes(icKey(k)) ? '../ibtidai/icons/' + icKey(k) + '.png?v=3d2' : '';
 function flatIcon(key, emoji, i) {
   const src = ic3d(key);
@@ -304,7 +306,7 @@ PAGES.home = () => {
   return top('') + '<div class="hero"><h1>أهلاً ' + esc(user.name) + '، مرحباً بك في<br>' + esc(c.platform) + '</h1><p>' + esc(S.tagline) + (c.school ? ' — ' + esc(c.school) : '') + '</p></div>'
     + '<div class="dcard welcome"><div><div class="prog">ابدئي رحلتك للصف ' + GN[grade] + ' · ' + ar(n) + '/' + ar(4) + ' مكتملة · نقاطك: <b id="ptsNow">' + ar(points()) + '</b> ⭐</div><ul class="steps">'
     + steps.map(s => '<li class="' + (p[s[0]] ? 'done' : '') + '"><span>' + (p[s[0]] ? '✓' : '') + '</span>' + s[1] + '</li>').join('') + '</ul></div>'
-    + '<div class="burst"><svg viewBox="0 0 180 150">' + Array.from({ length: 36 }, (_, i) => { const a = i * 10 * Math.PI / 180, r = i % 2 ? 70 : 52; return '<line x1="90" y1="75" x2="' + (90 + Math.cos(a) * r) + '" y2="' + (75 + Math.sin(a) * r) + '" stroke="rgba(255,255,255,' + (i % 2 ? .5 : .25) + ')" stroke-width="1"/>'; }).join('') + '</svg><div class="logo">' + S.icon + '</div></div></div>'
+    + '<div class="burst"><svg viewBox="0 0 180 150">' + Array.from({ length: 36 }, (_, i) => { const a = i * 10 * Math.PI / 180, r = i % 2 ? 70 : 52; return '<line x1="90" y1="75" x2="' + (90 + Math.cos(a) * r) + '" y2="' + (75 + Math.sin(a) * r) + '" stroke="rgba(255,255,255,' + (i % 2 ? .5 : .25) + ')" stroke-width="1"/>'; }).join('') + '</svg><div class="logo">' + subIcon() + '</div></div></div>'
     + '<div class="grid" style="grid-template-columns:repeat(auto-fit,minmax(260px,1fr));margin-bottom:16px"><div class="dcard tile" data-go="prepTop" style="display:flex;gap:14px;align-items:center"><span class="ic" data-k="prep">📋</span><div><h3>سجل التحضير — ١٩ أسبوعاً</h3><p>تحضير جاهز لكل درس، طباعة PDF وإرسال لإيميل المعلمة</p></div></div>'
     + '<div class="dcard tile" data-go="grades" style="display:flex;gap:14px;align-items:center"><span class="ic" data-k="grades">💯</span><div><h3>درجات الواجبات</h3><p>رصد الدرجات وكشف قابل للطباعة</p></div></div></div>'
     + countersHTML()

@@ -26,7 +26,7 @@ body{overflow:auto;background:linear-gradient(160deg,#1c2340,#3b2a65 55%,#7c3aed
 const GN = ['', 'الأول', 'الثاني', 'الثالث', 'الرابع', 'الخامس', 'السادس'];
 const apps = [['ibt-lughati', '📖 لغتي', [1, 2, 3, 4, 5, 6]], ['ibt-riyadiyat', '🔢 الرياضيات', [1, 2, 3, 4, 5, 6]], ['ibt-oloom', '🔬 العلوم', [1, 2, 3, 4, 5, 6]],
   ['ibt-english', '🔤 اللغة الإنجليزية', [1, 2, 3, 4, 5, 6]], ['ibt-ijtimaiyat', '🌍 الدراسات الاجتماعية', [4, 5, 6]], ['ibt-raqamiya', '💻 المهارات الرقمية', [4, 5, 6]]];
-document.getElementById('g').innerHTML = apps.map(a => '<div class="card"><div class="img" style="background-image:url(../' + a[0] + '/bg.jpg)"></div><div class="b"><h3>' + a[1] + '</h3><div class="gl">'
+document.getElementById('g').innerHTML = apps.map(a => '<div class="card"><div class="img" style="background-image:url(../' + a[0] + '/bg.jpg)"></div><div class="b"><h3><img src="icons/sub-' + a[0].slice(4) + '.png?v=3d2" alt="" style="width:46px;height:46px;vertical-align:middle;margin-left:8px;filter:drop-shadow(0 3px 5px rgba(0,0,0,.3))">' + a[1].replace(/^\S+ /, '') + '</h3><div class="gl">'
   + a[2].map(g => '<a href="../' + a[0] + '-' + g + '/">الصف ' + GN[g] + '</a>').join('') + '</div></div></div>').join('');
 </script>
 </body>
