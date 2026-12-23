@@ -60,6 +60,7 @@ footer{height:34px;background:linear-gradient(90deg,var(--blue),var(--green2));c
     <button data-v="learn">الشرح</button>
     <button data-v="exams">الاختبارات</button>
     <button data-v="card">بطاقة الشكر</button>
+    <button data-v="models" id="navModels" style="display:none">نماذج الاختبارات</button>
     <button data-v="dash">المتابعة</button>
   </nav>
 
@@ -103,6 +104,8 @@ footer{height:34px;background:linear-gradient(90deg,var(--blue),var(--green2));c
     <div class="noprint" style="text-align:center;margin-top:10px"><button class="btn" onclick="savePng()">حفظ كصورة</button> <button class="btn alt" onclick="window.print()">طباعة</button></div>
     <p class="sup noprint" style="color:#9ab">البصمة رمزية فقط ولا يتم جمع أي بيانات حيوية.</p>
   </section>
+  <section class="view" id="models"><h1 id="mTitle"></h1><p class="sub">اضغطي على أي صفحة لفتحها بحجم كامل وتكبيرها</p>
+    <div class="card"><label>اذهبي إلى صفحة</label><input id="mgo" type="number" min="1" placeholder="رقم الصفحة"></div><div id="mlist"></div></section>
   <section class="view" id="dash"><h1>لوحة المتابعة</h1><div id="dBody">جارٍ التحميل…</div></section>
 </main>
 <div id="gate"><div class="card"><h2>تسجيل الدخول</h2><input id="gName" placeholder="اسم الطالبة"><input id="gCls" placeholder="الصف / الفصل"><button class="btn" onclick="doLogin()">دخول</button></div></div>
@@ -114,10 +117,11 @@ footer{height:34px;background:linear-gradient(90deg,var(--blue),var(--green2));c
 /* ===== الإعدادات: عدّل هذا القسم فقط لكل نسخة ===== */
 const CONFIG={
   title:"منصة الاختبارات المركزية",
-  subject:"العلوم - الصف الثالث المتوسط", teacher:"المعلمة نورة القحطاني", school:"المتوسطة 167", principal:"ريم البيشي",
+  subject:"علوم - الصف الأول الابتدائي", teacher:"", school:"", principal:"",
+  models:null, // مثال: {title:"...",dir:"models",count:54}
   subtitle:"اشرح، اختبر نفسك، واحصل على بطاقة شكرك",
   channelUrl:"https://www.youtube.com/channel/UCHIkM4ydgb6QjUnEPduweRw",   // ← ضع رابط القناة
-  id:"noura-alqahtani",
+  id:"n01-p1-science",
   dbUrl:"",   // رابط Firebase Realtime Database. فارغ = وضع تجريبي محلي
   footer:"",
   lessons:[ // ضع videoId (الجزء بعد v= في رابط الفيديو) لكل حلقة
@@ -201,6 +205,9 @@ function markDone(k){const d=getDone();d[k]=1;localStorage.setItem('done_'+CONFI
 function paintDone(){const d=getDone();CONFIG.lessons.forEach((l,k)=>{const e=$('#st'+k);if(e&&d[k])e.textContent='✓ شاهدتِ الحلقة كاملة'})}
 paintDone();
 $('#sExam').innerHTML=CONFIG.exams.map(e=>`<option value="${e.id}">${e.title}</option>`).join('');
+if(CONFIG.models){$('#navModels').style.display='';$('#mTitle').textContent=CONFIG.models.title;
+ $('#mlist').innerHTML=Array.from({length:CONFIG.models.count},(_,i)=>{const n=i+1,s=CONFIG.models.dir+'/p-'+String(n).padStart(2,'0')+'.jpg';return `<figure id="mp${n}" style="margin:12px 0"><div class="sub" style="margin:0 0 4px">صفحة ${n} من ${CONFIG.models.count}</div><a href="${s}" target="_blank"><img loading="lazy" src="${s}" alt="صفحة ${n}" style="width:100%;border:1px solid #cfe8dd;border-radius:10px"></a></figure>`}).join('');
+ $('#mgo').onchange=e=>{const el=$('#mp'+e.target.value);if(el)el.scrollIntoView({behavior:'smooth'})}}
 function go(v){if(v==='dash')dash();document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id===v));document.querySelectorAll('nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));scrollTo(0,0)}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>go(b.dataset.v));
 let ex,i,ans,stu;
