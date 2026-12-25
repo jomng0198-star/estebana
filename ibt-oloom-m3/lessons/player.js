@@ -97,7 +97,9 @@ $('#bPlay').onclick = () => { started = true; ac(); speak(cur); };
 $('#bAuto').onclick = e => { auto = !auto; e.currentTarget.classList.toggle('on', auto); };
 $('#bCap').onclick = e => { capOn = !capOn; e.currentTarget.classList.toggle('on', capOn); $('#cap').classList.toggle('off', !capOn); };
 $('#bFull').onclick = () => { const d = document.documentElement; if (!document.fullscreenElement) (d.requestFullscreen || d.webkitRequestFullscreen || (() => { })).call(d); else document.exitFullscreen(); };
-function back() { if (audio) audio.pause(); location.href = '../'; }
+const EMB = /[?&]embed=1/.test(location.search) || (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+function back() { if (audio) audio.pause(); if (EMB) { try { window.parent.postMessage({ closeInner: 1 }, location.origin); } catch (e) { } return; } location.href = '../'; }
+if (EMB) document.addEventListener('click', e => { const a = e.target.closest && e.target.closest('a.lab3d'); if (!a) return; e.preventDefault(); if (audio) audio.pause(); try { window.parent.postMessage({ openLab: L.id }, location.origin); } catch (er) { } });
 $('#bBack').onclick = back;
 addEventListener('keydown', e => { if (e.key === 'ArrowLeft' || e.key === ' ') $('#bNext').click(); if (e.key === 'ArrowRight') go(cur - 1); });
 let tx = null; view.addEventListener('touchstart', e => { if (e.target.tagName !== 'CANVAS') tx = e.touches[0].clientX; }, { passive: true });

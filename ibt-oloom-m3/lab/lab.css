@@ -67,3 +67,5 @@ footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 22px}
 .labs a b{font-size:19px}
 .labs a span{color:var(--soft);font-size:15px}
 .labs .u{grid-column:1/-1;margin:8px 4px 0;color:var(--pur);font-size:20px}
+
+.emb footer{display:none}.emb header h1{font-size:clamp(20px,4vw,30px);padding:4px 20px}.emb header p{font-size:14px;margin-top:4px}.emb .top{padding-top:8px}.emb main{padding-top:6px}

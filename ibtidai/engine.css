@@ -452,3 +452,10 @@ button,.nav,a{touch-action:manipulation}
 .logo .subimg{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
 
 .labtag{text-decoration:none;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb)!important;font-weight:800}
+
+.inner-top{gap:10px;flex-wrap:wrap;align-items:center}.inner-top h2{flex:1;min-width:160px;margin:0}
+.inframe{position:relative;border-radius:20px;overflow:hidden;background:#ece7ff;box-shadow:0 10px 30px rgba(0,0,0,.25);border:2px solid rgba(255,255,255,.6)}
+.inframe iframe{display:block;width:100%;height:calc(100vh - 200px);min-height:520px;border:0;background:#ece7ff}
+@media (max-width:700px){.inframe iframe{height:calc(100vh - 280px);min-height:460px}.inner-top h2{font-size:17px}}
+.labtag{cursor:pointer}
+@media (max-width:700px){.inner-top .tag{display:none}.inner-top{gap:6px}}

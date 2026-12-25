@@ -25,6 +25,7 @@ const ar = n => String(n).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
 let user = ls.get('user', null);
 let grade = ls.get('grade', GRADES[0]); if (!S.grades[grade]) grade = GRADES[0];
 let page = 'home';
+const INNER = { lessons: null, lab: null }; /* عارض داخل المنصة */
 let remote = null; // {rows, content}
 const gasUrl = () => (ls.get('gas', '') || A.gasUrl || '').trim();
 
@@ -240,8 +241,9 @@ function buildNav() {
   $('#brandName').textContent = cfg().platform; $('#brandLogo').innerHTML = subIcon(); rights();
 }
 const TEACHER_PAGES = ['prep', 'register', 'grades', 'teacher'];
-function go(p) {
+function go(p, keep) {
   if (p === 'prepTop') p = 'prep';
+  if (!keep && INNER[p] !== undefined) INNER[p] = null;
   if (p === 'game') { openGame(); return; }
   if (TEACHER_PAGES.includes(p) && user.role !== 'teacher') {
     const m = modal('<div style="text-align:center"><div style="font-size:54px">🔒</div><h3>هذا القسم خاص بالمعلمة</h3><p class="small">' + ({ prep: 'سجل التحضير ١٩ أسبوعاً — طباعة وإرسال للإيميل', grades: 'رصد درجات الواجبات', teacher: 'إعدادات المنصة' })[p] + '</p><br><input class="fld" id="tc" type="password" placeholder="رمز المعلمة" style="max-width:260px;text-align:center"><br><button class="btn y" id="tcGo">دخول المعلمة</button></div>');
@@ -780,17 +782,35 @@ AFTER.register = () => {
      slides: [{ h: 'عنوان', t: 'نص', img: 'l5/s2/..jpg', au: 'l5/s2/..mp3' } | { q: 'سؤال', o: ['أ','ب','ج'], a: 0, img, au }] }] */
 const lessons2 = () => (G().lessons2 || []).slice().sort((a, b) => (a.weeks ? a.weeks[0] : a.week) - (b.weeks ? b.weeks[0] : b.week));
 const artUrl = p => !p ? '' : (/^(https?:|\.\.\/|\/)/.test(p) ? p : '../ibtidai/art/' + p);
+/* عارض داخل المنصة: يفتح عرض الدرس أو التجربة داخل الصفحة نفسها */
+const embedUrl = u => u + (u.includes('?') ? '&' : '?') + 'embed=1';
+function innerView(title, src, backTxt, extra) {
+  return '<div class="top inner-top"><button class="btn g sm" id="inBack">→ ' + backTxt + '</button><h2>' + title + '</h2>' + (extra || '') + '<button class="btn g sm" id="inFull" title="ملء الشاشة">⛶</button></div>'
+    + '<div class="inframe"><iframe id="inF" src="' + embedUrl(src) + '" allow="autoplay; fullscreen" allowfullscreen title="' + esc(title.replace(/<[^>]+>/g, '')) + '"></iframe></div>';
+}
+function bindInner(key) {
+  const b = document.getElementById('inBack'); if (!b) return false;
+  b.onclick = () => { INNER[key] = null; render(); };
+  document.getElementById('inFull').onclick = () => { const f = document.getElementById('inF'); (f.requestFullscreen || f.webkitRequestFullscreen || (() => { })).call(f); };
+  document.querySelectorAll('[data-inlab]').forEach(x => x.onclick = () => { const i = +x.dataset.inlab; INNER.lessons = null; INNER.lab = i; go('lab', true); });
+  return true;
+}
 PAGES.lessons = () => {
   const L = lessons2(), cw = currentWeek(2);
+  if (INNER.lessons != null && L[INNER.lessons]) { const l = L[INNER.lessons], i = INNER.lessons; return innerView('🖥️ ' + esc(l.title), l.url, 'كل الدروس', l.lab ? '<button class="btn sm" data-inlab="' + i + '">🔬 تجربة 3D</button>' : ''); }
   const head = top('🖥️ عروض الدروس التفاعلية — الفصل الدراسي الثاني');
   if (!L.length) return head + '<div class="dcard" style="text-align:center;padding:40px"><div style="font-size:60px">🖥️</div><h3>عروض الفصل الدراسي الثاني قيد الإعداد</h3><p class="small">لكل درس عرض تفاعلي بالصوت والصورة، مع اسم الدرس والتاريخ والأسبوع.</p></div>';
   const wk = l => l.weeks ? l.weeks.map(ar).join(' – ') : ar(l.week), w0 = l => (l.weeks ? l.weeks[0] : l.week) - 1, isNow = l => (l.weeks || [l.week]).some(w => w - 1 === cw);
   return head + '<div class="grid big">' + L.map((l, i) => '<div class="gcard tile lcard' + (isNow(l) ? ' now' : '') + '" data-ls="' + i + '">'
     + ((l.img || (l.slides && l.slides[0] && l.slides[0].img)) ? '<div class="stthumb" style="background-image:url(\'' + (l.img || artUrl(l.slides[0].img)) + '\')"><b>🖥️</b></div>' : '<span class="ic">🖥️</span>')
     + '<div class="lmeta"><span>الأسبوع ' + wk(l) + '</span><span>' + (weekDate(2, w0(l)) || '') + '</span></div>'
-    + '<h3>' + esc(l.title) + '</h3><p>' + esc(l.unit || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(l.n || (l.slides || []).length) + ' شريحة</span><span class="tag">🔊 بالصوت</span>' + (l.sims ? '<span class="tag">🧪 محاكاة</span>' : '') + (l.lab ? '<a class="tag labtag" href="' + l.lab + '" onclick="event.stopPropagation()">🔬 تجربة 3D</a>' : '') + (isNow(l) ? '<span class="tag" style="background:#ffd84d;color:#222">📍 هذا الأسبوع</span>' : '') + '</div></div>').join('') + '</div>';
+    + '<h3>' + esc(l.title) + '</h3><p>' + esc(l.unit || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(l.n || (l.slides || []).length) + ' شريحة</span><span class="tag">🔊 بالصوت</span>' + (l.sims ? '<span class="tag">🧪 محاكاة</span>' : '') + (l.lab ? '<span class="tag labtag" data-lab="' + i + '">🔬 تجربة 3D</span>' : '') + (isNow(l) ? '<span class="tag" style="background:#ffd84d;color:#222">📍 هذا الأسبوع</span>' : '') + '</div></div>').join('') + '</div>';
 };
-AFTER.lessons = () => document.querySelectorAll('[data-ls]').forEach(t => t.onclick = () => { const l = lessons2()[+t.dataset.ls]; if (l.url) location.href = l.url; else playLesson(l); });
+AFTER.lessons = () => {
+  if (bindInner('lessons')) return;
+  document.querySelectorAll('[data-ls]').forEach(t => t.onclick = () => { const i = +t.dataset.ls, l = lessons2()[i]; if (l.url) { INNER.lessons = i; render(); $('#main').scrollTop = 0; } else playLesson(l); });
+  document.querySelectorAll('[data-lab]').forEach(t => t.onclick = e => { e.stopPropagation(); INNER.lab = +t.dataset.lab; go('lab', true); });
+};
 function playLesson(l) {
   let i = 0, au = null, auto = true;
   const m = modal('<div class="lhdr"><div><small>الدرس</small><b>' + esc(l.title) + '</b></div><div><small>الأسبوع</small><b>' + ar(l.week) + '</b></div><div><small>التاريخ</small><b>' + (weekDate(2, l.week - 1) || '—') + '</b></div></div>'
@@ -819,8 +839,19 @@ function playLesson(l) {
 }
 
 /* المختبر ثلاثي الأبعاد (يُفعَّل بـ APP.lab) */
-PAGES.lab = () => top('🔬 المختبر ثلاثي الأبعاد') + '<div class="dcard" style="text-align:center;padding:22px"><div style="font-size:64px">🔬</div><h2 style="margin:6px 0">مختبر العلوم ثلاثي الأبعاد</h2><p>لكل درس تجربة عملية بأدوات حقيقية: اسحبي الأداة أو اضغطي عليها، واتبعي الخطوات، واسمعي أصوات التفاعل، ثم أجيبي عن أسئلة «ماذا تعلّمنا؟».</p><a class="btn" href="' + A.lab + '" style="display:inline-block;font-size:20px;padding:14px 34px;margin-top:6px">▶ ادخلي المختبر</a></div>'
-  + '<div class="grid big" style="margin-top:12px">' + lessons2().filter(l => l.lab).map(l => '<a class="gcard tile lcard" href="' + l.lab + '" style="text-decoration:none;color:inherit">' + (l.img ? '<div class="stthumb" style="background-image:url(\'' + l.img + '\')"><b>🔬</b></div>' : '') + '<div class="lmeta"><span>الأسبوع ' + (l.weeks || [l.week]).map(ar).join(' – ') + '</span></div><h3>' + esc(l.labt || l.title) + '</h3><p>' + esc(l.title) + '</p></a>').join('') + '</div>';
+PAGES.lab = () => {
+  const L = lessons2();
+  if (INNER.lab != null && L[INNER.lab] && L[INNER.lab].lab) { const l = L[INNER.lab]; return innerView('🔬 ' + esc(l.labt || l.title), l.lab, 'كل التجارب', '<span class="tag">درس: ' + esc(l.title) + '</span>'); }
+  return top('🔬 المختبر ثلاثي الأبعاد') + '<div class="dcard" style="padding:16px 20px"><b>🔬 مختبر العلوم ثلاثي الأبعاد</b><p class="small" style="margin:6px 0 0">لكل درس تجربة عملية بأدوات حقيقية: اسحبي الأداة أو اضغطي عليها، واتبعي الخطوات، واسمعي أصوات التفاعل، ثم أجيبي عن أسئلة «ماذا تعلّمنا؟». اختاري التجربة:</p></div>'
+    + '<div class="grid big" style="margin-top:12px">' + L.map((l, i) => l.lab ? '<div class="gcard tile lcard" data-lb="' + i + '">' + (l.img ? '<div class="stthumb" style="background-image:url(\'' + l.img + '\')"><b>🔬</b></div>' : '') + '<div class="lmeta"><span>الأسبوع ' + (l.weeks || [l.week]).map(ar).join(' – ') + '</span></div><h3>' + esc(l.labt || l.title) + '</h3><p>' + esc(l.title) + '</p></div>' : '').join('') + '</div>';
+};
+window.addEventListener('message', e => {
+  if (e.origin !== location.origin || !e.data) return; const d = e.data, L = lessons2();
+  if (d.openLab) { const i = L.findIndex(l => l.id === d.openLab); if (i >= 0) { INNER.lessons = null; INNER.lab = i; go('lab', true); } }
+  if (d.openLesson) { const i = L.findIndex(l => l.id === d.openLesson); if (i >= 0) { INNER.lab = null; INNER.lessons = i; go('lessons', true); } }
+  if (d.closeInner && INNER[page] !== undefined) { INNER[page] = null; render(); }
+});
+AFTER.lab = () => { if (bindInner('lab')) return; document.querySelectorAll('[data-lb]').forEach(t => t.onclick = () => { INNER.lab = +t.dataset.lb; render(); $('#main').scrollTop = 0; }); };
 /* لعبة «معركة القواعد 3D» (تُفعَّل بـ APP.fps) */
 PAGES.fps = () => top('🎯 معركة القواعد 3D') + '<div class="dcard" style="text-align:center;padding:26px"><img src="' + ic3d('fps') + '" alt="" style="width:120px;height:120px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))"><h2 style="margin:8px 0">معركة القواعد 3D</h2><p>لعبة تصويب تعليمية بمنظور الشخص الأول: طهّري القاعدة من الطائرات الآلية، واختاري صندوق الإمداد الذي يحمل الإجابة الصحيحة لتفتحي أسلحة جديدة ودرعاً.</p><p class="small">🔫 بندقية هجومية · 💥 خرطوش · 🔭 قنّاصة · ⚙️ رشاش خفيف — تعمل على الحاسوب والجوال والآيباد</p><a class="btn" href="' + A.fps + '" style="display:inline-block;font-size:20px;padding:14px 34px;margin-top:8px">▶ ابدئي المعركة</a><p class="small" style="margin-top:14px">تصميم وإعداد المعلمة ' + esc(A.teacher || '') + ' — منصة الداعم التعليمي</p></div>';
 

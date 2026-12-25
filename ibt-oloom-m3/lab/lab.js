@@ -73,6 +73,8 @@ const SND = (() => {
 })();
 
 /* ================= الواجهة ================= */
+const EMB = /[?&]embed=1/.test(location.search) || (function () { try { return window.self !== window.top; } catch (e) { return true; } })();
+const toApp = m => { try { window.parent.postMessage(m, location.origin); } catch (e) { } };
 function shell(cfg) {
   const back = cfg.lesson ? '<a href="../lessons/' + cfg.lesson + '.html">↩ عرض الدرس</a>' : '';
   document.body.innerHTML =
@@ -86,6 +88,7 @@ function shell(cfg) {
     + '</aside></main>'
     + '<footer>تصميم وإعداد المعلمة نوره القحطاني — منصة الداعم التعليمي</footer>';
   document.title = cfg.title + ' — مختبر العلوم · الثالث المتوسط';
+  if (EMB) { document.body.classList.add('emb'); const g = document.querySelector('.top .g'); g.innerHTML = cfg.lesson ? '<button type="button" id="toLesson">🖥️ عرض الدرس</button>' : ''; const tl = document.getElementById('toLesson'); if (tl) tl.onclick = () => toApp({ openLesson: cfg.lesson }); }
   $('#mute').onclick = () => { const m = SND.toggle(); $('#mute').textContent = m ? '🔇' : '🔊'; };
 }
 
