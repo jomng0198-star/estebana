@@ -231,9 +231,9 @@ function flushQueue() { const url = gasUrl(); if (!url) return; const q = ls.get
 const NAV = () => [
   ['home', '🏠', 'الرئيسية'], ['plan', '🗓️', 'الخطة الأسبوعية'], ['prepTop', '📋', 'سجل التحضير'], ['register', '📊', 'سجل المتابعة والدرجات'], ['stories', '🎬', 'شروحات قصصية'], ['lessons', '🖥️', 'عروض الدروس'], ['voice', '🎙️', 'التسجيل الصوتي'],
   ['special', S.special.icon, S.special.title], ['sheets', '📝', 'أوراق عمل تفاعلية'], ['exercises', '🧩', 'تمارين تفاعلية'],
-  ['quiz', '❓', 'أسئلة'], ['homework', '📤', 'حل الواجبات'], ['files', '📁', 'الملفات'], ['game', '🎮', 'لعبة ثلاثية الأبعاد'], ['fps', '🎯', 'معركة القواعد 3D'],
+  ['quiz', '❓', 'أسئلة'], ['homework', '📤', 'حل الواجبات'], ['files', '📁', 'الملفات'], ['game', '🎮', 'لعبة ثلاثية الأبعاد'], ['fps', '🎯', 'معركة القواعد 3D'], ['lab', '🔬', 'المختبر 3D'],
   ['cert', '🏅', 'الشهادة'], ['stats', '📊', 'الإحصائيات وقياس الأثر']
-].concat([['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']]).filter(n => !(n[0] === 'special' && LOCK && S.special.grades && !S.special.grades.includes(LOCK))).filter(n => n[0] !== 'lessons' || (S.grades[grade] && S.grades[grade].lessons2)).filter(n => n[0] !== 'fps' || A.fps);
+].concat([['grades', '💯', 'درجات الواجبات'], ['teacher', '🛠️', 'لوحة المعلمة']]).filter(n => !(n[0] === 'special' && LOCK && S.special.grades && !S.special.grades.includes(LOCK))).filter(n => n[0] !== 'lessons' || (S.grades[grade] && S.grades[grade].lessons2)).filter(n => n[0] !== 'fps' || A.fps).filter(n => n[0] !== 'lab' || A.lab);
 function buildNav() {
   $('#navs').innerHTML = NAV().map(n => '<button class="nav" data-p="' + n[0] + '"><i>' + (ic3d(n[0]) ? '<img class="nimg" src="' + ic3d(n[0]) + '" alt="">' : n[1]) + '</i><span class="t">' + n[2] + '</span></button>').join('');
   document.querySelectorAll('#navs .nav').forEach(b => b.onclick = () => go(b.dataset.p));
@@ -312,7 +312,7 @@ PAGES.home = () => {
     + countersHTML()
     + '<div class="sec-title">✨ أقسام المنصة</div><div class="grid">' + tiles.map(t => '<div class="gcard tile" data-go="' + t[0] + '"><span class="ic" data-k="' + t[0] + '">' + t[1] + '</span><h3>' + t[2] + '</h3><p>' + (DESC[t[0]] || '') + '</p></div>').join('') + '</div>';
 };
-const DESC = { fps: 'لعبة تصويب تعليمية ثلاثية الأبعاد بأسئلة المادة', lessons: 'عرض تفاعلي لكل درس بالصوت والصورة', register: 'حضور وغياب ومشاركة ومهام واختبارات ومجموع — مثل الإكسل', voice: 'سجّلي قراءتك واستمعي لها وأرسليها للمعلمة', plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصور والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
+const DESC = { fps: 'لعبة تصويب تعليمية ثلاثية الأبعاد بأسئلة المادة', lab: 'تجارب عملية ثلاثية الأبعاد لكل درس بأدوات حقيقية', lessons: 'عرض تفاعلي لكل درس بالصوت والصورة', register: 'حضور وغياب ومشاركة ومهام واختبارات ومجموع — مثل الإكسل', voice: 'سجّلي قراءتك واستمعي لها وأرسليها للمعلمة', plan: 'توزيع الدروس أسبوعاً بأسبوع', stories: 'شروحات قصيرة جداً بالصور والحركة', special: '', sheets: 'أكملي وصلي وصنّفي', exercises: 'رتّبي واستمعي واختاري', quiz: 'اختبري نفسك واجمعي النقاط',
   homework: 'حلّي الواجب وأرسلي PDF للمعلمة', files: 'ملفات وأوراق جاهزة للطباعة', game: 'مستويات ممتعة بالنقاط', cert: 'شهادتك باسمك', stats: 'أعداد الدخول وقياس الأثر' };
 AFTER.home = () => { DESC.special = S.special.desc; document.querySelectorAll('[data-go]').forEach(t => t.onclick = () => go(t.dataset.go)); countUp(); };
 
@@ -788,7 +788,7 @@ PAGES.lessons = () => {
   return head + '<div class="grid big">' + L.map((l, i) => '<div class="gcard tile lcard' + (isNow(l) ? ' now' : '') + '" data-ls="' + i + '">'
     + ((l.img || (l.slides && l.slides[0] && l.slides[0].img)) ? '<div class="stthumb" style="background-image:url(\'' + (l.img || artUrl(l.slides[0].img)) + '\')"><b>🖥️</b></div>' : '<span class="ic">🖥️</span>')
     + '<div class="lmeta"><span>الأسبوع ' + wk(l) + '</span><span>' + (weekDate(2, w0(l)) || '') + '</span></div>'
-    + '<h3>' + esc(l.title) + '</h3><p>' + esc(l.unit || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(l.n || (l.slides || []).length) + ' شريحة</span><span class="tag">🔊 بالصوت</span>' + (l.sims ? '<span class="tag">🧪 محاكاة</span>' : '') + (isNow(l) ? '<span class="tag" style="background:#ffd84d;color:#222">📍 هذا الأسبوع</span>' : '') + '</div></div>').join('') + '</div>';
+    + '<h3>' + esc(l.title) + '</h3><p>' + esc(l.unit || '') + '</p><div class="tags"><span class="tag">▶ ' + ar(l.n || (l.slides || []).length) + ' شريحة</span><span class="tag">🔊 بالصوت</span>' + (l.sims ? '<span class="tag">🧪 محاكاة</span>' : '') + (l.lab ? '<a class="tag labtag" href="' + l.lab + '" onclick="event.stopPropagation()">🔬 تجربة 3D</a>' : '') + (isNow(l) ? '<span class="tag" style="background:#ffd84d;color:#222">📍 هذا الأسبوع</span>' : '') + '</div></div>').join('') + '</div>';
 };
 AFTER.lessons = () => document.querySelectorAll('[data-ls]').forEach(t => t.onclick = () => { const l = lessons2()[+t.dataset.ls]; if (l.url) location.href = l.url; else playLesson(l); });
 function playLesson(l) {
@@ -818,6 +818,9 @@ function playLesson(l) {
   show();
 }
 
+/* المختبر ثلاثي الأبعاد (يُفعَّل بـ APP.lab) */
+PAGES.lab = () => top('🔬 المختبر ثلاثي الأبعاد') + '<div class="dcard" style="text-align:center;padding:22px"><div style="font-size:64px">🔬</div><h2 style="margin:6px 0">مختبر العلوم ثلاثي الأبعاد</h2><p>لكل درس تجربة عملية بأدوات حقيقية: اسحبي الأداة أو اضغطي عليها، واتبعي الخطوات، واسمعي أصوات التفاعل، ثم أجيبي عن أسئلة «ماذا تعلّمنا؟».</p><a class="btn" href="' + A.lab + '" style="display:inline-block;font-size:20px;padding:14px 34px;margin-top:6px">▶ ادخلي المختبر</a></div>'
+  + '<div class="grid big" style="margin-top:12px">' + lessons2().filter(l => l.lab).map(l => '<a class="gcard tile lcard" href="' + l.lab + '" style="text-decoration:none;color:inherit">' + (l.img ? '<div class="stthumb" style="background-image:url(\'' + l.img + '\')"><b>🔬</b></div>' : '') + '<div class="lmeta"><span>الأسبوع ' + (l.weeks || [l.week]).map(ar).join(' – ') + '</span></div><h3>' + esc(l.labt || l.title) + '</h3><p>' + esc(l.title) + '</p></a>').join('') + '</div>';
 /* لعبة «معركة القواعد 3D» (تُفعَّل بـ APP.fps) */
 PAGES.fps = () => top('🎯 معركة القواعد 3D') + '<div class="dcard" style="text-align:center;padding:26px"><img src="' + ic3d('fps') + '" alt="" style="width:120px;height:120px;filter:drop-shadow(0 8px 16px rgba(0,0,0,.4))"><h2 style="margin:8px 0">معركة القواعد 3D</h2><p>لعبة تصويب تعليمية بمنظور الشخص الأول: طهّري القاعدة من الطائرات الآلية، واختاري صندوق الإمداد الذي يحمل الإجابة الصحيحة لتفتحي أسلحة جديدة ودرعاً.</p><p class="small">🔫 بندقية هجومية · 💥 خرطوش · 🔭 قنّاصة · ⚙️ رشاش خفيف — تعمل على الحاسوب والجوال والآيباد</p><a class="btn" href="' + A.fps + '" style="display:inline-block;font-size:20px;padding:14px 34px;margin-top:8px">▶ ابدئي المعركة</a><p class="small" style="margin-top:14px">تصميم وإعداد المعلمة ' + esc(A.teacher || '') + ' — منصة الداعم التعليمي</p></div>';
 

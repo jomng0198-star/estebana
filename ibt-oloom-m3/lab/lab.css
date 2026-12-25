@@ -1,0 +1,69 @@
+:root{--ink:#241a4a;--soft:#6a6290;--pur:#6c4cf5;--pur2:#ece7ff;--ok:#e2f7ec;--bad:#ffe6e6;--card:rgba(255,255,255,.82)}
+*{box-sizing:border-box;min-width:0}
+html{-webkit-text-size-adjust:100%}
+body{margin:0;color:var(--ink);font:17px/1.55 "Baloo Bhaijaan 2",Tahoma,sans-serif;background:linear-gradient(160deg,#f3f0ff,#e4ddff 55%,#d9ecff);min-height:100vh;overflow-x:clip;padding-bottom:env(safe-area-inset-bottom)}
+button,select,input{font:inherit}
+button{font-weight:700;border:0;border-radius:16px;min-height:44px;padding:8px 16px;cursor:pointer;background:var(--pur2);color:var(--ink);-webkit-tap-highlight-color:transparent}
+button:focus-visible,a:focus-visible{outline:3px solid #ffc531;outline-offset:2px}
+.pri{background:var(--pur);color:#fff}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+
+.top{display:flex;justify-content:space-between;align-items:center;gap:8px;max-width:1240px;margin:0 auto;padding:10px 16px 0}
+.top a,.top button{display:inline-flex;align-items:center;gap:6px;text-decoration:none;color:var(--pur);background:var(--card);border:2px solid #fff;border-radius:999px;padding:6px 14px;min-height:40px;font-weight:800;font-size:15px;box-shadow:0 4px 14px rgba(108,76,245,.12)}
+.top .g{display:flex;gap:8px;flex-wrap:wrap}
+header{padding:6px 16px 6px;text-align:center}
+header h1{display:inline-block;margin:0;font-size:clamp(26px,5vw,42px);line-height:1.15;background:var(--card);border:2px solid #fff;border-radius:999px;padding:8px 28px;box-shadow:0 10px 30px rgba(108,76,245,.18);color:var(--pur)}
+header p{margin:8px 0 0;color:var(--soft)}
+main{max-width:1240px;margin:0 auto;padding:10px 16px 24px;display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:16px;align-items:start}
+@media(max-width:900px){main{grid-template-columns:1fr}}
+#stage{position:relative;border-radius:28px;overflow:hidden;background:radial-gradient(ellipse at 50% 30%,#fff,#ebe6ff 60%,#d8d0ff);box-shadow:0 20px 50px rgba(60,40,160,.18);border:3px solid #fff}
+#stage canvas{display:block;width:100%;touch-action:none}
+#tip{position:absolute;top:12px;right:12px;left:12px;text-align:center;pointer-events:none}
+#tip span{display:inline-block;background:var(--card);backdrop-filter:blur(6px);-webkit-backdrop-filter:blur(6px);border-radius:999px;padding:6px 18px;font-weight:700;box-shadow:0 6px 18px rgba(0,0,0,.08)}
+#gauge{position:absolute;bottom:12px;left:12px;display:flex;flex-direction:column;gap:6px;pointer-events:none}
+#gauge div{background:rgba(20,14,50,.78);color:#fff;border-radius:14px;padding:4px 12px;font-weight:800;font-size:15px;box-shadow:0 6px 18px rgba(0,0,0,.15);direction:rtl}
+#gauge div b{color:#7dffb0;font-variant-numeric:tabular-nums}
+#load{position:absolute;inset:0;display:grid;place-items:center;font-weight:800;color:var(--pur);text-align:center;padding:20px}
+#tools{display:flex;gap:8px;flex-wrap:wrap;justify-content:center;margin-top:10px}
+#tools button{background:var(--card);border:2px solid #fff;box-shadow:0 4px 0 #d6cdfa}
+#tools button.now{background:var(--pur);color:#fff;box-shadow:0 4px 0 #4a2fc0;animation:pulse 1.6s infinite}
+#tools button.did{opacity:.55}
+@keyframes pulse{50%{transform:translateY(-2px);box-shadow:0 6px 0 #4a2fc0,0 0 0 6px rgba(108,76,245,.18)}}
+aside{display:flex;flex-direction:column;gap:12px}
+.card{background:var(--card);border:2px solid #fff;border-radius:24px;padding:16px;box-shadow:0 10px 30px rgba(108,76,245,.12)}
+.card h2{margin:0 0 8px;font-size:21px}
+ol{margin:0;padding:0;list-style:none;display:grid;gap:8px}
+ol li{display:flex;gap:10px;align-items:center;padding:8px 10px;border-radius:14px;background:#fff;color:var(--soft);font-weight:700}
+ol li b{flex:none;width:30px;height:30px;border-radius:50%;display:grid;place-items:center;background:var(--pur2);color:var(--pur)}
+ol li.now{color:var(--ink);outline:2px solid var(--pur)}
+ol li.done{color:#167a48}ol li.done b{background:#1fa968;color:#fff}
+#msg{border-radius:16px;padding:10px 14px;font-weight:700;background:var(--pur2);transition:background .3s}
+#msg.ok{background:var(--ok)}#msg.bad{background:var(--bad)}
+.row{display:flex;gap:8px;flex-wrap:wrap;margin-top:10px}
+.row button{flex:1}
+#ctl label{display:block;font-weight:700;margin:8px 0 2px}
+#ctl label span{float:left;color:var(--pur);font-variant-numeric:tabular-nums}
+#ctl input[type=range]{width:100%;accent-color:var(--pur);height:30px}
+#ctl .seg{display:flex;gap:6px;flex-wrap:wrap}#ctl .seg button{flex:1;min-height:40px;padding:4px 10px;background:#fff;border:2px solid #ebe6ff}
+#ctl .seg button.on{background:var(--pur);color:#fff;border-color:var(--pur)}
+#res{display:grid;gap:6px}
+#res div{display:flex;justify-content:space-between;gap:8px;background:#fff;border-radius:12px;padding:6px 12px;font-weight:700}
+#res div b{color:var(--pur);font-variant-numeric:tabular-nums}
+.q p{margin:10px 0 6px;font-weight:800}
+.q button{display:block;width:100%;text-align:start;margin-bottom:6px;background:#fff;border:2px solid #ebe6ff}
+.q button.r{background:var(--ok);border-color:#1fa968}.q button.w{background:var(--bad);border-color:#ff7a7a}
+.fb{font-size:15px;color:var(--soft)}
+.sci-t{background:linear-gradient(135deg,#fff7d6,#ffe9f3);border-radius:16px;padding:10px 14px;font-weight:700;margin-bottom:6px}
+.hide{display:none!important}
+footer{text-align:center;color:var(--soft);font-size:14px;padding:0 16px 22px}
+@media(max-width:560px){body{font-size:16px}header p{font-size:14px}.card{padding:12px;border-radius:20px}#stage{border-radius:20px}main{padding:8px 10px 20px;gap:12px}#tools button{padding:6px 12px;min-height:42px;font-size:15px}#gauge{bottom:8px;left:8px;gap:4px}#gauge div{font-size:12.5px;padding:2px 9px}#tip span{font-size:14px;padding:4px 12px}.top{padding:8px 10px 0}.top a,.top button{padding:4px 10px;font-size:14px}}
+
+/* فهرس المختبر */
+.labs{max-width:1240px;margin:0 auto;padding:10px 16px 30px;display:grid;grid-template-columns:repeat(auto-fill,minmax(250px,1fr));gap:14px}
+.labs a{display:flex;flex-direction:column;gap:4px;text-decoration:none;color:var(--ink);background:var(--card);border:2px solid #fff;border-radius:22px;padding:14px 16px;box-shadow:0 10px 26px rgba(108,76,245,.12);transition:transform .2s}
+.labs a:hover{transform:translateY(-3px)}
+.labs a i{font-style:normal;font-size:34px}
+.labs a small{color:var(--soft);font-weight:700}
+.labs a b{font-size:19px}
+.labs a span{color:var(--soft);font-size:15px}
+.labs .u{grid-column:1/-1;margin:8px 4px 0;color:var(--pur);font-size:20px}

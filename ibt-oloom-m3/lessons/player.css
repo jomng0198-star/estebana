@@ -108,3 +108,6 @@ html,body{margin:0;height:100%;overflow:hidden;font-family:Cairo,Tahoma,sans-ser
   .ctrl input[type=range]{width:84px}
   .ctrl button{padding:6px 9px;font-size:12px}
 }
+
+.lab3d{display:inline-block;margin-inline-start:6px;padding:3px 12px;border-radius:999px;background:linear-gradient(135deg,#7c3aed,#2563eb);color:#fff!important;font-weight:800;font-size:.85em;text-decoration:none;white-space:nowrap}
+.lab3d.big{display:block;width:max-content;max-width:100%;margin:12px auto 4px;padding:10px 22px;font-size:1.05em}

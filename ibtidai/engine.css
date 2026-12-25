@@ -450,3 +450,5 @@ button,.nav,a{touch-action:manipulation}
 }
 @media (max-width:380px){.grid,.grid.big{grid-template-columns:1fr!important}}
 .logo .subimg{width:88%;height:88%;object-fit:contain;filter:drop-shadow(0 3px 5px rgba(0,0,0,.25))}
+
+.labtag{text-decoration:none;color:#fff;background:linear-gradient(135deg,#7c3aed,#2563eb)!important;font-weight:800}

@@ -47,8 +47,8 @@ function slideHTML(s, i) {
   if (s.k === 'goals') return '<section class="slide">' + pic + '<div class="txt"><h2>🎯 أهداف <span>الدرس</span></h2><ul class="pts goals">' + L.goals.map(g => '<li>' + esc(g) + '</li>').join('') + '</ul></div></section>';
   if (s.k === 'text') return '<section class="slide">' + pic + '<div class="txt"><h2>' + esc(s.h) + '</h2><p class="lead">' + esc(s.t) + '</p><ul class="pts">' + (s.pts || []).map(p => '<li>' + esc(p) + '</li>').join('') + '</ul></div></section>';
   if (s.k === 'q') return '<section class="slide one"><div class="quiz"><h2>❓ ' + esc(s.q) + '</h2><div class="opts">' + s.o.map((o, k) => '<button class="opt" data-k="' + k + '">' + esc(o) + '</button>').join('') + '</div><div class="why"></div></div></section>';
-  if (s.k === 'sum') return '<section class="slide one"><div class="sum"><h2>🌟 خلاصة <span style="color:var(--c)">الدرس</span></h2><ul class="pts">' + s.sum.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul><div class="score" id="scoreBox"></div><div class="credit">' + esc(CREDIT) + '</div></div></section>';
-  if (s.k === 'sim') return '<section class="slide one sim-s"><div class="sim"><div class="st"><h2>🧪 ' + esc(s.h) + '</h2><p>' + esc(s.t) + '</p></div><canvas></canvas><div class="ctrl"></div></div></section>';
+  if (s.k === 'sum') return '<section class="slide one"><div class="sum"><h2>🌟 خلاصة <span style="color:var(--c)">الدرس</span></h2><ul class="pts">' + s.sum.map(p => '<li>' + esc(p) + '</li>').join('') + '</ul><div class="score" id="scoreBox"></div><a class="lab3d big" href="../lab/' + L.id + '.html">🔬 نفّذي التجربة في المختبر ثلاثي الأبعاد</a><div class="credit">' + esc(CREDIT) + '</div></div></section>';
+  if (s.k === 'sim') return '<section class="slide one sim-s"><div class="sim"><div class="st"><h2>🧪 ' + esc(s.h) + '</h2><p>' + esc(s.t) + ' <a class="lab3d" href="../lab/' + L.id + '.html">🔬 التجربة ثلاثية الأبعاد</a></p></div><canvas></canvas><div class="ctrl"></div></div></section>';
 }
 view.innerHTML = S.map(slideHTML).join('');
 const els = [...view.children];
