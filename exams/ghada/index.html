@@ -222,21 +222,21 @@ function savePng(){html2canvas($('#ty'),{scale:2,backgroundColor:'#fff'}).then(c
 <div id="tbar" aria-live="polite"><span class="lv"><i></i><span id="tbT">مباشر</span></span><span class="k"><b id="tb1">٠</b>طالبات</span><span class="k"><b id="tb2">٠</b>دخول</span><span class="k"><b id="tb3">٠</b>مشاهدات</span><span class="k"><b id="tb4">٠</b>اختبارات</span><span class="k"><b id="tb5">٠٪</b>المتوسط</span><button id="tbOpen">التفاصيل</button><button id="tbOut">خروج</button></div>
 <script>
 (function(){const A=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);let timer=null;
-async function refresh(){const code=sessionStorage.getItem('tc_'+CONFIG.id);if(!code){stop();return}
- try{const r=await fetch(SB+'/rest/v1/rpc/base_dashboard',{method:'POST',headers:SBH,body:JSON.stringify({p_platform:CONFIG.id,p_code:code})});if(!r.ok){stop();return}
-  const ev=await r.json(),L=ev.filter(e=>e.type==='login'),V=ev.filter(e=>e.type==='view'),S=ev.filter(e=>e.type==='score');
-  const uq=new Set(L.map(e=>e.name+'|'+e.cls)).size,avg=S.length?Math.round(S.reduce((a,e)=>a+e.score/e.total,0)/S.length*100):0;
-  tb1.textContent=A(uq);tb2.textContent=A(L.length);tb3.textContent=A(V.length);tb4.textContent=A(S.length);tb5.textContent=A(avg)+'٪';
+async function refresh(){const code=sessionStorage.getItem('tc_'+CONFIG.id);
+ document.getElementById('tbOpen').style.display=code?'':'none';document.getElementById('tbOut').style.display=code?'':'none';
+ try{const r=await fetch(SB+'/rest/v1/rpc/base_stats',{method:'POST',headers:SBH,body:JSON.stringify({p_platform:CONFIG.id})});if(!r.ok)throw 0;
+  const x=(await r.json())[0]||{};
+  tb1.textContent=A(x.students||0);tb2.textContent=A(x.logins||0);tb3.textContent=A(x.views||0);tb4.textContent=A(x.exams||0);tb5.textContent=A(x.avg_pct||0)+'٪';
   tbT.textContent='مباشر • '+new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
-  if(document.getElementById('dash').classList.contains('on'))dash();
+  if(code&&document.getElementById('dash').classList.contains('on'))dash();
  }catch(_){tbT.textContent='جارٍ إعادة الاتصال…'}}
 function start(){document.getElementById('tbar').classList.add('on');document.body.classList.add('tb');refresh();clearInterval(timer);timer=setInterval(refresh,30000)}
-function stop(){clearInterval(timer);document.getElementById('tbar').classList.remove('on');document.body.classList.remove('tb')}
+function stop(){refresh()}
 window.tbStart=start;
 document.getElementById('tbOpen').onclick=()=>go('dash');
 document.getElementById('tbOut').onclick=()=>{sessionStorage.removeItem('tc_'+CONFIG.id);stop();if(location.hash==='#teacher')history.replaceState(null,'',location.pathname);go('home');showGate()};
-document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sessionStorage.getItem('tc_'+CONFIG.id))refresh()});
-if(sessionStorage.getItem('tc_'+CONFIG.id))start();
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)refresh()});
+start();
 if(location.hash==='#teacher'&&!sessionStorage.getItem('tc_'+CONFIG.id))setTimeout(()=>go('dash'),400);
 })();
 </script>
