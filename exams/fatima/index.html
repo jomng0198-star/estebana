@@ -144,8 +144,8 @@ async function loadEvents(){let code=sessionStorage.getItem('tc_'+CONFIG.id);
  if(!code){code=(prompt('لوحة المتابعة للمعلمة فقط\nاكتبي رمز المعلمة:')||'').trim();if(!code)return null}
  try{const r=await fetch(SB+'/rest/v1/rpc/base_dashboard',{method:'POST',headers:SBH,body:JSON.stringify({p_platform:CONFIG.id,p_code:code})});
   if(!r.ok){sessionStorage.removeItem('tc_'+CONFIG.id);return 'bad'}
-  sessionStorage.setItem('tc_'+CONFIG.id,code);return await r.json()}catch(_){return 'net'}}
-function showGate(){$('#gate').style.display=me?'none':'flex'}
+  sessionStorage.setItem('tc_'+CONFIG.id,code);if(window.tbStart&&!document.getElementById('tbar').classList.contains('on'))tbStart();return await r.json()}catch(_){return 'net'}}
+function showGate(){const t=sessionStorage.getItem('tc_'+CONFIG.id)||location.hash==='#teacher';$('#gate').style.display=(me||t)?'none':'flex'}
 function doLogin(){const name=$('#gName').value.trim(),cls=$('#gCls').value.trim();if(!name){alert('اكتبي الاسم أولًا');return}
  me={name,cls};sessionStorage.setItem('me_'+CONFIG.id,JSON.stringify(me));localStorage.setItem('last_'+CONFIG.id,JSON.stringify(me));track('login',{name,cls});showGate()}
 try{const l=JSON.parse(localStorage.getItem('last_'+CONFIG.id)||'null');if(l){$('#gName').value=l.name;$('#gCls').value=l.cls}}catch(_){}
@@ -196,5 +196,37 @@ function sync(){$('#oTo').textContent=$('#cTo').value||'........';$('#oFrom').te
 ['cFrom','cTo','cMsg'].forEach(id=>$('#'+id).oninput=sync);
 function stampIt(){$('#stamp').classList.add('done');$('#stTxt').textContent='تمت البصمة ✓'}
 function savePng(){html2canvas($('#ty'),{scale:2,backgroundColor:'#fff'}).then(c=>{const a=document.createElement('a');a.download='بطاقة-شكر.png';a.href=c.toDataURL();a.click()})}
+</script>
+<style>
+#tbar{position:fixed;inset-inline:0;bottom:0;z-index:50;background:var(--dark);color:#fff;display:none;align-items:center;gap:10px;padding:8px 12px;font-size:13px;box-shadow:0 -4px 14px rgba(0,0,0,.18);flex-wrap:wrap;justify-content:center}
+#tbar.on{display:flex}body.tb{padding-bottom:78px}
+#tbar .k{background:rgba(255,255,255,.12);border-radius:12px;padding:4px 10px;text-align:center;min-width:64px}
+#tbar .k b{display:block;font-size:17px;color:#9fe3c8}
+#tbar .lv{display:flex;align-items:center;gap:6px;font-size:12px;color:#cfe}
+#tbar .lv i{width:8px;height:8px;border-radius:50%;background:#3ddc84;animation:tbp 1.6s infinite}
+@keyframes tbp{50%{opacity:.25}}
+#tbar button{font:inherit;font-size:12px;border:0;border-radius:999px;padding:6px 12px;background:#fff;color:var(--dark);cursor:pointer;font-weight:700;min-height:32px}
+@media (prefers-reduced-motion:reduce){#tbar .lv i{animation:none}}
+</style>
+<div id="tbar" aria-live="polite"><span class="lv"><i></i><span id="tbT">مباشر</span></span><span class="k"><b id="tb1">٠</b>طالبات</span><span class="k"><b id="tb2">٠</b>دخول</span><span class="k"><b id="tb3">٠</b>مشاهدات</span><span class="k"><b id="tb4">٠</b>اختبارات</span><span class="k"><b id="tb5">٠٪</b>المتوسط</span><button id="tbOpen">التفاصيل</button><button id="tbOut">خروج</button></div>
+<script>
+(function(){const A=n=>String(n).replace(/\d/g,d=>'٠١٢٣٤٥٦٧٨٩'[d]);let timer=null;
+async function refresh(){const code=sessionStorage.getItem('tc_'+CONFIG.id);if(!code){stop();return}
+ try{const r=await fetch(SB+'/rest/v1/rpc/base_dashboard',{method:'POST',headers:SBH,body:JSON.stringify({p_platform:CONFIG.id,p_code:code})});if(!r.ok){stop();return}
+  const ev=await r.json(),L=ev.filter(e=>e.type==='login'),V=ev.filter(e=>e.type==='view'),S=ev.filter(e=>e.type==='score');
+  const uq=new Set(L.map(e=>e.name+'|'+e.cls)).size,avg=S.length?Math.round(S.reduce((a,e)=>a+e.score/e.total,0)/S.length*100):0;
+  tb1.textContent=A(uq);tb2.textContent=A(L.length);tb3.textContent=A(V.length);tb4.textContent=A(S.length);tb5.textContent=A(avg)+'٪';
+  tbT.textContent='مباشر • '+new Date().toLocaleTimeString('ar-SA',{hour:'2-digit',minute:'2-digit'});
+  if(document.getElementById('dash').classList.contains('on'))dash();
+ }catch(_){tbT.textContent='جارٍ إعادة الاتصال…'}}
+function start(){document.getElementById('tbar').classList.add('on');document.body.classList.add('tb');refresh();clearInterval(timer);timer=setInterval(refresh,30000)}
+function stop(){clearInterval(timer);document.getElementById('tbar').classList.remove('on');document.body.classList.remove('tb')}
+window.tbStart=start;
+document.getElementById('tbOpen').onclick=()=>go('dash');
+document.getElementById('tbOut').onclick=()=>{sessionStorage.removeItem('tc_'+CONFIG.id);stop();if(location.hash==='#teacher')history.replaceState(null,'',location.pathname);go('home');showGate()};
+document.addEventListener('visibilitychange',()=>{if(!document.hidden&&sessionStorage.getItem('tc_'+CONFIG.id))refresh()});
+if(sessionStorage.getItem('tc_'+CONFIG.id))start();
+if(location.hash==='#teacher'&&!sessionStorage.getItem('tc_'+CONFIG.id))setTimeout(()=>go('dash'),400);
+})();
 </script>
 </body></html>
