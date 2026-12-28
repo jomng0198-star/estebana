@@ -143,6 +143,7 @@ function go(i) {
   if (i < 0 || i >= S.length || i === cur) return;
   if (simStop) { simStop(); simStop = null; }
   if (cur >= 0) sfx('whoosh');
+  document.querySelectorAll('.cel').forEach(c => c.remove());
   els.forEach((e, k) => e.classList.toggle('on', k === i));
   dots.forEach((d, k) => { d.classList.toggle('on', k === i); d.classList.toggle('done', k < i); });
   els[i].querySelectorAll('.pts li, .gcard').forEach(x => x.classList.remove('v'));
