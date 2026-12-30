@@ -114,7 +114,7 @@ footer{height:34px;background:linear-gradient(90deg,var(--blue),var(--green2));c
 <script src="https://www.youtube.com/iframe_api"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script>
-const PQ_SB='https://sockgjupsxzmmuijavpk.supabase.co',PQ_K='sb_publishable_8v14AHAvwWOqF-2D7mfiKg_Fh6psc3R';
+const PQ_SB='https://jlbkiuympvelvpvctpgg.supabase.co',PQ_K='sb_publishable_Pg3FyWcAHSRACtCh0xCMEw_CrJoDTuL';
 function pqSend(t,row){return fetch(PQ_SB+'/rest/v1/'+t,{method:'POST',keepalive:true,headers:{apikey:PQ_K,Authorization:'Bearer '+PQ_K,'Content-Type':'application/json',Prefer:'return=minimal'},body:JSON.stringify(row)}).then(r=>{if(!r.ok)throw new Error(r.status);return r})}
 function pqGet(){try{return JSON.parse(localStorage.getItem('pq_queue')||'[]')}catch(e){return []}}
 function pqSet(a){try{localStorage.setItem('pq_queue',JSON.stringify(a.slice(-800)))}catch(e){}}
@@ -143,7 +143,7 @@ const CONFIG={
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let me=JSON.parse(sessionStorage.getItem('me_'+CONFIG.id)||'null');
-const SB='https://sockgjupsxzmmuijavpk.supabase.co',SBK='sb_publishable_8v14AHAvwWOqF-2D7mfiKg_Fh6psc3R',LOCAL=false;
+const SB='https://jlbkiuympvelvpvctpgg.supabase.co',SBK='sb_publishable_Pg3FyWcAHSRACtCh0xCMEw_CrJoDTuL',LOCAL=false;
 const SBH={apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'};
 async function track(type,data){const e=Object.assign({platform:CONFIG.id,type,t:Date.now()},data);
  const row={};['platform','type','name','cls','lesson','exam','score','total','t'].forEach(k=>{if(e[k]!=null)row[k]=e[k]});

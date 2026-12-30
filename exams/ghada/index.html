@@ -149,7 +149,7 @@ const CONFIG={
 const $=s=>document.querySelector(s);
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 let me=JSON.parse(sessionStorage.getItem('me_'+CONFIG.id)||'null');
-const SB='https://sockgjupsxzmmuijavpk.supabase.co',SBK='sb_publishable_8v14AHAvwWOqF-2D7mfiKg_Fh6psc3R',LOCAL=false;
+const SB='https://jlbkiuympvelvpvctpgg.supabase.co',SBK='sb_publishable_Pg3FyWcAHSRACtCh0xCMEw_CrJoDTuL',LOCAL=false;
 const SBH={apikey:SBK,Authorization:'Bearer '+SBK,'Content-Type':'application/json'};
 async function track(type,data){const e=Object.assign({platform:CONFIG.id,type,t:Date.now()},data);
  const row={};['platform','type','name','cls','lesson','exam','score','total','t'].forEach(k=>{if(e[k]!=null)row[k]=e[k]});
